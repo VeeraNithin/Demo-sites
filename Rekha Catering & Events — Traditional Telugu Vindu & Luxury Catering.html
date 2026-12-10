@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekha Catering &amp; Events — Traditional Telugu Vindu &amp; Luxury Catering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark-bg: #17080a;
+      --dark-accent: #3d0f16;
+      --light-bg: #faf5ec;
+      --crimson: #7a1420;
+      --gold: #c89b3c;
+      --gold-soft: #ead49b;
+      --ink: #1e1614;
+      --muted: #6e6058;
+      --border: #e6dac8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--light-bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Top Minimal Luxury Nav */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+      padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+    .top-nav > * { pointer-events: auto; }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(23, 8, 10, 0.72); backdrop-filter: blur(10px);
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      color: #fff; text-decoration: none;
+    }
+    .nav-crest {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #f3dc99, var(--gold));
+      color: var(--dark-bg); font-family: 'Cormorant Garamond', serif;
+      font-weight: 700; font-size: 13px; display: grid; place-items: center;
+    }
+    .nav-brand span { font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px; }
+    .nav-actions { display: flex; gap: 8px; }
+    .nav-pill {
+      background: rgba(250, 245, 236, 0.9); backdrop-filter: blur(10px);
+      color: var(--crimson); border: 1px solid rgba(122, 20, 32, 0.2);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .nav-pill:hover { background: var(--crimson); color: #fff; }
+
+    /* ============================================================
+       SCROLL-DRIVEN STORYTELLING RUNWAY (360vh)
+    ============================================================ */
+    .story-runway {
+      position: relative;
+      height: 360vh;
+      background: var(--dark-bg);
+    }
+
+    .story-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Dark Base Layer */
+    .bg-dark {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 42%, #360c13 0%, #17080a 72%);
+      z-index: 1;
+    }
+
+    /* Slanted Wipe Light Layer (Technique #5: clip-path polygon driven by scroll) */
+    .bg-light-wipe {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 48%, #fffdf8 0%, #f4ead9 100%);
+      z-index: 2;
+      clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
+      will-change: clip-path;
+    }
+
+    /* Hero Editorial Headline */
+    .hero-copy {
+      position: absolute; top: 11vh; left: 0; right: 0; text-align: center;
+      z-index: 10; padding: 0 20px; pointer-events: none;
+      transition: color 0.3s ease;
+    }
+    .hero-eyebrow {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 8px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(32px, 5.5vw, 62px);
+      font-weight: 600; line-height: 1.05;
+      color: #fff8eb;
+      transition: color 0.35s ease;
+    }
+    .hero-title em { font-style: italic; color: var(--gold); font-weight: 500; }
+    .hero-sub {
+      margin-top: 8px; font-size: 13px; color: rgba(255, 244, 224, 0.72);
+      transition: color 0.35s ease;
+    }
+    .stage-light-text .hero-title { color: var(--ink); }
+    .stage-light-text .hero-sub { color: var(--muted); }
+
+    /* Scroll Indicator */
+    .scroll-cue {
+      position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%);
+      z-index: 12; font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase;
+      color: var(--gold-soft); display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .scroll-line {
+      width: 1px; height: 28px; background: linear-gradient(180deg, var(--gold), transparent);
+      animation: pulseDown 1.6s infinite;
+    }
+    @keyframes pulseDown {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.4; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Feast Choreography Canvas (Center Coordinate Frame) */
+    .feast-rig {
+      position: relative;
+      width: min(760px, 94vw);
+      height: min(500px, 62vh);
+      z-index: 8;
+      margin-top: 6vh;
+    }
+
+    .feast-piece {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform-origin: center center;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 18px 26px rgba(25, 8, 8, 0.28));
+      pointer-events: none;
+    }
+
+    /* Self-Drawing SVG Callout Layer (Technique #6) */
+    .callout-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 14; pointer-events: none; overflow: visible;
+    }
+    .callout-path {
+      fill: none;
+      stroke: var(--crimson);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+    .callout-dot {
+      fill: var(--gold);
+      stroke: var(--crimson);
+      stroke-width: 1.5;
+      opacity: 0;
+    }
+
+    /* 3-Part Editorial Labels (Technique #7) */
+    .ed-label {
+      position: absolute; z-index: 15; pointer-events: none;
+      opacity: 0; transform: translateY(10px);
+      will-change: opacity, transform;
+      max-width: 185px;
+    }
+    .ed-num {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      color: var(--gold); display: block; margin-bottom: 2px;
+    }
+    .ed-script {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic; font-weight: 600;
+      font-size: clamp(18px, 2.4vw, 24px); line-height: 1.05;
+      color: var(--ink); display: block;
+    }
+    .ed-caps {
+      font-size: 9.5px; letter-spacing: 1.8px; text-transform: uppercase;
+      font-variant: small-caps; color: var(--muted); font-weight: 600;
+      display: block; margin-top: 3px;
+    }
+
+    /* Label Positions */
+    #lbl-1 { left: 2%; top: 10%; text-align: left; }
+    #lbl-2 { right: 2%; top: 10%; text-align: right; }
+    #lbl-3 { left: 2%; bottom: 8%; text-align: left; }
+    #lbl-4 { right: 2%; bottom: 8%; text-align: right; }
+
+    /* Technique #8: Gated Order CTA Button */
+    .gated-cta-wrap {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 25; display: flex; align-items: center; gap: 12px;
+    }
+    .gated-cta {
+      background: linear-gradient(135deg, var(--crimson), #9e1c2b);
+      color: #fff; border: 1.5px solid var(--gold);
+      padding: 13px 28px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.4px;
+      text-decoration: none; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(122, 20, 32, 0.35);
+      /* Held back until dishes land on the leaf */
+      opacity: 0.2;
+      pointer-events: none;
+      filter: grayscale(0.7);
+      transform: scale(0.95);
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .gated-cta.unlocked {
+      opacity: 1;
+      pointer-events: auto;
+      filter: grayscale(0);
+      transform: scale(1);
+      box-shadow: 0 14px 36px rgba(122, 20, 32, 0.45);
+    }
+    .gated-cta.unlocked:hover { transform: scale(1.04); }
+
+    .progress-pill {
+      position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+      z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .prog-track {
+      width: 3px; height: 90px; background: rgba(200, 155, 60, 0.25); border-radius: 99px; overflow: hidden;
+    }
+    .prog-fill {
+      width: 100%; height: 0%; background: var(--gold); border-radius: 99px;
+    }
+    .prog-step { font-size: 10px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+
+    /* ============================================================
+       BELOW-THE-FOLD LUXURY PACKAGES & QUOTE CALCULATOR
+    ============================================================ */
+    .section { max-width: 1020px; margin: 0 auto; padding: 64px 20px; }
+    .sec-head { text-align: center; margin-bottom: 36px; }
+    .sec-head span { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    .sec-head h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(28px, 4vw, 44px); font-weight: 600; color: var(--ink); margin-top: 6px;
+    }
+
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 44px; }
+    .pkg-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .pkg-card.active {
+      border-color: var(--crimson); box-shadow: 0 14px 32px rgba(122, 20, 32, 0.1); transform: translateY(-3px);
+    }
+    .pkg-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+      background: #fdf4df; color: #8c5a08; margin-bottom: 12px;
+    }
+    .pkg-card h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 700;
+      color: var(--ink); margin-bottom: 10px;
+    }
+    .pkg-card ul { list-style: none; font-size: 13px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; }
+    .pkg-card li::before { content: "✦ "; color: var(--gold); font-size: 11px; }
+    .pkg-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; }
+    .pkg-price { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 700; color: var(--crimson); }
+    .pkg-price small { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .btn-pick {
+      background: var(--ink); color: #fff; border: none; border-radius: 999px;
+      padding: 9px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pkg-card.active .btn-pick { background: var(--crimson); }
+
+    /* Quote Card */
+    .quote-card {
+      background: linear-gradient(135deg, #21090d, #430f18);
+      color: #fff; border-radius: 24px; padding: 28px;
+      border: 1.5px solid rgba(200, 155, 60, 0.5);
+      box-shadow: 0 20px 44px rgba(33, 9, 13, 0.25);
+    }
+    .quote-card h3 {
+      font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #fff8eb; margin-bottom: 6px;
+    }
+    .quote-card p { font-size: 13px; color: #e9d8c4; margin-bottom: 20px; }
+    .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .q-field label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 6px; }
+    .q-field input, .q-field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(234, 212, 155, 0.3); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 13.5px; outline: none;
+    }
+    .q-field select option { color: #111; }
+    .q-bottom {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding-top: 16px; border-top: 1px solid rgba(234, 212, 155, 0.2);
+    }
+    .q-total span { font-size: 11.5px; color: var(--gold-soft); display: block; }
+    .q-total strong { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: #fff; }
+    .wa-cta {
+      background: #22c55e; color: #fff; border: none; border-radius: 999px;
+      padding: 13px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Owner Dashboard Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 5, 7, 0.72); backdrop-filter: blur(6px);
+      z-index: 90; display: none; place-items: center; padding: 16px;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-box {
+      background: var(--light-bg); width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
+      border-radius: 22px; padding: 24px; border: 1.5px solid var(--gold);
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-top h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--crimson); }
+    .close-btn { background: var(--ink); color: #fff; border: none; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 12px; }
+    .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .d-stat { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .d-stat span { font-size: 11px; color: var(--muted); display: block; }
+    .d-stat strong { font-size: 18px; color: var(--crimson); }
+    .b-row {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .b-row h4 { font-size: 14px; color: var(--ink); }
+    .b-row p { font-size: 12px; color: var(--muted); }
+    .b-row select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; }
+
+    @media (max-width: 640px) {
+      .ed-label { max-width: 135px; }
+      #lbl-1 { left: 2%; top: 4%; }
+      #lbl-2 { right: 2%; top: 4%; }
+      #lbl-3 { left: 2%; bottom: 2%; }
+      #lbl-4 { right: 2%; bottom: 2%; }
+      .progress-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="#" class="nav-brand">
+    <div class="nav-crest">RC</div>
+    <span>Rekha Catering &amp; Events</span>
+  </a>
+  <div class="nav-actions">
+    <button class="nav-pill" onclick="toggleDashboard(true)">Owner Dashboard</button>
+    <a href="#bookingSection" class="nav-pill" style="text-decoration:none;">Book Event</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     LUXURY 3-POSE SCROLL CHOREOGRAPHY SECTION
+============================================================ -->
+<section class="story-runway" id="storyRunway">
+  <div class="story-stage" id="storyStage">
+    <div class="bg-dark"></div>
+    <div class="bg-light-wipe" id="lightWipe"></div>
+
+    <div class="hero-copy" id="heroCopy">
+      <div class="hero-eyebrow">TRADITION • TASTE • ON-TIME HOSPITALITY</div>
+      <h1 class="hero-title" id="heroTitle">The Art of Telugu <em>Vindu Bhojanam</em></h1>
+      <p class="hero-sub" id="heroSub">Scroll slowly to unbox every course onto the banana leaf</p>
+    </div>
+
+    <!-- Right Progress Indicator -->
+    <div class="progress-pill">
+      <span class="prog-step" id="progLabel">01</span>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <!-- Layered Feast Rig -->
+    <div class="feast-rig" id="feastRig">
+
+      <!-- Piece 0: Emerald Banana Leaf (Arati Aaku) -->
+      <div class="feast-piece" id="p-leaf" style="width: 390px; height: 220px; z-index: 2;">
+        <svg viewBox="0 0 420 240" width="100%" height="100%">
+          <defs>
+            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e6b3a"/>
+              <stop offset="50%" stop-color="#15572d"/>
+              <stop offset="100%" stop-color="#0d3d1f"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,122 C60,26 210,12 396,88 C406,92 406,148 394,154 C215,228 65,216 22,122 Z" fill="url(#leafGrad)" stroke="#2f8f52" stroke-width="2.5"/>
+          <path d="M24,122 Q210,118 398,120" stroke="#4ade80" stroke-opacity="0.45" stroke-width="3" fill="none"/>
+          <g stroke="#86efac" stroke-opacity="0.22" stroke-width="1.4" fill="none">
+            <path d="M90,121 L120,46"/><path d="M150,120 L185,32"/><path d="M220,120 L255,38"/><path d="M290,120 L322,58"/>
+            <path d="M90,122 L120,194"/><path d="M150,121 L185,208"/><path d="M220,121 L255,202"/><path d="M290,121 L322,184"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Piece 1: Brass Dum Biryani Handi -->
+      <div class="feast-piece" id="p-biryani" style="width: 155px; height: 155px; z-index: 6;">
+        <svg viewBox="0 0 180 180" width="100%" height="100%">
+          <defs>
+            <radialGradient id="brassRim" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#f8e19c"/>
+              <stop offset="55%" stop-color="#c9932b"/>
+              <stop offset="100%" stop-color="#6b440a"/>
+            </radialGradient>
+            <radialGradient id="riceGrad" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fff3c4"/>
+              <stop offset="60%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+          </defs>
+          <circle cx="90" cy="90" r="78" fill="url(#brassRim)" stroke="#fff1be" stroke-width="2"/>
+          <circle cx="90" cy="90" r="64" fill="url(#riceGrad)"/>
+          <!-- Saffron strands, cashews & herbs -->
+          <g fill="#fef08a" opacity="0.9">
+            <ellipse cx="72" cy="70" rx="8" ry="3.5" transform="rotate(-25 72 70)"/>
+            <ellipse cx="110" cy="78" rx="9" ry="3.5" transform="rotate(35 110 78)"/>
+            <ellipse cx="86" cy="112" rx="8" ry="3.5" transform="rotate(15 86 112)"/>
+          </g>
+          <g fill="#dc2626">
+            <circle cx="65" cy="96" r="4"/><circle cx="105" cy="105" r="4.5"/><circle cx="92" cy="65" r="3.5"/>
+          </g>
+          <path d="M84,88 Q90,74 102,84 Q92,98 84,88 Z" fill="#15803d"/>
+          <path d="M74,98 Q82,90 88,100 Q78,106 74,98 Z" fill="#16a34a"/>
+        </svg>
+      </div>
+
+      <!-- Piece 2: Traditional Bobbatlu & Laddu Sweet Katori -->
+      <div class="feast-piece" id="p-sweet" style="width: 112px; height: 112px; z-index: 7;">
+        <svg viewBox="0 0 140 140" width="100%" height="100%">
+          <circle cx="70" cy="70" r="60" fill="url(#brassRim)" stroke="#fef3c7" stroke-width="2"/>
+          <circle cx="70" cy="70" r="48" fill="#451a03"/>
+          <!-- Golden Laddus -->
+          <circle cx="56" cy="62" r="19" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+          <circle cx="86" cy="66" r="19" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+          <circle cx="70" cy="86" r="19" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5"/>
+          <circle cx="56" cy="58" r="2.5" fill="#15803d"/>
+          <circle cx="86" cy="62" r="2.5" fill="#15803d"/>
+          <circle cx="70" cy="82" r="2.5" fill="#7c2d12"/>
+        </svg>
+      </div>
+
+      <!-- Piece 3: Spicy Cashew Roast & Starters Bowl -->
+      <div class="feast-piece" id="p-starter" style="width: 114px; height: 114px; z-index: 7;">
+        <svg viewBox="0 0 140 140" width="100%" height="100%">
+          <circle cx="70" cy="70" r="60" fill="url(#brassRim)" stroke="#fef3c7" stroke-width="2"/>
+          <circle cx="70" cy="70" r="48" fill="#7f1d1d"/>
+          <circle cx="55" cy="58" r="14" fill="#b91c1c"/>
+          <circle cx="86" cy="62" r="15" fill="#991b1b"/>
+          <circle cx="72" cy="84" r="16" fill="#dc2626"/>
+          <!-- Roasted Cashews & Curry Leaves -->
+          <ellipse cx="62" cy="68" rx="6" ry="3" fill="#fef3c7" transform="rotate(-30 62 68)"/>
+          <ellipse cx="84" cy="78" rx="6" ry="3" fill="#fde68a" transform="rotate(25 84 78)"/>
+          <path d="M68,52 Q76,46 80,56 Q72,62 68,52 Z" fill="#22c55e"/>
+        </svg>
+      </div>
+
+      <!-- Piece 4: Pure Ghee Mudda Pappu & Tempering Bowl -->
+      <div class="feast-piece" id="p-pappu" style="width: 108px; height: 108px; z-index: 7;">
+        <svg viewBox="0 0 140 140" width="100%" height="100%">
+          <circle cx="70" cy="70" r="60" fill="url(#brassRim)" stroke="#fef3c7" stroke-width="2"/>
+          <circle cx="70" cy="70" r="48" fill="#eab308"/>
+          <circle cx="70" cy="70" r="30" fill="#facc15" opacity="0.85"/>
+          <!-- Tempering (Tadka) -->
+          <path d="M56,66 Q70,54 86,68" stroke="#991b1b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <circle cx="64" cy="78" r="2.2" fill="#1c1917"/>
+          <circle cx="78" cy="74" r="2.2" fill="#1c1917"/>
+          <circle cx="70" cy="64" r="2.2" fill="#1c1917"/>
+        </svg>
+      </div>
+
+      <!-- Piece 5: Marigold & Jasmine Festive Accent -->
+      <div class="feast-piece" id="p-garland" style="width: 84px; height: 84px; z-index: 8;">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <circle cx="50" cy="50" r="36" fill="#ea580c" stroke="#fed7aa" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="50" cy="50" r="24" fill="#f97316"/>
+          <circle cx="50" cy="50" r="12" fill="#fde047"/>
+        </svg>
+      </div>
+
+      <!-- Self-Drawing SVG Callout Lines (Technique #6) -->
+      <svg class="callout-svg" viewBox="0 0 760 500" preserveAspectRatio="none">
+        <path id="line-1" class="callout-path" d="M 275 185 L 210 110 L 145 110" />
+        <circle id="dot-1" class="callout-dot" cx="275" cy="185" r="4" />
+
+        <path id="line-2" class="callout-path" d="M 485 185 L 555 110 L 620 110" />
+        <circle id="dot-2" class="callout-dot" cx="485" cy="185" r="4" />
+
+        <path id="line-3" class="callout-path" d="M 285 315 L 210 385 L 145 385" />
+        <circle id="dot-3" class="callout-dot" cx="285" cy="315" r="4" />
+
+        <path id="line-4" class="callout-path" d="M 475 315 L 555 385 L 620 385" />
+        <circle id="dot-4" class="callout-dot" cx="475" cy="315" r="4" />
+      </svg>
+
+      <!-- 3-Part Editorial Labels (Technique #7) -->
+      <div class="ed-label" id="lbl-1">
+        <span class="ed-num">01</span>
+        <span class="ed-script">Royal Dum Handi</span>
+        <span class="ed-caps">Saffron &amp; Basmati Feast</span>
+      </div>
+
+      <div class="ed-label" id="lbl-2">
+        <span class="ed-num">02</span>
+        <span class="ed-script">Vindu Sweets</span>
+        <span class="ed-caps">Pure Ghee Laddu &amp; Bobbatlu</span>
+      </div>
+
+      <div class="ed-label" id="lbl-3">
+        <span class="ed-num">03</span>
+        <span class="ed-script">Guntur Cashew Roast</span>
+        <span class="ed-caps">Signature Wedding Starters</span>
+      </div>
+
+      <div class="ed-label" id="lbl-4">
+        <span class="ed-num">04</span>
+        <span class="ed-script">Arati Aaku Service</span>
+        <span class="ed-caps">Shashtipoorthi &amp; On-Time Staff</span>
+      </div>
+    </div>
+
+    <div class="scroll-cue" id="scrollCue">
+      <span>Scroll to Plate</span>
+      <div class="scroll-line"></div>
+    </div>
+
+    <!-- Technique #8: Held-Back Order CTA -->
+    <div class="gated-cta-wrap">
+      <a href="#bookingSection" class="gated-cta" id="gatedCta">
+        Explore Packages &amp; Book Event ↓
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PACKAGES & LIVE WHATSAPP QUOTE CALCULATOR
+============================================================ -->
+<section class="section" id="bookingSection">
+  <div class="sec-head">
+    <span>CURATED EVENT MENUS</span>
+    <h2>Choose Your Celebration Package</h2>
+  </div>
+
+  <div class="pkg-grid" id="pkgGrid"></div>
+
+  <div class="quote-card">
+    <h3>Instant Event Quote &amp; WhatsApp Booking</h3>
+    <p>Select your date &amp; guest count — your estimate goes straight to Rekha Catering (+91 99891 03646).</p>
+    <div class="q-grid">
+      <div class="q-field">
+        <label>Your Name</label>
+        <input id="cName" type="text" placeholder="e.g., Srinivas" />
+      </div>
+      <div class="q-field">
+        <label>Occasion</label>
+        <select id="cOccasion">
+          <option>Wedding / Reception</option>
+          <option>Shashtipoorthi Vindu Bhojanam</option>
+          <option>Engagement / Housewarming</option>
+          <option>Birthday / Corporate Event</option>
+        </select>
+      </div>
+      <div class="q-field">
+        <label>Event Date</label>
+        <input id="cDate" type="date" />
+      </div>
+      <div class="q-field">
+        <label>Guest Count (Plates)</label>
+        <input id="cGuests" type="number" value="300" min="50" step="25" oninput="updateQuote()" />
+      </div>
+    </div>
+    <div class="q-bottom">
+      <div class="q-total">
+        <span id="qPkgName">Shashtipoorthi Traditional Veg Vindu • ₹380/plate</span>
+        <strong id="qAmount">₹1,14,000</strong>
+      </div>
+      <button class="wa-cta" onclick="sendWhatsAppQuote()">Send Quote on WhatsApp ↗</button>
+    </div>
+  </div>
+</section>
+
+<!-- Owner Booking Dashboard Modal -->
+<div class="modal-bg" id="dashModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>Owner Booking Dashboard</h3>
+      <button class="close-btn" onclick="toggleDashboard(false)">Close ✕</button>
+    </div>
+    <div class="dash-stats">
+      <div class="d-stat"><span>Active Inquiries</span><strong id="dCount">3</strong></div>
+      <div class="d-stat"><span>Total Guests</span><strong id="dGuests">1,050</strong></div>
+      <div class="d-stat"><span>Pipeline Value</span><strong id="dValue">₹4,68,000</strong></div>
+    </div>
+    <div id="dashList"></div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     1. 3-POSE SCROLL CHOREOGRAPHY ENGINE (Techniques #2, #3, #4)
+        value = a + (b - a) * t
+        0.0 -> 0.5: Tied/Clustered -> Exploded Craft View
+        0.5 -> 1.0: Exploded View -> Plated on Banana Leaf
+  ============================================================ */
+  const isMobile = () => window.innerWidth < 640;
+
+  const getPoses = () => {
+    const m = isMobile() ? 0.56 : 1;
+    return [
+      {
+        id: 'p-leaf', delay: 0.00,
+        p0: { x: 0,       y: 25*m,   r: -12, s: 0.62, o: 0.85 },
+        p1: { x: 0,       y: 45*m,   r: 0,   s: 0.85, o: 0.35 },
+        p2: { x: 0,       y: 12*m,   r: 0,   s: 1.12*m + (m<1?0.35:0), o: 1 }
+      },
+      {
+        id: 'p-biryani', delay: 0.03,
+        p0: { x: 0,       y: -10*m,  r: -8,  s: 1.05*m + (m<1?0.25:0), o: 1 },
+        p1: { x: -135*m,  y: -78*m,  r: -18, s: 0.96*m + (m<1?0.22:0), o: 1 },
+        p2: { x: 0,       y: 14*m,   r: 0,   s: 0.92*m + (m<1?0.2:0),  o: 1 }
+      },
+      {
+        id: 'p-sweet', delay: 0.06,
+        p0: { x: 34*m,    y: -38*m,  r: 12,  s: 0.88*m + (m<1?0.2:0), o: 1 },
+        p1: { x: 145*m,   y: -78*m,  r: 22,  s: 0.95*m + (m<1?0.2:0), o: 1 },
+        p2: { x: 112*m,   y: -22*m,  r: 0,   s: 0.78*m + (m<1?0.18:0), o: 1 }
+      },
+      {
+        id: 'p-starter', delay: 0.09,
+        p0: { x: -38*m,   y: 34*m,   r: -15, s: 0.88*m + (m<1?0.2:0), o: 1 },
+        p1: { x: -130*m,  y: 86*m,   r: -20, s: 0.95*m + (m<1?0.2:0), o: 1 },
+        p2: { x: -110*m,  y: 22*m,   r: 0,   s: 0.80*m + (m<1?0.18:0), o: 1 }
+      },
+      {
+        id: 'p-pappu', delay: 0.12,
+        p0: { x: 40*m,    y: 36*m,   r: 16,  s: 0.85*m + (m<1?0.2:0), o: 1 },
+        p1: { x: 138*m,   y: 84*m,   r: 18,  s: 0.94*m + (m<1?0.2:0), o: 1 },
+        p2: { x: 108*m,   y: 44*m,   r: 0,   s: 0.75*m + (m<1?0.18:0), o: 1 }
+      },
+      {
+        id: 'p-garland', delay: 0.15,
+        p0: { x: -42*m,   y: -42*m,  r: -25, s: 0.75*m + (m<1?0.2:0), o: 0.95 },
+        p1: { x: 0,       y: -125*m, r: 45,  s: 0.82*m + (m<1?0.2:0), o: 0.9 },
+        p2: { x: -122*m,  y: -34*m,  r: 12,  s: 0.68*m + (m<1?0.16:0), o: 1 }
+      }
+    ];
+  };
+
+  // Pre-measure SVG callout lines for self-drawing animation (Technique #6)
+  const callouts = [1, 2, 3, 4].map((num, idx) => {
+    const path = document.getElementById(`line-${num}`);
+    const dot = document.getElementById(`dot-${num}`);
+    const label = document.getElementById(`lbl-${num}`);
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    return { path, dot, label, len, start: 0.28 + idx * 0.055, end: 0.44 + idx * 0.055 };
+  });
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  let targetP = 0;
+  let currentP = 0;
+
+  function updateScrollTarget() {
+    const runway = document.getElementById('storyRunway');
+    const rect = runway.getBoundingClientRect();
+    const maxScroll = runway.offsetHeight - window.innerHeight;
+    targetP = clamp(-rect.top / maxScroll, 0, 1);
+  }
+
+  function renderFrame() {
+    currentP += (targetP - currentP) * 0.11; // Butter-smooth 60fps lerp
+    const p = currentP;
+    const poses = getPoses();
+
+    // 1. Update each layered piece with stagger
+    poses.forEach(item => {
+      const el = document.getElementById(item.id);
+      const localP = clamp((p - item.delay) / (1 - item.delay), 0, 1);
+      let from, to, t;
+      if (localP <= 0.5) {
+        from = item.p0; to = item.p1; t = easeOut(localP * 2);
+      } else {
+        from = item.p1; to = item.p2; t = easeOut((localP - 0.5) * 2);
+      }
+      const x = lerp(from.x, to.x, t);
+      const y = lerp(from.y, to.y, t);
+      const r = lerp(from.r, to.r, t);
+      const s = lerp(from.s, to.s, t);
+      const o = lerp(from.o, to.o, t);
+      el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg) scale(${s.toFixed(3)})`;
+      el.style.opacity = o.toFixed(3);
+    });
+
+    // 2. Slanted Color Wipe (Technique #5: clip-path polygon moving diagonally)
+    const wipeT = easeOut(clamp((p - 0.14) / 0.34, 0, 1));
+    const topX = lerp(120, -20, wipeT);
+    const botX = lerp(145, 0, wipeT);
+    document.getElementById('lightWipe').style.clipPath =
+      `polygon(${topX}% 0%, 100% 0%, 100% 100%, ${botX}% 100%)`;
+
+    // Switch header typography dark/light as wipe crosses center
+    const copy = document.getElementById('heroCopy');
+    if (wipeT > 0.45) copy.classList.add('stage-light-text');
+    else copy.classList.remove('stage-light-text');
+
+    // Dynamic Story Subtitle
+    const sub = document.getElementById('heroSub');
+    if (p < 0.25) sub.textContent = 'Scroll slowly to unbox every course onto the banana leaf';
+    else if (p < 0.72) sub.textContent = 'Every dish crafted fresh with authentic Telugu spice & pure ghee';
+    else sub.textContent = 'Plated to perfection — ready to book for your celebration';
+
+    // 3. Self-Drawing SVG Lines + 3-Part Editorial Labels (Techniques #6 & #7)
+    callouts.forEach(c => {
+      // Draw in during exploded view, fade out neatly as dishes land on leaf
+      const drawIn = clamp((p - c.start) / (c.end - c.start), 0, 1);
+      const fadeOut = 1 - clamp((p - 0.72) / 0.14, 0, 1);
+      const vis = drawIn * fadeOut;
+
+      c.path.style.strokeDashoffset = (c.len * (1 - drawIn)).toFixed(1);
+      c.path.style.opacity = fadeOut.toFixed(3);
+      c.dot.style.opacity = vis.toFixed(3);
+      c.label.style.opacity = vis.toFixed(3);
+      c.label.style.transform = `translateY(${((1 - drawIn) * 12).toFixed(1)}px)`;
+    });
+
+    // 4. Scroll Cue Fade & Progress Bar
+    document.getElementById('scrollCue').style.opacity = clamp(1 - p * 5, 0, 1).toFixed(2);
+    document.getElementById('progFill').style.height = `${(p * 100).toFixed(1)}%`;
+    document.getElementById('progLabel').textContent = p < 0.35 ? '01' : (p < 0.78 ? '02' : '03');
+
+    // 5. Technique #8: Hold CTA button back until dishes land on the leaf
+    const cta = document.getElementById('gatedCta');
+    if (p >= 0.86) cta.classList.add('unlocked');
+    else cta.classList.remove('unlocked');
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  window.addEventListener('scroll', updateScrollTarget, { passive: true });
+  window.addEventListener('resize', updateScrollTarget);
+  updateScrollTarget();
+  requestAnimationFrame(renderFrame);
+
+  /* ============================================================
+     2. PACKAGES, QUOTE CALCULATOR & OWNER DASHBOARD
+  ============================================================ */
+  const packages = [
+    {
+      id: 1, badge: 'Traditional Veg', name: 'Shashtipoorthi Vindu Bhojanam', price: 380,
+      items: ['Pure Ghee Bobbatlu & Laddu', 'Pulihora, Mudda Pappu & 2 Special Curries', 'Sambar, Rasam, Curd & Ice Cream', 'Traditional Banana Leaf Serving Staff']
+    },
+    {
+      id: 2, badge: 'Royal Non-Veg', name: 'Grand Wedding Non-Veg Feast', price: 520,
+      items: ['Royal Chicken Dum Biryani & Mutton Curry', 'Guntur Cashew Roast & Apollo Fish', '2 Veg Curries, Raita & Double Ka Meetha', 'Live Brass Buffet & Dedicated Supervisors']
+    },
+    {
+      id: 3, badge: 'Signature Luxury', name: 'Royal Celebration + Live Counters', price: 650,
+      items: ['Live Chaat, Tandoori & Mocktail Counters', 'Complete Veg & Non-Veg Royal Spread', 'Exotic Desserts & Royal Paan Counter', 'End-to-End Timing & Hospitality Team']
+    }
+  ];
+
+  const bookings = [
+    { id: '#RC-204', name: 'Srinivas Rao', occasion: 'Shashtipoorthi Vindu', date: '2026-12-18', guests: 350, total: 133000, status: 'Confirmed' },
+    { id: '#RC-203', name: 'Padma Family', occasion: 'Wedding Reception', date: '2026-12-22', guests: 500, total: 260000, status: 'Menu Discussion' },
+    { id: '#RC-202', name: 'Karthik', occasion: 'Housewarming', date: '2026-12-14', guests: 200, total: 75000, status: 'New Inquiry' }
+  ];
+
+  let activePkg = packages[0];
+
+  function renderPackages() {
+    document.getElementById('pkgGrid').innerHTML = packages.map(p => `
+      <div class="pkg-card ${activePkg.id===p.id?'active':''}">
+        <div>
+          <span class="pkg-badge">${p.badge}</span>
+          <h3>${p.name}</h3>
+          <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="pkg-footer">
+          <div class="pkg-price">₹${p.price} <small>/ plate</small></div>
+          <button class="btn-pick" onclick="selectPkg(${p.id})">${activePkg.id===p.id?'✓ Selected':'Select'}</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function selectPkg(id) {
+    activePkg = packages.find(p => p.id === id);
+    renderPackages();
+    updateQuote();
+  }
+
+  function updateQuote() {
+    const guests = Math.max(50, Number(document.getElementById('cGuests').value) || 300);
+    const total = guests * activePkg.price;
+    document.getElementById('qPkgName').textContent = `${activePkg.name} • ₹${activePkg.price}/plate`;
+    document.getElementById('qAmount').textContent = `₹${total.toLocaleString('en-IN')}`;
+  }
+
+  function sendWhatsAppQuote() {
+    const name = document.getElementById('cName').value.trim() || 'Guest';
+    const occ = document.getElementById('cOccasion').value;
+    const dt = document.getElementById('cDate').value || 'Flexible';
+    const guests = Math.max(50, Number(document.getElementById('cGuests').value) || 300);
+    const total = guests * activePkg.price;
+
+    bookings.unshift({ id: `#RC-${205+bookings.length}`, name, occasion: occ, date: dt, guests, total, status: 'New Inquiry' });
+    renderDash();
+
+    const msg = `Namaste Rekha Catering & Events! Naku quote kavali:\n• Name: ${name}\n• Event: ${occ}\n• Date: ${dt}\n• Package: ${activePkg.name}\n• Guests: ${guests}\n• Est. Total: ₹${total.toLocaleString('en-IN')}`;
+    window.open(`https://wa.me/919989103646?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function renderDash() {
+    document.getElementById('dCount').textContent = bookings.length;
+    document.getElementById('dGuests').textContent = bookings.reduce((a,b)=>a+b.guests,0).toLocaleString('en-IN');
+    document.getElementById('dValue').textContent = `₹${bookings.reduce((a,b)=>a+b.total,0).toLocaleString('en-IN')}`;
+    document.getElementById('dashList').innerHTML = bookings.map((b, i) => `
+      <div class="b-row">
+        <div>
+          <h4>${b.id} — ${b.name} (${b.occasion})</h4>
+          <p>${b.guests} Guests • ${b.date} • <strong>₹${b.total.toLocaleString('en-IN')}</strong></p>
+        </div>
+        <select onchange="bookings[${i}].status=this.value">
+          <option ${b.status==='New Inquiry'?'selected':''}>New Inquiry</option>
+          <option ${b.status==='Menu Discussion'?'selected':''}>Menu Discussion</option>
+          <option ${b.status==='Confirmed'?'selected':''}>Confirmed</option>
+        </select>
+      </div>`).join('');
+  }
+
+  function toggleDashboard(open) {
+    document.getElementById('dashModal').classList.toggle('open', open);
+  }
+
+  renderPackages();
+  updateQuote();
+  renderDash();
+</script>
+</body>
+</html>
