@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark only" />
+  <title>APEX STRUCTURA — Commercial B2B Construction & EPC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --bg-bp: #041322;
+      --panel: rgba(13, 17, 26, 0.84);
+      --panel-solid: #0f141f;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f1ec;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-hot: #fbbf24;
+      --cyan: #38bdf8;
+      --nav-h: 68px;
+      --bar-h: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background 0.45s ease;
+    }
+
+    body.blueprint-mode {
+      background: var(--bg-bp);
+    }
+
+    /* Architectural Engineering Grid Backdrop */
+    .arch-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transition: background-image 0.4s ease;
+    }
+    body.blueprint-mode .arch-grid {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px);
+    }
+
+    /* Ambient Radial Studio Glow */
+    .studio-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 68% 48%, rgba(245, 158, 11, 0.12), transparent 52%),
+        radial-gradient(circle at 18% 72%, rgba(56, 189, 248, 0.06), transparent 46%);
+      transition: opacity 0.45s ease;
+    }
+    body.blueprint-mode .studio-glow {
+      background:
+        radial-gradient(circle at 65% 50%, rgba(56, 189, 248, 0.2), transparent 58%);
+    }
+
+    /* Fixed 3D WebGL Canvas */
+    #tower-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2;
+      display: block;
+      touch-action: pan-y;
+    }
+
+    /* Persistent Top Navigation */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 4vw, 48px);
+      background: rgba(8, 10, 15, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.blueprint-mode .top-nav {
+      background: rgba(4, 19, 34, 0.84);
+      border-bottom-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: #080a0f;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.04em;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    }
+    body.blueprint-mode .brand-mark {
+      background: var(--cyan);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.32);
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 0.98rem;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.8vw, 34px);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 2px;
+      transition: color 0.2s ease;
+    }
+    .nav-btn:hover { color: var(--text); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rfp-cta {
+      background: var(--amber);
+      color: #080a0f;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .rfp-cta:hover { background: var(--amber-hot); transform: translateY(-1px); }
+    body.blueprint-mode .rfp-cta { background: var(--cyan); }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top-Right Architectural HUD Controls */
+    .hud-controls {
+      position: fixed;
+      top: calc(var(--nav-h) + 18px);
+      right: clamp(16px, 4vw, 48px);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .hud-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hud-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .hud-btn.active-bp {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
+    }
+    .hud-btn.active-play {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .telemetry-card {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      min-width: 224px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    body.blueprint-mode .telemetry-card {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(4, 22, 40, 0.85);
+    }
+    .tele-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      color: var(--amber);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    body.blueprint-mode .tele-head { color: var(--cyan); }
+    .tele-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    .tele-row:last-child { border-bottom: none; }
+    .tele-row span:first-child { color: var(--muted); }
+    .tele-row strong { color: var(--text); font-weight: 700; }
+
+    /* Left Editorial Storytelling Overlay */
+    .stage-ui {
+      position: fixed;
+      inset: var(--nav-h) 0 var(--bar-h) 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 clamp(18px, 5.5vw, 72px);
+    }
+
+    .copy-block {
+      max-width: 500px;
+      pointer-events: auto;
+    }
+
+    .phase-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    body.blueprint-mode .phase-tag {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .stage-title {
+      font-size: clamp(2.25rem, 5.4vw, 4.35rem);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+    .stage-title .accent {
+      color: var(--amber);
+      display: block;
+    }
+    body.blueprint-mode .stage-title .accent { color: var(--cyan); }
+
+    .stage-sub {
+      margin-top: 16px;
+      font-size: clamp(0.94rem, 1.25vw, 1.05rem);
+      line-height: 1.58;
+      color: var(--muted);
+      max-width: 430px;
+    }
+
+    .kpi-strip {
+      margin-top: 22px;
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .kpi-item strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-item span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cta-row {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #080a0f;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--amber-hot); transform: translateY(-1px); }
+    body.blueprint-mode .btn-primary { background: var(--cyan); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Scroll Track */
+    #scroll-track {
+      height: 620vh;
+      position: relative;
+      z-index: 0;
+    }
+
+    /* Bottom Engineering Progress Rail */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bar-h);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 4vw, 48px);
+      background: rgba(8, 10, 15, 0.86);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+    body.blueprint-mode .bottom-bar {
+      background: rgba(4, 19, 34, 0.9);
+      border-top-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.08s linear;
+    }
+    body.blueprint-mode .progress-line { background: var(--cyan); }
+
+    .scroll-cue {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .scroll-cue:hover { color: var(--amber); }
+
+    .phase-pills {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 1.4vw, 14px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px;
+    }
+    .phase-pills::-webkit-scrollbar { display: none; }
+
+    .phase-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .phase-btn:hover { color: var(--text); }
+    .phase-btn.active {
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    body.blueprint-mode .phase-btn.active {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .pct-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Modals & Drawers */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 5, 9, 0.74);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .modal-head h2 span { color: var(--amber); }
+
+    .x-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .x-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .f-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-pill.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .proj-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .proj-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .proj-card h4 { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+    .proj-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+    .proj-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .cap-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .cap-card strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .cap-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    /* Estimator Box */
+    .est-box {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .est-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .est-out {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .est-stat {
+      background: rgba(8, 10, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+    .est-stat strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.02rem;
+      color: var(--amber);
+    }
+    .est-stat span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--amber);
+    }
+    .field select option { background: #0f141f; color: #f3f1ec; }
+
+    /* Drawer */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(3, 5, 9, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-bg.open { display: flex; }
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background: var(--panel-solid);
+      border-left: 1px solid var(--border-strong);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drop {
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      background: var(--panel-solid);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 39;
+    }
+    .mobile-drop.open { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bar-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--amber);
+      color: #080a0f;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .telemetry-card { display: none; }
+      .stage-ui { justify-content: flex-start; padding-top: 20px; }
+      .stage-title { font-size: clamp(1.95rem, 8.2vw, 2.8rem); }
+      .stage-sub { font-size: 0.86rem; margin-top: 10px; }
+      .kpi-strip { margin-top: 14px; gap: 14px; }
+      .hud-controls { top: auto; bottom: calc(var(--bar-h) + 12px); right: 12px; }
+      .scroll-cue { display: none; }
+      .proj-grid, .cap-grid, .est-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="arch-grid"></div>
+  <div class="studio-glow"></div>
+  <canvas id="tower-canvas"></canvas>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <button class="brand-btn" id="home-btn" type="button">
+      <span class="brand-mark">AS</span>
+      <span class="brand-text">
+        <strong>APEX STRUCTURA</strong>
+        <span>B2B Commercial EPC</span>
+      </span>
+    </button>
+
+    <nav class="nav-links" aria-label="Main Navigation">
+      <button class="nav-btn" data-modal="projects-modal" type="button">Projects</button>
+      <button class="nav-btn" data-modal="capabilities-modal" type="button">Capabilities</button>
+      <button class="nav-btn" data-modal="estimator-modal" type="button">EPC Estimator</button>
+    </nav>
+
+    <div class="nav-right">
+      <button class="rfp-cta" id="open-rfp-btn" type="button">Submit RFP &#8599;</button>
+      <button class="mobile-menu-btn" id="mobile-toggle" type="button" aria-label="Menu">&#9776;</button>
+    </div>
+  </header>
+
+  <div class="mobile-drop" id="mobile-drop">
+    <button class="nav-btn" data-modal="projects-modal" type="button" style="text-align:left;">Projects</button>
+    <button class="nav-btn" data-modal="capabilities-modal" type="button" style="text-align:left;">Capabilities</button>
+    <button class="nav-btn" data-modal="estimator-modal" type="button" style="text-align:left;">EPC Estimator</button>
+  </div>
+
+  <!-- Top-Right Live 3D HUD Controls -->
+  <aside class="hud-controls">
+    <div class="hud-pill-row">
+      <button class="hud-btn" id="blueprint-btn" type="button">&#9670; X-Ray Blueprint</button>
+      <button class="hud-btn" id="autobuild-btn" type="button">&#9654; Auto-Build</button>
+    </div>
+    <div class="telemetry-card">
+      <div class="tele-head">
+        <span>LIVE TELEMETRY</span>
+        <span id="tele-code">PH-01</span>
+      </div>
+      <div class="tele-row"><span>Elevation</span><strong id="tele-elev">0.0 m</strong></div>
+      <div class="tele-row"><span>Structural Steel</span><strong id="tele-steel">0 MT</strong></div>
+      <div class="tele-row"><span>Floor Plates</span><strong id="tele-floors">0 / 12</strong></div>
+      <div class="tele-row"><span>Safety Record</span><strong style="color:#4ade80;">0 LTI</strong></div>
+    </div>
+  </aside>
+
+  <!-- Editorial Stage Copy -->
+  <section class="stage-ui" aria-live="polite">
+    <div class="copy-block">
+      <div class="phase-tag" id="phase-tag">PHASE 01 &middot; GEOTECHNICAL &amp; FOUNDATION</div>
+      <h1 class="stage-title" id="stage-title">
+        We engineer skylines<span class="accent">for enterprise scale.</span>
+      </h1>
+      <p class="stage-sub" id="stage-sub">
+        Turnkey commercial towers, Grade-A IT campuses, and industrial logistics parks built for India&#8217;s largest B2B developers. Scroll down or tap Auto-Build to watch the superstructure rise.
+      </p>
+      <div class="kpi-strip" id="kpi-strip">
+        <div class="kpi-item"><strong>14.2M+</strong><span>Sq.Ft Delivered</span></div>
+        <div class="kpi-item"><strong>99.4%</strong><span>On-Time Handover</span></div>
+        <div class="kpi-item"><strong>Zero</strong><span>LTI Safety Rate</span></div>
+      </div>
+      <div class="cta-row" id="cta-row">
+        <button class="btn-primary" id="hero-rfp-btn" type="button">Request B2B Tender &#8599;</button>
+        <button class="btn-ghost" id="hero-proj-btn" type="button">View Commercial Portfolio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll Container -->
+  <main id="scroll-track"></main>
+
+  <!-- Bottom Phase Rail -->
+  <footer class="bottom-bar">
+    <div class="progress-line" id="progress-line"></div>
+    <button class="scroll-cue" id="scroll-cue-btn" type="button">&#8595; SCROLL TO BUILD</button>
+    <div class="phase-pills" role="tablist" aria-label="Construction Phases">
+      <button class="phase-btn active" data-p="0" type="button">01 Site</button>
+      <button class="phase-btn" data-p="0.25" type="button">02 Steel</button>
+      <button class="phase-btn" data-p="0.52" type="button">03 Facade</button>
+      <button class="phase-btn" data-p="0.78" type="button">04 Lighting</button>
+      <button class="phase-btn" data-p="1" type="button">05 Handover</button>
+    </div>
+    <div class="pct-label" id="pct-label">0%</div>
+  </footer>
+
+  <!-- Projects Modal -->
+  <div class="modal-bg" id="projects-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Commercial <span>Portfolio</span></h2>
+        <button class="x-btn" data-close type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="filter-row" id="proj-filters">
+        <button class="f-pill active" data-cat="all" type="button">All B2B Sectors</button>
+        <button class="f-pill" data-cat="it" type="button">Grade-A IT Parks</button>
+        <button class="f-pill" data-cat="industrial" type="button">Industrial &amp; Logistics</button>
+        <button class="f-pill" data-cat="corporate" type="button">Corporate Towers</button>
+      </div>
+      <div class="proj-grid" id="proj-grid"></div>
+    </div>
+  </div>
+
+  <!-- Capabilities Modal -->
+  <div class="modal-bg" id="capabilities-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Core EPC <span>Capabilities</span></h2>
+        <button class="x-btn" data-close type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="cap-grid">
+        <div class="cap-card">
+          <strong>01. Design-Build EPC Turnkey</strong>
+          <p>Single-point accountability from soil investigation and structural engineering to MEP commissioning and occupancy handover.</p>
+        </div>
+        <div class="cap-card">
+          <strong>02. High-Rise Steel &amp; Precast</strong>
+          <p>Composite steel-concrete decks and post-tensioned slabs engineered for rapid 7-day floor cycles on commercial towers.</p>
+        </div>
+        <div class="cap-card">
+          <strong>03. BIM 5D Digital Twin</strong>
+          <p>Clash-free structural, HVAC, and fire-safety modeling with real-time cost and schedule telemetry for enterprise stakeholders.</p>
+        </div>
+        <div class="cap-card">
+          <strong>04. LEED Platinum &amp; IGBC Gold</strong>
+          <p>Double-glazed low-E unitized curtain walls, rainwater harvesting, and solar-ready commercial roof systems.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPC Estimator Modal -->
+  <div class="modal-bg" id="estimator-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>B2B Scope <span>Estimator</span></h2>
+        <button class="x-btn" data-close type="button" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:0.86rem;color:#94a3b8;">Quick indicative structural planning tool for commercial developers and facility heads.</p>
+      <div class="est-box">
+        <div class="est-grid">
+          <div class="field">
+            <label for="est-type">Commercial Asset Type</label>
+            <select id="est-type">
+              <option value="it">Grade-A IT / Office Tower</option>
+              <option value="logistics">Industrial Logistics Warehouse</option>
+              <option value="hospital">Healthcare / Hospital Block</option>
+              <option value="retail">Commercial Mall / Mixed-Use</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="est-sqft">Built-Up Area (Sq.Ft)</label>
+            <input id="est-sqft" type="number" min="10000" max="5000000" step="10000" value="250000" />
+          </div>
+        </div>
+        <div class="est-out">
+          <div class="est-stat"><strong id="out-months">16 mos</strong><span>Est. Timeline</span></div>
+          <div class="est-stat"><strong id="out-steel">1,375 MT</strong><span>Est. Steel</span></div>
+          <div class="est-stat"><strong id="out-budget">&#8377;62.5 Cr</strong><span>Indicative EPC</span></div>
+        </div>
+      </div>
+      <button class="btn-primary" id="est-to-rfp-btn" type="button" style="width:100%;margin-top:16px;">Attach Estimate to B2B RFP &#8599;</button>
+    </div>
+  </div>
+
+  <!-- B2B RFP / Tender Drawer -->
+  <div class="drawer-bg" id="rfp-drawer" role="dialog" aria-modal="true">
+    <div class="drawer-panel">
+      <div class="modal-head" style="margin-bottom:6px;">
+        <h2>B2B Tender <span>Desk</span></h2>
+        <button class="x-btn" id="close-rfp-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="rfp-form-wrap" style="display:flex;flex-direction:column;gap:12px;">
+        <p style="font-size:0.84rem;color:#94a3b8;">Share your commercial project brief. Our pre-construction engineering team responds within 24 business hours.</p>
+        <div class="field">
+          <label for="rfp-company">Company / Developer Name</label>
+          <input id="rfp-company" type="text" placeholder="e.g. Horizon Infra Parks Ltd." />
+        </div>
+        <div class="field">
+          <label for="rfp-name">Decision Maker / Procurement Lead</label>
+          <input id="rfp-name" type="text" placeholder="Full Name & Designation" />
+        </div>
+        <div class="field">
+          <label for="rfp-email">Work Email / Phone</label>
+          <input id="rfp-email" type="text" placeholder="name@company.com / +91 ..." />
+        </div>
+        <div class="field">
+          <label for="rfp-scope">Project Scope & City</label>
+          <textarea id="rfp-scope" rows="3" placeholder="e.g. 250,000 sq.ft Grade-A commercial tower, Hyderabad — Turnkey EPC"></textarea>
+        </div>
+        <button class="btn-primary" id="submit-rfp-btn" type="button" style="width:100%;">Dispatch Tender Brief &#8599;</button>
+      </div>
+      <div id="rfp-success-wrap" style="display:none;padding:24px 12px;text-align:center;">
+        <div style="font-size:2rem;color:#4ade80;margin-bottom:8px;">&#10003;</div>
+        <h3 style="font-size:1.15rem;margin-bottom:6px;">RFP Logged with Pre-Construction</h3>
+        <p id="rfp-ref-text" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#f59e0b;margin-bottom:12px;"></p>
+        <p style="font-size:0.84rem;color:#94a3b8;line-height:1.5;margin-bottom:18px;">Our chief structural estimator will review your brief and send a technical pre-qualification deck.</p>
+        <button class="btn-ghost" id="rfp-reset-btn" type="button">Submit Another Brief</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         PORTFOLIO & STAGE DATA
+      ========================================================= */
+      const PROJECTS = [
+        { id: 'p1', cat: 'it', title: 'Orion Tech Campus II', city: 'Hyderabad', area: '1.4M Sq.Ft', duration: '22 Months', desc: '14-storey LEED Platinum IT park with post-tensioned decks and unitized glass facade.' },
+        { id: 'p2', cat: 'industrial', title: 'Apex Logistics Hub West', city: 'Pune', area: '820K Sq.Ft', duration: '11 Months', desc: 'PEB structural steel fulfillment center with FM2 super-flat industrial flooring.' },
+        { id: 'p3', cat: 'corporate', title: 'Vanguard Financial Tower', city: 'Mumbai BKC', area: '640K Sq.Ft', duration: '26 Months', desc: 'Grade-A corporate headquarters featuring double-height podium and sky terraces.' },
+        { id: 'p4', cat: 'it', title: 'Helios R&D Innovation Park', city: 'Bengaluru', area: '950K Sq.Ft', duration: '18 Months', desc: 'Clean-room ready enterprise R&D blocks with integrated chilled-water MEP plant.' }
+      ];
+
+      const STAGES = [
+        {
+          code: 'PH-01',
+          tag: 'PHASE 01 \u00b7 GEOTECHNICAL & FOUNDATION',
+          title: 'We engineer skylines<span class="accent">for enterprise scale.</span>',
+          sub: 'Turnkey commercial towers, Grade-A IT campuses, and industrial parks built for India\u2019s largest B2B players. Scroll down or tap Auto-Build to watch the superstructure rise.'
+        },
+        {
+          code: 'PH-02',
+          tag: 'PHASE 02 \u00b7 STEEL SUPERSTRUCTURE',
+          title: 'Fe-550D precision.<span class="accent">7-day floor cycles.</span>',
+          sub: 'Reinforced shear core and structural steel columns lock together with millimeter BIM tolerance, cutting commercial delivery schedules by up to 22%.'
+        },
+        {
+          code: 'PH-03',
+          tag: 'PHASE 03 \u00b7 UNITIZED GLASS FACADE',
+          title: 'Double-glazed.<span class="accent">LEED Platinum skin.</span>',
+          sub: 'Low-E architectural curtain walls and brushed aluminum mullions seal the envelope for maximum thermal efficiency and acoustic isolation.'
+        },
+        {
+          code: 'PH-04',
+          tag: 'PHASE 04 \u00b7 MEP & COMMISSIONING',
+          title: 'Intelligent systems.<span class="accent">Zero-LTI execution.</span>',
+          sub: 'Full electrical, HVAC, fire-safety, and architectural facade lighting energized and stress-tested ahead of enterprise tenant fit-out.'
+        },
+        {
+          code: 'PH-05',
+          tag: 'PHASE 05 \u00b7 TURNKEY HANDOVER',
+          title: 'Built to dominate.<span class="accent">Delivered on day one.</span>',
+          sub: 'Ready for institutional handover with complete as-built BIM digital twins. Let\u2019s build your next commercial landmark.'
+        }
+      ];
+
+      const state = {
+        progress: 0,
+        targetProgress: 0,
+        stageIdx: 0,
+        blueprint: false,
+        autoBuild: false,
+        pointerX: 0,
+        pointerY: 0,
+        activeFilter: 'all'
+      };
+
+      /* =========================================================
+         DOM ELEMENTS
+      ========================================================= */
+      const elPhaseTag = document.getElementById('phase-tag');
+      const elTitle = document.getElementById('stage-title');
+      const elSub = document.getElementById('stage-sub');
+      const elProgressLine = document.getElementById('progress-line');
+      const elPct = document.getElementById('pct-label');
+      const elCueBtn = document.getElementById('scroll-cue-btn');
+      const elPhaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
+      const elTeleCode = document.getElementById('tele-code');
+      const elTeleElev = document.getElementById('tele-elev');
+      const elTeleSteel = document.getElementById('tele-steel');
+      const elTeleFloors = document.getElementById('tele-floors');
+      const elBlueprintBtn = document.getElementById('blueprint-btn');
+      const elAutoBuildBtn = document.getElementById('autobuild-btn');
+      const elToast = document.getElementById('toast');
+
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => elToast.classList.remove('show'), 2200);
+      }
+
+      /* =========================================================
+         THREE.JS ARCHITECTURAL SKYSCRAPER SCENE
+      ========================================================= */
+      const canvas = document.getElementById('tower-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+      camera.position.set(8.5, 6.2, 13.5);
+
+      // Architectural Lighting Rig
+      const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.72);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.35);
+      sunLight.position.set(12, 18, 10);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 1024;
+      sunLight.shadow.mapSize.height = 1024;
+      scene.add(sunLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      rimLight.position.set(-10, 8, -9);
+      scene.add(rimLight);
+
+      const warmAccent = new THREE.PointLight(0xf59e0b, 1.1, 25);
+      warmAccent.position.set(4, 3, 6);
+      scene.add(warmAccent);
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // Materials (Switch cleanly between Render and X-Ray Blueprint)
+      const matConcrete = new THREE.MeshStandardMaterial({ color: 0x262c38, roughness: 0.82, metalness: 0.12 });
+      const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.85 });
+      const matAmber = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.45, emissive: 0x451a03, emissiveIntensity: 0.3 });
+      const matGlass = new THREE.MeshStandardMaterial({
+        color: 0x1e3a5f, roughness: 0.12, metalness: 0.88, transparent: true, opacity: 0.72
+      });
+      const matGlow = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0, roughness: 0.3
+      });
+      const matWire = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.65 });
+      const matCoreBp = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, wireframe: true, transparent: true, opacity: 0.9 });
+
+      const swappableMeshes = [];
+      function registerMesh(mesh, stdMat, bpMat) {
+        swappableMeshes.push({ mesh, stdMat, bpMat: bpMat || matWire });
+        return mesh;
+      }
+
+      /* ---------- Base Site Plaza & Laser Grid ---------- */
+      const siteGroup = new THREE.Group();
+      rootGroup.add(siteGroup);
+
+      const gridHelper = new THREE.GridHelper(14, 28, 0xf59e0b, 0x1e293b);
+      gridHelper.position.y = -3.2;
+      siteGroup.add(gridHelper);
+
+      const raftSlab = registerMesh(
+        new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.36, 5.6), matConcrete),
+        matConcrete, matWire
+      );
+      raftSlab.position.y = -3.02;
+      raftSlab.receiveShadow = true;
+      siteGroup.add(raftSlab);
+
+      // Podium entrance platform
+      const podium = registerMesh(
+        new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.65, 4.4), matConcrete),
+        matConcrete, matWire
+      );
+      podium.position.y = -2.52;
+      podium.castShadow = true;
+      podium.receiveShadow = true;
+      siteGroup.add(podium);
+
+      // Glowing Entrance Canopy Strip
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.9), matAmber);
+      canopy.position.set(0, -2.25, 2.35);
+      siteGroup.add(canopy);
+
+      /* ---------- 12 Commercial Floors (Steel + Core + Glass + Warm Interior Glow) ---------- */
+      const NUM_FLOORS = 12;
+      const FLOOR_H = 0.62;
+      const floors = [];
+
+      // Central Elevator / Shear Core
+      const coreMesh = registerMesh(
+        new THREE.Mesh(new THREE.BoxGeometry(1.15, NUM_FLOORS * FLOOR_H, 1.15), matConcrete),
+        matConcrete, matCoreBp
+      );
+      coreMesh.position.y = -2.2 + (NUM_FLOORS * FLOOR_H) / 2;
+      coreMesh.scale.y = 0.01;
+      rootGroup.add(coreMesh);
+
+      for (let i = 0; i < NUM_FLOORS; i++) {
+        const fg = new THREE.Group();
+        // Setback for top 4 executive floors (modern skyscraper silhouette!)
+        const w = i >= 8 ? 2.55 : 3.35;
+        const d = i >= 8 ? 2.55 : 3.35;
+        const baseY = -2.18 + i * FLOOR_H;
+
+        // Floor Slab
+        const slab = registerMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), matConcrete),
+          matConcrete, matWire
+        );
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        fg.add(slab);
+
+        // 4 Corner Steel I-Columns + 4 Perimeter Columns
+        const colGeo = new THREE.BoxGeometry(0.11, FLOOR_H, 0.11);
+        const hw = w / 2 - 0.1;
+        const hd = d / 2 - 0.1;
+        const colCoords = [
+          [-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd],
+          [0, -hd], [0, hd], [-hw, 0], [hw, 0]
+        ];
+        colCoords.forEach(([cx, cz]) => {
+          const col = registerMesh(new THREE.Mesh(colGeo, matSteel), matSteel, matWire);
+          col.position.set(cx, FLOOR_H / 2, cz);
+          col.castShadow = true;
+          fg.add(col);
+        });
+
+        // Glass Curtain Wall Wrap
+        const glassWrap = registerMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, FLOOR_H - 0.06, d + 0.04), matGlass),
+          matGlass, matWire
+        );
+        glassWrap.position.y = FLOOR_H / 2;
+        glassWrap.visible = false;
+        fg.add(glassWrap);
+
+        // Warm Interior Office Lights Strip
+        const lightBand = new THREE.Mesh(new THREE.BoxGeometry(w - 0.28, FLOOR_H * 0.45, d - 0.28), matGlow);
+        lightBand.position.y = FLOOR_H / 2;
+        lightBand.visible = false;
+        fg.add(lightBand);
+
+        fg.position.y = baseY;
+        fg.visible = false;
+        rootGroup.add(fg);
+
+        floors.push({ group: fg, baseY, glassWrap, lightBand, idx: i });
+      }
+
+      // Architectural Rooftop Crown & Beacon
+      const crownGroup = new THREE.Group();
+      const crownY = -2.18 + NUM_FLOORS * FLOOR_H + 0.12;
+      const crownFrame = registerMesh(
+        new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.42, 2.62), matSteel),
+        matSteel, matWire
+      );
+      crownGroup.add(crownFrame);
+      const crownLight = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.08, 2.68), matAmber);
+      crownLight.position.y = 0.22;
+      crownGroup.add(crownLight);
+      const spire = registerMesh(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.07, 1.5, 10), matSteel),
+        matSteel, matCoreBp
+      );
+      spire.position.y = 0.95;
+      crownGroup.add(spire);
+      crownGroup.position.y = crownY;
+      crownGroup.visible = false;
+      rootGroup.add(crownGroup);
+
+      /* ---------- Animated 3D Industrial Tower Crane ---------- */
+      const craneGroup = new THREE.Group();
+      craneGroup.position.set(2.9, -3.2, -1.9);
+
+      const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 7.2, 0.24), matAmber);
+      mast.position.y = 3.6;
+      craneGroup.add(mast);
+
+      const boomPivot = new THREE.Group();
+      boomPivot.position.y = 7.15;
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.22, 0.24), matAmber);
+      boom.position.x = -1.6;
+      boomPivot.add(boom);
+
+      const counterWeight = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.48), matConcrete);
+      counterWeight.position.x = 1.1;
+      boomPivot.add(counterWeight);
+
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.6, 6), matSteel);
+      cable.position.set(-2.9, -1.3, 0);
+      boomPivot.add(cable);
+
+      const hookBlock = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.26), matAmber);
+      hookBlock.position.set(-2.9, -2.6, 0);
+      boomPivot.add(hookBlock);
+
+      craneGroup.add(boomPivot);
+      rootGroup.add(craneGroup);
+
+      /* =========================================================
+         HELPERS & STAGE SYNC
+      ========================================================= */
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function applyStageCopy(idx) {
+        const s = STAGES[idx];
+        elPhaseTag.textContent = s.tag;
+        elTitle.innerHTML = s.title;
+        elSub.textContent = s.sub;
+        elTeleCode.textContent = s.code;
+      }
+
+      function updateUI(p) {
+        const pct = Math.round(p * 100);
+        elPct.textContent = pct + '%';
+        elProgressLine.style.width = pct + '%';
+        elCueBtn.textContent = pct >= 96 ? '\u2191 BACK TO SITE' : '\u2193 SCROLL TO BUILD';
+
+        // Telemetry Live Math
+        const steelPhase = lerp(0.25, 1.0, smoothstep(0.0, 0.46, p));
+        const builtFloors = Math.round(steelPhase * NUM_FLOORS);
+        const elevMeters = (lerp(28, 124, smoothstep(0.0, 0.85, p))).toFixed(1);
+        const steelMT = Math.round(steelPhase * 4200).toLocaleString();
+        elTeleElev.textContent = elevMeters + ' m';
+        elTeleSteel.textContent = steelMT + ' MT';
+        elTeleFloors.textContent = builtFloors + ' / ' + NUM_FLOORS;
+
+        let idx = 0;
+        if (p < 0.18) idx = 0;
+        else if (p < 0.44) idx = 1;
+        else if (p < 0.70) idx = 2;
+        else if (p < 0.90) idx = 3;
+        else idx = 4;
+
+        if (idx !== state.stageIdx) {
+          state.stageIdx = idx;
+          applyStageCopy(idx);
+        }
+
+        elPhaseBtns.forEach((btn, i) => btn.classList.toggle('active', i === idx));
+      }
+
+      function scrollToProgress(targetP) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
+      }
+
+      window.addEventListener('scroll', () => {
+        if (state.autoBuild) return;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        state.targetProgress = clamp(window.scrollY / maxScroll, 0, 1);
+      }, { passive: true });
+
+      elPhaseBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAutoBuild();
+          scrollToProgress(parseFloat(btn.dataset.p));
+        });
+      });
+
+      document.getElementById('home-btn').addEventListener('click', () => {
+        stopAutoBuild();
+        scrollToProgress(0);
+      });
+
+      elCueBtn.addEventListener('click', () => {
+        stopAutoBuild();
+        if (state.progress >= 0.95) scrollToProgress(0);
+        else {
+          const targets = [0.25, 0.52, 0.78, 1.0];
+          const next = targets.find((v) => v > state.progress + 0.05) || 1.0;
+          scrollToProgress(next);
+        }
+      });
+
+      /* =========================================================
+         BLUEPRINT X-RAY TOGGLE & AUTO-BUILD MODE
+      ========================================================= */
+      elBlueprintBtn.addEventListener('click', () => {
+        state.blueprint = !state.blueprint;
+        document.body.classList.toggle('blueprint-mode', state.blueprint);
+        elBlueprintBtn.classList.toggle('active-bp', state.blueprint);
+        elBlueprintBtn.innerHTML = state.blueprint ? '&#9670; Render View' : '&#9670; X-Ray Blueprint';
+
+        swappableMeshes.forEach(({ mesh, stdMat, bpMat }) => {
+          mesh.material = state.blueprint ? bpMat : stdMat;
+        });
+        showToast(state.blueprint ? 'CAD X-Ray Blueprint Activated' : 'Architectural Render Restored');
+      });
+
+      function stopAutoBuild() {
+        state.autoBuild = false;
+        elAutoBuildBtn.classList.remove('active-play');
+        elAutoBuildBtn.innerHTML = '&#9654; Auto-Build';
+      }
+
+      elAutoBuildBtn.addEventListener('click', () => {
+        if (state.autoBuild) {
+          stopAutoBuild();
+          return;
+        }
+        state.autoBuild = true;
+        if (state.targetProgress >= 0.98) {
+          state.targetProgress = 0;
+          state.progress = 0;
+        }
+        elAutoBuildBtn.classList.add('active-play');
+        elAutoBuildBtn.innerHTML = '&#10074;&#10074; Pause Build';
+      });
+
+      /* =========================================================
+         MODALS, PROJECTS, ESTIMATOR & RFP DRAWER
+      ========================================================= */
+      function openModal(id) {
+        document.getElementById('mobile-drop').classList.remove('open');
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModals() {
+        document.querySelectorAll('.modal-bg').forEach((m) => m.classList.remove('open'));
+      }
+
+      document.querySelectorAll('[data-modal]').forEach((b) => {
+        b.addEventListener('click', () => openModal(b.dataset.modal));
+      });
+      document.querySelectorAll('[data-close]').forEach((b) => {
+        b.addEventListener('click', closeModals);
+      });
+      document.querySelectorAll('.modal-bg').forEach((bg) => {
+        bg.addEventListener('click', (e) => { if (e.target === bg) closeModals(); });
+      });
+
+      document.getElementById('mobile-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-drop').classList.toggle('open');
+      });
+
+      document.getElementById('hero-proj-btn').addEventListener('click', () => openModal('projects-modal'));
+
+      function renderProjects() {
+        const grid = document.getElementById('proj-grid');
+        const list = state.activeFilter === 'all'
+          ? PROJECTS
+          : PROJECTS.filter((p) => p.cat === state.activeFilter);
+        grid.innerHTML = list.map((p) => `
+          <div class="proj-card">
+            <div>
+              <div class="proj-meta">${p.city} &middot; ${p.area}</div>
+              <h4>${p.title}</h4>
+              <p>${p.desc}</p>
+            </div>
+            <div class="proj-foot">
+              <span style="color:#94a3b8;">Delivered: ${p.duration}</span>
+              <button class="f-pill active" data-rfp-proj="${p.title}" type="button">Similar RFP &#8599;</button>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-rfp-proj]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('rfp-scope').value = 'Similar commercial build to ' + btn.dataset.rfpProj + ' — Turnkey EPC';
+            closeModals();
+            openRfpDrawer();
+          });
+        });
+      }
+
+      document.querySelectorAll('#proj-filters .f-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.dataset.cat;
+          document.querySelectorAll('#proj-filters .f-pill').forEach((b) => b.classList.toggle('active', b === btn));
+          renderProjects();
+        });
+      });
+
+      // EPC Scope Estimator
+      const elEstType = document.getElementById('est-type');
+      const elEstSqft = document.getElementById('est-sqft');
+      function updateEstimator() {
+        const sqft = clamp(Number(elEstSqft.value) || 100000, 10000, 5000000);
+        const type = elEstType.value;
+        const ratePerSqft = { it: 2500, logistics: 1650, hospital: 3400, retail: 2800 }[type] || 2500;
+        const steelKgPerSqft = { it: 5.5, logistics: 4.2, hospital: 6.2, retail: 5.8 }[type] || 5.5;
+        const months = Math.max(8, Math.round(9 + (sqft / 100000) * 2.8));
+        const steelMT = Math.round((sqft * steelKgPerSqft) / 1000);
+        const budgetCr = ((sqft * ratePerSqft) / 10000000).toFixed(1);
+
+        document.getElementById('out-months').textContent = months + ' mos';
+        document.getElementById('out-steel').textContent = steelMT.toLocaleString() + ' MT';
+        document.getElementById('out-budget').textContent = '\u20b9' + budgetCr + ' Cr';
+      }
+      elEstType.addEventListener('change', updateEstimator);
+      elEstSqft.addEventListener('input', updateEstimator);
+
+      document.getElementById('est-to-rfp-btn').addEventListener('click', () => {
+        const sqft = Number(elEstSqft.value) || 250000;
+        const label = elEstType.options[elEstType.selectedIndex].text;
+        const bud = document.getElementById('out-budget').textContent;
+        document.getElementById('rfp-scope').value = `${sqft.toLocaleString()} sq.ft ${label} (Est. ${bud}) — Seeking Turnkey EPC Proposal`;
+        closeModals();
+        openRfpDrawer();
+      });
+
+      // RFP Drawer
+      const elRfpDrawer = document.getElementById('rfp-drawer');
+      function openRfpDrawer() {
+        document.getElementById('mobile-drop').classList.remove('open');
+        elRfpDrawer.classList.add('open');
+      }
+      function closeRfpDrawer() { elRfpDrawer.classList.remove('open'); }
+
+      document.getElementById('open-rfp-btn').addEventListener('click', openRfpDrawer);
+      document.getElementById('hero-rfp-btn').addEventListener('click', openRfpDrawer);
+      document.getElementById('close-rfp-btn').addEventListener('click', closeRfpDrawer);
+      elRfpDrawer.addEventListener('click', (e) => { if (e.target === elRfpDrawer) closeRfpDrawer(); });
+
+      document.getElementById('submit-rfp-btn').addEventListener('click', () => {
+        const comp = document.getElementById('rfp-company').value.trim() || 'Enterprise Client';
+        const refId = 'APEX-RFP-' + Math.floor(10000 + Math.random() * 89999);
+        document.getElementById('rfp-form-wrap').style.display = 'none';
+        document.getElementById('rfp-success-wrap').style.display = 'block';
+        document.getElementById('rfp-ref-text').textContent = refId + ' \u2022 ' + comp;
+        showToast('Tender Brief Dispatched (' + refId + ')');
+      });
+
+      document.getElementById('rfp-reset-btn').addEventListener('click', () => {
+        document.getElementById('rfp-success-wrap').style.display = 'none';
+        document.getElementById('rfp-form-wrap').style.display = 'flex';
+      });
+
+      /* =========================================================
+         POINTER PARALLAX & RESIZE
+      ========================================================= */
+      window.addEventListener('pointermove', (e) => {
+        state.pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+        state.pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      /* =========================================================
+         60FPS 3D CONSTRUCTION CHOREOGRAPHY LOOP
+      ========================================================= */
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.getElapsedTime();
+
+        if (state.autoBuild) {
+          state.targetProgress = clamp(state.targetProgress + dt * 0.105, 0, 1);
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo(0, state.targetProgress * maxScroll);
+          if (state.targetProgress >= 1) stopAutoBuild();
+        }
+
+        state.progress = lerp(state.progress, state.targetProgress, 0.1);
+        const p = state.progress;
+        updateUI(p);
+
+        const isMobile = window.innerWidth <= 820;
+        rootGroup.position.x = isMobile ? 0 : 2.35;
+        rootGroup.position.y = isMobile ? -1.45 : -0.45;
+        rootGroup.rotation.y = p * Math.PI * 1.15 + t * 0.08 + state.pointerX * 0.22;
+
+        // Cinematic Camera Rise as Tower Builds
+        const camY = lerp(3.4, 6.6, p) - state.pointerY * 0.45;
+        const camZ = lerp(14.6, 16.0, p);
+        camera.position.set(lerp(5.2, 7.6, p), camY, camZ);
+        camera.lookAt(rootGroup.position.x * 0.48, lerp(-1.2, 1.35, p) + rootGroup.position.y * 0.4, 0);
+
+        // Central Core Growth (0.04 -> 0.45)
+        const coreT = lerp(0.28, 1.0, smoothstep(0.0, 0.45, p));
+        coreMesh.visible = coreT > 0.01;
+        coreMesh.scale.y = Math.max(0.01, coreT);
+        coreMesh.position.y = -2.18 + (NUM_FLOORS * FLOOR_H * coreT) / 2;
+
+        // Floor-by-Floor Steel & Glass Curtain Wall Choreography
+        floors.forEach((f, i) => {
+          const startSteel = (i < 3) ? -0.1 : 0.04 + ((i - 3) / (NUM_FLOORS - 3)) * 0.38;
+          const endSteel = startSteel + 0.07;
+          const fT = (i < 3) ? 1.0 : smoothstep(startSteel, endSteel, p);
+          f.group.visible = fT > 0.01;
+          f.group.scale.set(1, Math.max(0.01, fT), 1);
+          f.group.position.y = lerp(f.baseY + 1.1, f.baseY, fT);
+
+          // Glass Facade Wrap (0.42 -> 0.74)
+          const startGlass = 0.42 + (i / NUM_FLOORS) * 0.28;
+          const gT = smoothstep(startGlass, startGlass + 0.06, p);
+          f.glassWrap.visible = gT > 0.01;
+          f.glassWrap.scale.set(1, Math.max(0.01, gT), 1);
+
+          // Interior Warm Office Illumination (0.72 -> 0.94)
+          const startLight = 0.72 + (i / NUM_FLOORS) * 0.16;
+          const lT = smoothstep(startLight, startLight + 0.06, p);
+          f.lightBand.visible = lT > 0.02 && !state.blueprint;
+        });
+
+        const glowIntensity = smoothstep(0.72, 0.92, p) * 1.45;
+        matGlow.emissiveIntensity = glowIntensity;
+
+        // Rooftop Crown (0.78 -> 0.92)
+        const crownT = smoothstep(0.76, 0.88, p);
+        crownGroup.visible = crownT > 0.01;
+        crownGroup.position.y = lerp(crownY + 1.8, crownY, crownT);
+        crownGroup.scale.setScalar(Math.max(0.01, crownT));
+
+        // Animated Crane Boom + Smooth Retraction on Handover (0.84 -> 0.96)
+        const craneRetract = smoothstep(0.84, 0.96, p);
+        craneGroup.visible = craneRetract < 0.99;
+        craneGroup.position.y = lerp(-3.2, -13.5, craneRetract);
+        boomPivot.rotation.y = Math.sin(t * 0.55) * 0.65;
+        const hoistLen = 1.6 + Math.sin(t * 1.4) * 0.65;
+        cable.scale.y = hoistLen / 2.6;
+        cable.position.y = -hoistLen / 2;
+        hookBlock.position.y = -hoistLen;
+
+        renderer.render(scene, camera);
+      }
+
+      /* =========================================================
+         INIT
+      ========================================================= */
+      renderProjects();
+      updateEstimator();
+      applyStageCopy(0);
+      animate();
+    })();
+  </script>
+</body>
+</html>
