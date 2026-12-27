@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARL Interior Design Pte. Ltd. | Bespoke 3D Interior Architecture — Singapore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0E0E0D;
+    --surface: #171614;
+    --surface-2: #22201C;
+    --text: #F6F3EC;
+    --muted: #B0A99D;
+    --accent: #CFA86E;
+    --accent-soft: rgba(207, 168, 110, 0.14);
+    --border: rgba(246, 243, 236, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 6%;
+    background: rgba(14, 14, 13, 0.84);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: linear-gradient(135deg, #CFA86E, #8C6A3A);
+    display: grid; place-items: center; font-family: 'Cormorant Garamond', serif;
+    font-weight: 700; font-size: 16px; color: #0E0E0D; letter-spacing: 0.04em;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-name { font-size: 14.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .brand-sub { font-size: 10.5px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 26px; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent); color: #0E0E0D !important;
+    padding: 9px 18px; border-radius: 999px; font-weight: 600 !important;
+    font-size: 13px !important; transition: transform 0.2s, opacity 0.2s;
+  }
+  .nav-cta:hover { transform: translateY(-1px); opacity: 0.92; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    padding: 106px 6% 64px;
+    display: grid;
+    grid-template-columns: 1.02fr 1.18fr;
+    gap: 44px;
+    align-items: center;
+    background: radial-gradient(circle at 78% 28%, rgba(207, 168, 110, 0.13), transparent 56%);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid rgba(207, 168, 110, 0.36);
+    color: var(--accent); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 { font-size: clamp(2.7rem, 4.9vw, 4.5rem); line-height: 1.04; margin-bottom: 18px; }
+  .hero h1 em { color: var(--accent); font-style: italic; }
+  .hero p { color: var(--muted); font-size: 15.8px; max-width: 520px; margin-bottom: 28px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+  .btn-primary {
+    background: var(--accent); color: #0E0E0D; padding: 13px 26px; border-radius: 999px;
+    font-weight: 600; font-size: 14px; text-decoration: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(207, 168, 110, 0.28); }
+  .btn-ghost {
+    background: transparent; color: var(--text); padding: 13px 24px; border-radius: 999px;
+    font-weight: 500; font-size: 14px; text-decoration: none; border: 1px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-stats {
+    display: flex; gap: 30px; padding-top: 22px; border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* 3D Architectural Viewer */
+  .viewer-card {
+    position: relative;
+    background: linear-gradient(160deg, #1E1C18 0%, #12110F 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 72px rgba(0,0,0,0.58);
+  }
+  #room-canvas { width: 100%; height: 490px; display: block; cursor: grab; }
+  #room-canvas:active { cursor: grabbing; }
+  .viewer-top {
+    position: absolute; top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px;
+  }
+  .viewer-pill {
+    background: rgba(14, 14, 13, 0.8); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px;
+    font-size: 11.5px; color: var(--text); font-weight: 500;
+  }
+  .viewer-controls {
+    padding: 16px 20px; background: rgba(14, 14, 13, 0.94);
+    border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .swatch-label { font-size: 11px; color: var(--muted); margin-right: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(207, 168, 110, 0.35); }
+  .mood-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mood-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Sections */
+  section { padding: 84px 6%; }
+  .section-head { max-width: 650px; margin-bottom: 48px; }
+  .eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .section-head h2 { font-size: clamp(2rem, 3.6vw, 3.15rem); line-height: 1.08; margin-bottom: 14px; }
+  .section-head p { color: var(--muted); font-size: 15.5px; }
+
+  /* Expertise Grid */
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 26px 22px; transition: transform 0.25s, border-color 0.25s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(207, 168, 110, 0.48); }
+  .card-num { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--accent); margin-bottom: 12px; }
+  .card h3 { font-size: 22px; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 13.6px; line-height: 1.62; }
+
+  /* Projects Band */
+  .projects-wrap { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .proj-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .proj-card:hover { border-color: rgba(207, 168, 110, 0.45); transform: translateY(-3px); }
+  .proj-tag {
+    display: inline-block; width: fit-content; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--accent); background: var(--accent-soft);
+    padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .proj-card h3 { font-size: 23px; }
+  .proj-card p { color: var(--muted); font-size: 13.5px; }
+
+  /* Consultation Form */
+  .quote-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: start; }
+  .info-list { list-style: none; display: grid; gap: 14px; margin-top: 24px; }
+  .info-list li {
+    padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    font-size: 14px; color: var(--muted);
+  }
+  .info-list strong { display: block; color: var(--text); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 32px;
+  }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  footer {
+    padding: 36px 6%; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  .wa-float {
+    position: fixed; right: 22px; bottom: 22px; z-index: 99;
+    background: #25D366; color: #0B1A10; font-weight: 700; font-size: 13.5px;
+    padding: 13px 20px; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
+    display: flex; align-items: center; gap: 8px; transition: transform 0.2s;
+  }
+  .wa-float:hover { transform: translateY(-3px); }
+
+  @media (max-width: 1120px) {
+    .grid-5 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .hero, .quote-grid { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    #room-canvas { height: 380px; }
+  }
+  @media (max-width: 640px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+    .grid-5, .grid-3, .form-2col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="brand">
+    <div class="brand-mark">ARL</div>
+    <div class="brand-text">
+      <span class="brand-name">ARL Interior Design</span>
+      <span class="brand-sub">Singapore · BCA CR06</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#expertise">Expertise</a>
+    <a href="#projects">Featured Works</a>
+    <a href="#consult">Consultation</a>
+    <a href="#consult" class="nav-cta">Book Design Review</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="badge">BCA Registered CR06 (L1) · Singapore Interior &amp; Carpentry Studio</div>
+    <h1>Refined Living, <em>Thoughtfully</em> Built.</h1>
+    <p>From space-smart HDB renovations and luxury condominiums to landed residences, commercial interiors, and bespoke carpentry &amp; custom altars—crafted with precision across Singapore.</p>
+    <div class="hero-actions">
+      <a href="#consult" class="btn-primary">Start Your Design Consultation →</a>
+      <a href="#projects" class="btn-ghost">View Singapore Works</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">5.0★</div><div class="stat-lbl">Homeowner Rated</div></div>
+      <div><div class="stat-val">CR06</div><div class="stat-lbl">BCA Registered Contractor</div></div>
+      <div><div class="stat-val">In-House</div><div class="stat-lbl">Bespoke Carpentry &amp; Altars</div></div>
+    </div>
+  </div>
+
+  <div class="viewer-card">
+    <div class="viewer-top">
+      <span class="viewer-pill">Interactive 3D Living &amp; Carpentry Concept · Drag to Orbit</span>
+      <span class="viewer-pill" id="palette-name">Warm Japandi Oak</span>
+    </div>
+    <canvas id="room-canvas"></canvas>
+    <div class="viewer-controls">
+      <div class="swatches">
+        <span class="swatch-label">Timber &amp; Palette</span>
+        <button class="swatch active" style="background:#C6A073" data-name="Warm Japandi Oak" data-wood="0xc6a073" data-wall="0xe8e2d6" data-stone="0xf2efe9" aria-label="Warm Japandi Oak"></button>
+        <button class="swatch" style="background:#4B3629" data-name="Modern Walnut Luxury" data-wood="0x4b3629" data-wall="0x2f2c28" data-stone="0xdedad2" aria-label="Modern Walnut Luxury"></button>
+        <button class="swatch" style="background:#8D6E53" data-name="Heritage Teak" data-wood="0x8d6e53" data-wall="0xe3ddd1" data-stone="0xede7db" aria-label="Heritage Teak"></button>
+        <button class="swatch" style="background:#9EA6A1" data-name="Minimalist Limestone" data-wood="0x9ea6a1" data-wall="0xefede8" data-stone="0xd8d5ce" aria-label="Minimalist Limestone"></button>
+      </div>
+      <button class="mood-btn on" id="cove-toggle">✦ Warm Cove Lighting: ON</button>
+    </div>
+  </div>
+</header>
+
+<section id="expertise">
+  <div class="section-head">
+    <div class="eyebrow">Our Craft &amp; Capabilities</div>
+    <h2>Tailored Interiors for Every Singapore Space.</h2>
+    <p>Every project balances architectural proportion, daily practicality, and enduring woodwork—executed seamlessly from 3D concept to final handover.</p>
+  </div>
+  <div class="grid-5">
+    <div class="card">
+      <div class="card-num">01</div>
+      <h3>HDB Residences</h3>
+      <p>Space-maximizing BTO and resale layouts designed for modern Singapore family living, light flow, and smart concealed storage.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <h3>Condominiums</h3>
+      <p>Refined contemporary interiors with fluted architectural panels, quartz joinery, and warm ambient cove lighting.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <h3>Landed Homes</h3>
+      <p>Full-scale interior architecture and custom joinery across multi-storey terraces, semi-detached, and detached residences.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">04</div>
+      <h3>Commercial</h3>
+      <p>Purpose-built offices, retail showrooms, and client lounges engineered for brand presence and durable daily use.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">05</div>
+      <h3>Carpentry &amp; Altars</h3>
+      <p>Signature bespoke woodwork and thoughtfully integrated custom altars honoring cultural traditions with contemporary elegance.</p>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="projects-wrap">
+  <div class="section-head">
+    <div class="eyebrow">Completed Portfolio</div>
+    <h2>Featured Singapore Residential Projects.</h2>
+    <p>A closer look at completed HDB and residential interiors crafted by ARL Interior Design across Queenstown, Sengkang, Punggol, Bukit Batok, and Tampines.</p>
+  </div>
+  <div class="grid-3">
+    <div class="proj-card">
+      <span class="proj-tag">Queenstown · HDB</span>
+      <h3>Blk 18D Holland Drive</h3>
+      <p>Clean architectural lines, warm timber carpentry, and seamless living-dining spatial integration tailored for modern urban comfort.</p>
+    </div>
+    <div class="proj-card">
+      <span class="proj-tag">Queenstown · HDB</span>
+      <h3>Blk 87 Dawson Road</h3>
+      <p>Bright minimalist interior with custom full-height cabinetry, recessed ambient lighting, and refined material transitions.</p>
+    </div>
+    <div class="proj-card">
+      <span class="proj-tag">Sengkang · HDB</span>
+      <h3>Blk 260B Sengkang East Way</h3>
+      <p>Thoughtfully planned family layout featuring bespoke carpentry, soft-close kitchen joinery, and clutter-free storage walls.</p>
+    </div>
+    <div class="proj-card">
+      <span class="proj-tag">Bukit Batok · HDB</span>
+      <h3>Blk 292A Bukit Batok East Ave 6</h3>
+      <p>Warm contemporary palette pairing fluted woodwork, marble-veined surfaces, and functional everyday ergonomics.</p>
+    </div>
+    <div class="proj-card">
+      <span class="proj-tag">Punggol · HDB</span>
+      <h3>Blk 310A Punggol Walk</h3>
+      <p>Cohesive residential transformation combining custom bedroom wardrobes, feature TV console, and precision finishing.</p>
+    </div>
+    <div class="proj-card">
+      <span class="proj-tag">Tampines · HDB</span>
+      <h3>Blk 519C Tampines Central 8</h3>
+      <p>Tailored interior craftsmanship with custom altar integration and timeless architectural millwork built to last.</p>
+    </div>
+  </div>
+</section>
+
+<section id="consult">
+  <div class="quote-grid">
+    <div>
+      <div class="eyebrow">Direct Studio Consultation</div>
+      <h2 style="font-size: clamp(2rem, 3.6vw, 3rem); line-height:1.1; margin-bottom: 14px;">Ready to Design a Space That Feels Truly Yours?</h2>
+      <p style="color: var(--muted);">Share your property type and renovation timeline below to open a pre-filled WhatsApp enquiry directly with the ARL Interior Design team.</p>
+      <ul class="info-list">
+        <li><strong>Singapore Studio Office</strong>1 Soon Lee Street, #02-39, Pioneer Centre, Singapore 627605 (UEN: 202339936R)</li>
+        <li><strong>Direct WhatsApp &amp; Phone</strong>+65 9073 3993</li>
+        <li><strong>Email</strong>arlinteriordesign27@gmail.com</li>
+      </ul>
+    </div>
+
+    <form class="form-card" id="arl-form">
+      <div class="form-2col">
+        <div class="form-row">
+          <label for="f-name">Your Name</label>
+          <input id="f-name" type="text" placeholder="e.g. Wei Ming Tan" required />
+        </div>
+        <div class="form-row">
+          <label for="f-prop">Property Type</label>
+          <select id="f-prop">
+            <option>HDB (BTO / Resale)</option>
+            <option>Condominium</option>
+            <option>Landed Property</option>
+            <option>Commercial Space</option>
+            <option>Bespoke Carpentry / Custom Altar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label for="f-loc">Estate / Location</label>
+          <input id="f-loc" type="text" placeholder="e.g. Queenstown / Punggol / Tampines" required />
+        </div>
+        <div class="form-row">
+          <label for="f-key">Key Collection / Timeline</label>
+          <select id="f-key">
+            <option>Ready Now / Immediate</option>
+            <option>Within 1–3 Months</option>
+            <option>3–6 Months</option>
+            <option>Exploring Concepts</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="f-notes">Project Scope or Style Notes</label>
+        <textarea id="f-notes" rows="3" placeholder="e.g. Full 4-room HDB renovation with custom kitchen carpentry and modern altar feature wall"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+        Send Consultation Request via WhatsApp →
+      </button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 ARL Interior Design Pte. Ltd. · Singapore</div>
+  <div>Interactive 3D Showcase Concept crafted by <a href="https://nithin-portfolio.ngiai.me" target="_blank" rel="noopener">NGI Web Studio</a></div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/6590733993?text=Hi%20ARL%20Interior%20Design%2C%20I%20would%20like%20to%20enquire%20about%20an%20interior%20design%20consultation." target="_blank" rel="noopener">
+  WhatsApp ARL Interior
+</a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('room-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 100);
+  camera.position.set(5.8, 3.7, 6.4);
+  camera.lookAt(0, 1.1, 0);
+
+  function resize() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Studio Lighting
+  scene.add(new THREE.AmbientLight(0xfff6ea, 0.58));
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.15);
+  keyLight.position.set(6, 9, 5);
+  keyLight.castShadow = true;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xcfa86e, 0.45);
+  rimLight.position.set(-6, 5, -4);
+  scene.add(rimLight);
+
+  const coveLight = new THREE.PointLight(0xffc375, 1.85, 7.5);
+  coveLight.position.set(0, 2.7, -1.2);
+  scene.add(coveLight);
+
+  const room = new THREE.Group();
+  scene.add(room);
+
+  // Materials
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xc6a073, roughness: 0.55, metalness: 0.06 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.88 });
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf2efe9, roughness: 0.24, metalness: 0.04 });
+  const fabricMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.92 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, roughness: 0.28, metalness: 0.86 });
+  const screenMat = new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.18, metalness: 0.4 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x26221e, roughness: 0.78 });
+  const coveEmissive = new THREE.MeshStandardMaterial({ color: 0xffe0aa, emissive: 0xffb85c, emissiveIntensity: 2.2 });
+
+  // Floor & Architectural Walls (L-shape cutaway)
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.14, 5.6), floorMat);
+  floor.position.set(0, -0.07, 0);
+  floor.receiveShadow = true;
+  room.add(floor);
+
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(7.0, 3.5, 0.14), wallMat);
+  backWall.position.set(0, 1.75, -2.1);
+  room.add(backWall);
+
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.5, 5.6), wallMat);
+  leftWall.position.set(-3.43, 1.75, 0.63);
+  room.add(leftWall);
+
+  // Fluted Architectural Timber Feature Wall
+  for (let x = -2.8; x <= 0.6; x += 0.15) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.065, 3.2, 0.06), woodMat);
+    slat.position.set(x, 1.65, -2.0);
+    room.add(slat);
+  }
+
+  // Marble Feature Panel & Floating TV Console
+  const marbleSlab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.35, 0.08), stoneMat);
+  marbleSlab.position.set(-1.1, 1.75, -1.94);
+  room.add(marbleSlab);
+
+  const tv = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.0, 0.05), screenMat);
+  tv.position.set(-1.1, 1.78, -1.87);
+  room.add(tv);
+
+  const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 0.56), woodMat);
+  consoleBox.position.set(-1.1, 0.48, -1.68);
+  consoleBox.castShadow = true;
+  room.add(consoleBox);
+
+  const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(3.44, 0.05, 0.58), stoneMat);
+  consoleTop.position.set(-1.1, 0.71, -1.68);
+  room.add(consoleTop);
+
+  // Bespoke Full-Height Carpentry & Integrated Altar / Display Niche (Right Side)
+  const cabinetTower = new THREE.Mesh(new THREE.BoxGeometry(1.85, 3.2, 0.62), woodMat);
+  cabinetTower.position.set(2.1, 1.6, -1.72);
+  cabinetTower.castShadow = true;
+  room.add(cabinetTower);
+
+  const nicheBack = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.12, 0.08), stoneMat);
+  nicheBack.position.set(2.1, 1.72, -1.42);
+  room.add(nicheBack);
+
+  const nicheShelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.06, 0.44), brassMat);
+  nicheShelf.position.set(2.1, 1.18, -1.36);
+  room.add(nicheShelf);
+
+  // Recessed Cove LED Strips
+  const topCove = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.035, 0.05), coveEmissive);
+  topCove.position.set(0, 3.26, -1.96);
+  room.add(topCove);
+
+  const nicheLed = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.03, 0.05), coveEmissive);
+  nicheLed.position.set(2.1, 2.26, -1.38);
+  room.add(nicheLed);
+
+  // Sculptural Modern Sofa & Marble Coffee Table
+  const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.42, 1.05), fabricMat);
+  sofaBase.position.set(-0.7, 0.28, 1.25);
+  sofaBase.castShadow = true;
+  room.add(sofaBase);
+
+  const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.55, 0.24), fabricMat);
+  sofaBack.position.set(-0.7, 0.68, 1.66);
+  room.add(sofaBack);
+
+  const coffeeTable = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.06, 32), stoneMat);
+  coffeeTable.position.set(-0.7, 0.36, -0.05);
+  room.add(coffeeTable);
+
+  const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.34, 24), woodMat);
+  tableBase.position.set(-0.7, 0.17, -0.05);
+  room.add(tableBase);
+
+  // Drag-to-Orbit
+  let isDragging = false, prevX = 0, targetRotY = -0.34, currentRotY = -0.34;
+  canvas.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    targetRotY += (e.clientX - prevX) * 0.008;
+    prevX = e.clientX;
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!isDragging) targetRotY += 0.002;
+    currentRotY += (targetRotY - currentRotY) * 0.08;
+    room.rotation.y = currentRotY;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Palette Switcher
+  document.querySelectorAll('.swatch').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      woodMat.color.setHex(Number(btn.dataset.wood));
+      wallMat.color.setHex(Number(btn.dataset.wall));
+      stoneMat.color.setHex(Number(btn.dataset.stone));
+      document.getElementById('palette-name').textContent = btn.dataset.name;
+    });
+  });
+
+  // Cove Lighting Toggle
+  let coveOn = true;
+  const coveBtn = document.getElementById('cove-toggle');
+  coveBtn.addEventListener('click', () => {
+    coveOn = !coveOn;
+    coveLight.intensity = coveOn ? 1.85 : 0;
+    coveEmissive.emissiveIntensity = coveOn ? 2.2 : 0.05;
+    coveBtn.classList.toggle('on', coveOn);
+    coveBtn.textContent = coveOn ? '✦ Warm Cove Lighting: ON' : '✦ Warm Cove Lighting: OFF';
+  });
+
+  // WhatsApp Form
+  document.getElementById('arl-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('f-name').value.trim();
+    const prop = document.getElementById('f-prop').value;
+    const loc = document.getElementById('f-loc').value.trim();
+    const key = document.getElementById('f-key').value;
+    const notes = document.getElementById('f-notes').value.trim();
+    const msg = `Hi ARL Interior Design, I'd like to book a design consultation:%0A- Name: ${encodeURIComponent(name)}%0A- Property: ${encodeURIComponent(prop)}%0A- Estate/Location: ${encodeURIComponent(loc)}%0A- Timeline: ${encodeURIComponent(key)}%0A- Notes: ${encodeURIComponent(notes || 'General enquiry')}`;
+    window.open(`https://wa.me/6590733993?text=${msg}`, '_blank');
+  });
+})();
+</script>
+</body>
+</html>
