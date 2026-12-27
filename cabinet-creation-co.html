@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cabinet Creation Co. | Bespoke 3D Cabinetry & Renovation Studio — Puchong, KL & Selangor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #11100E;
+    --surface: #1A1815;
+    --surface-2: #24211D;
+    --text: #F5F2EB;
+    --muted: #B6AFA3;
+    --gold: #C8A26A;
+    --gold-soft: rgba(200, 162, 106, 0.16);
+    --border: rgba(245, 242, 235, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Navbar */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 6%;
+    background: rgba(17, 16, 14, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #C8A26A, #8A683B);
+    display: grid; place-items: center; font-family: 'Cormorant Garamond', serif;
+    font-weight: 700; font-size: 18px; color: #11100E;
+  }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: #11100E !important;
+    padding: 9px 18px; border-radius: 999px; font-weight: 600 !important;
+    font-size: 13px !important; transition: transform 0.2s, opacity 0.2s;
+  }
+  .nav-cta:hover { transform: translateY(-1px); opacity: 0.92; }
+
+  /* Hero Section with Interactive 3D Studio */
+  .hero {
+    min-height: 100vh;
+    padding: 104px 6% 64px;
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 44px;
+    align-items: center;
+    background: radial-gradient(circle at 75% 30%, rgba(200, 162, 106, 0.12), transparent 55%);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--gold-soft); border: 1px solid rgba(200, 162, 106, 0.35);
+    color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 { font-size: clamp(2.6rem, 4.8vw, 4.4rem); line-height: 1.05; margin-bottom: 18px; }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 520px; margin-bottom: 28px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+  .btn-primary {
+    background: var(--gold); color: #11100E; padding: 13px 26px; border-radius: 999px;
+    font-weight: 600; font-size: 14px; text-decoration: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(200, 162, 106, 0.28); }
+  .btn-ghost {
+    background: transparent; color: var(--text); padding: 13px 24px; border-radius: 999px;
+    font-weight: 500; font-size: 14px; text-decoration: none; border: 1px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-stats {
+    display: flex; gap: 32px; padding-top: 22px; border-top: 1px solid var(--border);
+  }
+  .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* 3D Viewer Container */
+  .viewer-card {
+    position: relative;
+    background: linear-gradient(160deg, #1E1B17 0%, #13110F 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+  }
+  #kitchen-canvas { width: 100%; height: 480px; display: block; cursor: grab; }
+  #kitchen-canvas:active { cursor: grabbing; }
+  .viewer-top {
+    position: absolute; top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .viewer-pill {
+    background: rgba(17, 16, 14, 0.78); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px;
+    font-size: 11.5px; color: var(--text); font-weight: 500;
+  }
+  .viewer-controls {
+    padding: 16px 20px; background: rgba(17, 16, 14, 0.92);
+    border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .swatch-label { font-size: 11.5px; color: var(--muted); margin-right: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200, 162, 106, 0.35); }
+  .led-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .led-btn.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+  /* Sections */
+  section { padding: 84px 6%; }
+  .section-head { max-width: 640px; margin-bottom: 48px; }
+  .eyebrow { color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .section-head h2 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.1; margin-bottom: 14px; }
+  .section-head p { color: var(--muted); font-size: 15.5px; }
+
+  /* Services Grid */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 24px; transition: transform 0.25s, border-color 0.25s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(200, 162, 106, 0.45); }
+  .card-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--gold); margin-bottom: 14px; }
+  .card h3 { font-size: 24px; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+  /* Reviews */
+  .reviews-wrap { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .review-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+  }
+  .stars { color: var(--gold); letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; }
+  .review-text { color: #E5E0D7; font-size: 14.5px; margin-bottom: 16px; }
+  .reviewer { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+  /* Smart WhatsApp Quote Form */
+  .quote-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: start; }
+  .info-list { list-style: none; display: grid; gap: 16px; margin-top: 24px; }
+  .info-list li {
+    padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    font-size: 14px; color: var(--muted);
+  }
+  .info-list strong { display: block; color: var(--text); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 32px;
+  }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .form-row input, .form-row select {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--gold); }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  footer {
+    padding: 36px 6%; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  /* Floating WhatsApp Button */
+  .wa-float {
+    position: fixed; right: 22px; bottom: 22px; z-index: 99;
+    background: #25D366; color: #0B1A10; font-weight: 700; font-size: 13.5px;
+    padding: 13px 20px; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
+    display: flex; align-items: center; gap: 8px; transition: transform 0.2s;
+  }
+  .wa-float:hover { transform: translateY(-3px); }
+
+  @media (max-width: 980px) {
+    .hero, .quote-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    #kitchen-canvas { height: 380px; }
+  }
+  @media (max-width: 600px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+    .grid-4, .form-2col { grid-template-columns: 1fr; }
+    .hero-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="brand">
+    <div class="brand-mark">CC</div>
+    <span class="brand-name">Cabinet Creation Co.</span>
+  </a>
+  <div class="nav-links">
+    <a href="#services">Craftsmanship</a>
+    <a href="#reviews">4.9★ Reviews</a>
+    <a href="#quote">Instant Quote</a>
+    <a href="#quote" class="nav-cta">Book Free Consultation</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="badge">★ 4.9 Rated on Google · Puchong, KL &amp; Selangor</div>
+    <h1>Bespoke Cabinetry &amp; <em>Complete Home</em> Craftsmanship.</h1>
+    <p>From custom dry &amp; wet kitchen cabinets to built-in wardrobes, TV consoles, and full home renovations—precision built for KL &amp; Selangor homeowners at honest, accessible pricing.</p>
+    <div class="hero-actions">
+      <a href="#quote" class="btn-primary">Get Instant WhatsApp Quote →</a>
+      <a href="#services" class="btn-ghost">Explore Services</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">4.9★</div><div class="stat-lbl">63+ Verified Google Reviews</div></div>
+      <div><div class="stat-val">6+ Yrs</div><div class="stat-lbl">Crafting Spaces Since 2020</div></div>
+      <div><div class="stat-val">KL &amp; SGR</div><div class="stat-lbl">Puchong Studio &amp; Factory</div></div>
+    </div>
+  </div>
+
+  <div class="viewer-card">
+    <div class="viewer-top">
+      <span class="viewer-pill">Interactive 3D Kitchen Studio · Drag to Rotate</span>
+      <span class="viewer-pill" id="finish-name">Walnut Noir</span>
+    </div>
+    <canvas id="kitchen-canvas"></canvas>
+    <div class="viewer-controls">
+      <div class="swatches">
+        <span class="swatch-label">Finish</span>
+        <button class="swatch active" style="background:#3B2A20" data-name="Walnut Noir" data-color="0x3b2a20" data-upper="0x261c16" aria-label="Walnut Noir"></button>
+        <button class="swatch" style="background:#C9A679" data-name="Scandinavian Oak" data-color="0xc9a679" data-upper="0xe3d2b9" aria-label="Scandinavian Oak"></button>
+        <button class="swatch" style="background:#56675B" data-name="Matte Sage" data-color="0x56675b" data-upper="0xdedad0" aria-label="Matte Sage"></button>
+        <button class="swatch" style="background:#E6DFD3" data-name="Champagne Cream" data-color="0xe6dfd3" data-upper="0xf2ede4" aria-label="Champagne Cream"></button>
+      </div>
+      <button class="led-btn on" id="led-toggle">✦ Under-Cabinet LED: ON</button>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="section-head">
+    <div class="eyebrow">Signature Craftsmanship</div>
+    <h2>Built to Fit Every Corner of Your Home.</h2>
+    <p>Direct carpentry quality, clean installation, and attentive project coordination across Puchong, Subang, Petaling Jaya, and Greater Kuala Lumpur.</p>
+  </div>
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-num">01</div>
+      <h3>Dry &amp; Wet Kitchens</h3>
+      <p>Custom modular and full-height kitchen cabinetry, quartz islands, soft-close hardware, and moisture-resistant wet kitchen builds.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <h3>Built-In Wardrobes</h3>
+      <p>Floor-to-ceiling bedroom wardrobes, walk-in dressing closets, fluted glass doors, and tailored internal organizers.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <h3>TV &amp; Arch Consoles</h3>
+      <p>Statement living room feature walls, curved arch display cabinets, shoe racks, and built-in bench seating with concealed wiring.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">04</div>
+      <h3>Full Home Renovation</h3>
+      <p>End-to-end turnkey works including plaster ceiling, electrical &amp; lighting, kitchen extensions, painting, awnings, and grills.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" class="reviews-wrap">
+  <div class="section-head">
+    <div class="eyebrow">Verified Homeowner Reviews</div>
+    <h2>Trusted Across KL &amp; Selangor.</h2>
+    <p>Real feedback from homeowners who entrusted their kitchens, wardrobes, and full home transformations to Cabinet Creation Co.</p>
+  </div>
+  <div class="grid-3">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">“I had my kitchen cabinets, TV cabinet, arch cabinet, and bench cabinet done by them. The installation was neat, quality is great for the price, and the team was professional and easy to deal with.”</p>
+      <div class="reviewer">— Fathin Fakhira · Google Review</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">“Handled everything from plaster ceiling, wiring, lights, kitchen extension, awning &amp; grill, to both indoor and outdoor kitchen cabinets and room cabinets. Clean, neat, and reasonably priced.”</p>
+      <div class="reviewer">— Shen Anbalagan · Google Review</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">“Unbelievable—didn't expect the finishing would be this perfect. Workers are smart and hardworking. Solid workmanship, honest pricing, and delivered on schedule.”</p>
+      <div class="reviewer">— Jainthy Kanniah · Google Review</div>
+    </div>
+  </div>
+</section>
+
+<section id="quote">
+  <div class="quote-grid">
+    <div>
+      <div class="eyebrow">Instant Project Enquiry</div>
+      <h2 style="font-size: clamp(2rem, 3.6vw, 3rem); line-height:1.1; margin-bottom: 14px;">Get Your Super Affordable Custom Quote.</h2>
+      <p style="color: var(--muted);">Fill in your 5 quick project details below—your enquiry opens directly in WhatsApp pre-formatted for our team so we can respond faster with tailored pricing.</p>
+      <ul class="info-list">
+        <li><strong>Workshop &amp; Showroom</strong>Lot 53145-C, Lorong Permai, Jalan Kampung Baru, Puchong Batu 14, 47100 Puchong, Selangor</li>
+        <li><strong>Service Coverage</strong>Puchong · Subang Jaya · Petaling Jaya · Shah Alam · Kuala Lumpur &amp; Selangor</li>
+        <li><strong>Direct WhatsApp</strong>+60 16-451 7643</li>
+      </ul>
+    </div>
+
+    <form class="form-card" id="wa-form">
+      <div class="form-2col">
+        <div class="form-row">
+          <label for="q-name">1) Your Name</label>
+          <input id="q-name" type="text" placeholder="e.g. Daniel Lim" required />
+        </div>
+        <div class="form-row">
+          <label for="q-loc">2) Location (KL / Selangor)</label>
+          <input id="q-loc" type="text" placeholder="e.g. Puchong / Subang Jaya" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="q-email">3) Email Address</label>
+        <input id="q-email" type="email" placeholder="name@email.com" required />
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label for="q-service">4) Preferred Cabinets / Renovation</label>
+          <select id="q-service">
+            <option>Dry &amp; Wet Kitchen Cabinets</option>
+            <option>Built-In Wardrobe &amp; Bedroom</option>
+            <option>TV Console / Arch / Shoe Cabinet</option>
+            <option>Full Home Renovation</option>
+            <option>Custom Cabinetry Package</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="q-prop">5) Property Type</label>
+          <select id="q-prop">
+            <option>House (Landed / Condo)</option>
+            <option>Office / Commercial</option>
+            <option>Rental / Investment Unit</option>
+            <option>Others</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center; margin-top:8px;">
+        Send Pre-Filled Enquiry on WhatsApp →
+      </button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Cabinet Creation Co. · Puchong, Selangor, Malaysia</div>
+  <div>Interactive 3D Showcase Concept crafted by <a href="https://nithin-portfolio.ngiai.me" target="_blank" rel="noopener">NGI Web Studio</a></div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/60164517643?text=Hi%20Cabinet%20Creation%20Co.%2C%20I%20would%20like%20to%20enquire%20about%20custom%20cabinets." target="_blank" rel="noopener">
+  WhatsApp Us
+</a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('kitchen-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(5.4, 3.6, 6.2);
+  camera.lookAt(0, 1.0, 0);
+
+  function resize() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Studio Lighting
+  scene.add(new THREE.AmbientLight(0xfff5e8, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.15);
+  keyLight.position.set(5, 8, 5);
+  keyLight.castShadow = true;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xc8a26a, 0.45);
+  fillLight.position.set(-6, 4, -3);
+  scene.add(fillLight);
+
+  // Under-cabinet warm LED strip light
+  const ledLight = new THREE.PointLight(0xffbe76, 1.6, 6.5);
+  ledLight.position.set(0, 1.85, -1.15);
+  scene.add(ledLight);
+
+  // Root group for smooth rotation
+  const kitchen = new THREE.Group();
+  scene.add(kitchen);
+
+  // Materials
+  const lowerMat = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.52, metalness: 0.08 });
+  const upperMat = new THREE.MeshStandardMaterial({ color: 0x261c16, roughness: 0.48, metalness: 0.08 });
+  const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf2eee6, roughness: 0.22, metalness: 0.05 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, roughness: 0.28, metalness: 0.85 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1c1b1a, roughness: 0.4, metalness: 0.7 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.85 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x24211d, roughness: 0.9 });
+  const ledEmissive = new THREE.MeshStandardMaterial({ color: 0xffd79b, emissive: 0xffb347, emissiveIntensity: 2.2 });
+
+  // Architectural Floor & Back Wall
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 5.4), floorMat);
+  floor.position.set(0, -0.07, 0);
+  floor.receiveShadow = true;
+  kitchen.add(floor);
+
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 0.14), wallMat);
+  backWall.position.set(0, 1.8, -2.0);
+  kitchen.add(backWall);
+
+  // Back Counter Lower Cabinets (4 modular doors)
+  const backBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.92, 0.88), lowerMat);
+  backBase.position.set(-0.3, 0.46, -1.48);
+  backBase.castShadow = true;
+  kitchen.add(backBase);
+
+  // Back Marble Countertop + Backsplash
+  const backTop = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.07, 0.94), marbleMat);
+  backTop.position.set(-0.3, 0.955, -1.47);
+  kitchen.add(backTop);
+
+  const backsplash = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.95, 0.04), marbleMat);
+  backsplash.position.set(-0.3, 1.46, -1.91);
+  kitchen.add(backsplash);
+
+  // Tall Pantry / Built-in Oven Tower (Right Side)
+  const tallCabinet = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 0.9), upperMat);
+  tallCabinet.position.set(2.86, 1.4, -1.47);
+  tallCabinet.castShadow = true;
+  kitchen.add(tallCabinet);
+
+  const ovenGlass = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.62, 0.05), darkMetal);
+  ovenGlass.position.set(2.86, 1.38, -1.01);
+  kitchen.add(ovenGlass);
+  const ovenHandle = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.035, 0.05), brassMat);
+  ovenHandle.position.set(2.86, 1.62, -0.97);
+  kitchen.add(ovenHandle);
+
+  // Upper Wall Cabinets + Under-Cabinet LED Strip
+  const upperCab = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.88, 0.52), upperMat);
+  upperCab.position.set(-0.3, 2.36, -1.66);
+  upperCab.castShadow = true;
+  kitchen.add(upperCab);
+
+  const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.03, 0.06), ledEmissive);
+  ledStrip.position.set(-0.3, 1.91, -1.48);
+  kitchen.add(ledStrip);
+
+  // Brass Handles on Back Cabinets
+  [-2.35, -1.05, 0.25, 1.55].forEach((x) => {
+    const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.28, 0.04), brassMat);
+    h1.position.set(x, 0.62, -1.02);
+    kitchen.add(h1);
+    const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.04), brassMat);
+    h2.position.set(x, 2.12, -1.38);
+    kitchen.add(h2);
+  });
+
+  // Center Signature Kitchen Island with Fluted Front
+  const islandBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.94, 1.2), lowerMat);
+  islandBase.position.set(-0.2, 0.47, 0.72);
+  islandBase.castShadow = true;
+  kitchen.add(islandBase);
+
+  // Fluted vertical slats on front of island
+  for (let i = -1.55; i <= 1.55; i += 0.16) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 0.04), upperMat);
+    slat.position.set(-0.2 + i, 0.47, 1.33);
+    kitchen.add(slat);
+  }
+
+  // Waterfall Marble Island Top
+  const islandTop = new THREE.Mesh(new THREE.BoxGeometry(3.56, 0.08, 1.34), marbleMat);
+  islandTop.position.set(-0.2, 0.98, 0.72);
+  kitchen.add(islandTop);
+
+  // Brass Faucet on Island
+  const faucetBase = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.36, 16), brassMat);
+  faucetBase.position.set(0.45, 1.18, 0.65);
+  kitchen.add(faucetBase);
+  const faucetSpout = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.22), brassMat);
+  faucetSpout.position.set(0.45, 1.35, 0.75);
+  kitchen.add(faucetSpout);
+
+  // 2 Minimalist Brass Pendant Lights above Island
+  [-0.85, 0.55].forEach((x) => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 10), brassMat);
+    rod.position.set(x, 2.95, 0.72);
+    kitchen.add(rod);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.22, 20), brassMat);
+    shade.position.set(x, 2.45, 0.72);
+    kitchen.add(shade);
+  });
+
+  // Drag-to-Orbit Interaction
+  let isDragging = false, prevX = 0, targetRotY = -0.32, currentRotY = -0.32;
+  canvas.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    targetRotY += (e.clientX - prevX) * 0.008;
+    prevX = e.clientX;
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!isDragging) targetRotY += 0.0022;
+    currentRotY += (targetRotY - currentRotY) * 0.08;
+    kitchen.rotation.y = currentRotY;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Swatch Switcher
+  document.querySelectorAll('.swatch').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      lowerMat.color.setHex(Number(btn.dataset.color));
+      upperMat.color.setHex(Number(btn.dataset.upper));
+      document.getElementById('finish-name').textContent = btn.dataset.name;
+    });
+  });
+
+  // LED Toggle
+  let ledOn = true;
+  const ledBtn = document.getElementById('led-toggle');
+  ledBtn.addEventListener('click', () => {
+    ledOn = !ledOn;
+    ledLight.intensity = ledOn ? 1.6 : 0;
+    ledEmissive.emissiveIntensity = ledOn ? 2.2 : 0.05;
+    ledBtn.classList.toggle('on', ledOn);
+    ledBtn.textContent = ledOn ? '✦ Under-Cabinet LED: ON' : '✦ Under-Cabinet LED: OFF';
+  });
+
+  // Pre-filled 5-field WhatsApp Quote Form
+  document.getElementById('wa-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('q-name').value.trim();
+    const loc = document.getElementById('q-loc').value.trim();
+    const email = document.getElementById('q-email').value.trim();
+    const service = document.getElementById('q-service').value;
+    const prop = document.getElementById('q-prop').value;
+    const msg = `Hi Cabinet Creation Co., I'd like to request a quote:%0A1) Name: ${encodeURIComponent(name)}%0A2) Location: ${encodeURIComponent(loc)}%0A3) Email Address: ${encodeURIComponent(email)}%0A4) Preferred Cabinets / Renovation: ${encodeURIComponent(service)}%0A5) House / Office or Others: ${encodeURIComponent(prop)}`;
+    window.open(`https://wa.me/60164517643?text=${msg}`, '_blank');
+  });
+})();
+</script>
+</body>
+</html>
