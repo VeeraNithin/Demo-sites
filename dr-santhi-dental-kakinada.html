@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Santhi's Multi-Speciality Dental Clinic — Bhanugudi, Kakinada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#f6fbfb;--surface:#ffffff;--text:#0f252b;--muted:#4f6b73;--accent:#0d9488;--accent-text:#ffffff;--border:rgba(13,148,136,0.18);--font-head:'Space Grotesk',sans-serif;}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(246,251,251,0.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .brand{font-family:var(--font-head);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+    .nav-cta{background:var(--accent);color:var(--accent-text);padding:9px 16px;border-radius:999px;font-weight:600;font-size:.85rem;white-space:nowrap}
+    .hero{max-width:1320px;margin:0 auto;padding:96px 6vw 48px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;min-height:90vh}
+    .eyebrow{display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+    h1{font-family:var(--font-head);font-size:clamp(2.1rem,4.3vw,3.4rem);line-height:1.08;letter-spacing:-.02em;margin-bottom:16px}
+    .sub{color:var(--muted);max-width:520px;margin-bottom:26px}
+    .btn-row{display:flex;flex-wrap:wrap;gap:12px}
+    .btn-primary{background:var(--accent);color:var(--accent-text);padding:13px 24px;border-radius:999px;font-weight:600;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .btn-ghost{border:1px solid var(--border);background:var(--surface);padding:12px 20px;border-radius:999px;font-weight:500}
+    .canvas-wrap{position:relative;height:440px;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#e6f7f5,#cff0ec);border:1px solid var(--border);box-shadow:0 20px 50px rgba(13,148,136,.12)}
+    #scene3d{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+    .hud{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+    .modes{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+    .mode-btn{padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid var(--border);background:rgba(255,255,255,.88);color:var(--text);cursor:pointer}
+    .mode-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .hint{font-size:.72rem;color:#0f252b;background:rgba(255,255,255,.82);padding:5px 10px;border-radius:999px}
+    .stats{max-width:1200px;margin:0 auto 24px;padding:0 6vw;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;text-align:center}
+    .stat-val{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--accent)}
+    .stat-lbl{font-size:.84rem;color:var(--muted)}
+    section{max-width:1200px;margin:0 auto;padding:56px 6vw}
+    .sec-head{margin-bottom:26px}.sec-head h2{font-family:var(--font-head);font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:6px}.sec-head p{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}
+    .num{font-size:.76rem;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+    .card h3{font-family:var(--font-head);margin-bottom:6px}.card p{font-size:.9rem;color:var(--muted)}
+    .cta-box{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:30px}
+    .info{display:flex;gap:10px;margin-top:12px;font-size:.9rem;color:var(--muted)}.info strong{color:var(--text);min-width:68px}
+    form{display:grid;gap:12px}
+    input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.92rem}
+    textarea{min-height:74px;resize:vertical}
+    .note{font-size:.78rem;color:var(--muted)}
+    footer{border-top:1px solid var(--border);padding:26px 6vw 36px;text-align:center;color:var(--muted);font-size:.84rem}
+    footer a{color:var(--accent);font-weight:600}
+    @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:86px}.canvas-wrap{height:320px}.stats,.cta-box{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span>DR. SANTHI'S DENTAL</div>
+    <a class="nav-cta" href="#book">Book Slot</a>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">5.0★ Rated · Bhanugudi Junction</div>
+        <h1>Gentle, Precision Dental Care for Every Smile.</h1>
+        <p class="sub">Rated 5.0/5 by patients in Sriram Nagar, Kakinada. Book your check-up, root canal, or smile makeover directly on WhatsApp.</p>
+        <div class="btn-row">
+          <a class="btn-primary" href="#book">Book Appointment →</a>
+          <a class="btn-ghost" href="#services">Treatments</a>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene3d"></canvas>
+        <div class="hud">
+          <div class="modes">
+            <button class="mode-btn active" onclick="setMode(0,this)">Teal Care</button>
+            <button class="mode-btn" onclick="setMode(1,this)">Pearl Glow</button>
+            <button class="mode-btn" onclick="setMode(2,this)">Mint Fresh</button>
+          </div>
+          <div class="hint">Drag to rotate 3D</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">5.0★</div><div class="stat-lbl">Perfect Rating (41 Reviews)</div></div>
+      <div class="stat"><div class="stat-val">7 Days</div><div class="stat-lbl">Open Mon–Sun Including Sundays</div></div>
+      <div class="stat"><div class="stat-val">1-Tap</div><div class="stat-lbl">Direct WhatsApp Appointments</div></div>
+    </div>
+    <section id="services">
+      <div class="sec-head"><h2>Multi-Speciality Dental Treatments</h2><p>Comfortable, transparent dental care for kids, adults, and seniors.</p></div>
+      <div class="grid">
+        <div class="card"><div class="num">01</div><h3>Routine Check-up & Scaling</h3><p>Preventive cleaning, plaque removal, and complete digital oral exams.</p></div>
+        <div class="card"><div class="num">02</div><h3>Painless Root Canal Treatment</h3><p>Single-sitting and precision RCT care focused on saving your natural tooth.</p></div>
+        <div class="card"><div class="num">03</div><h3>Crowns, Bridges & Implants</h3><p>Durable ceramic and zirconia restorations for a natural bite and look.</p></div>
+        <div class="card"><div class="num">04</div><h3>Braces & Cosmetic Smile Care</h3><p>Teeth alignment, whitening, and aesthetic smile corrections.</p></div>
+      </div>
+    </section>
+    <section id="book">
+      <div class="cta-box">
+        <div>
+          <div class="eyebrow">Direct WhatsApp Inquiry</div>
+          <h2 style="font-family:var(--font-head);font-size:1.7rem;margin-bottom:8px;">Reserve Your Clinic Slot</h2>
+          <p style="color:var(--muted);margin-bottom:14px;">Skip the waiting room — send your preferred day and time on WhatsApp.</p>
+          <div class="info"><strong>Address</strong><span>Bhanugudi Jct, Sriram Nagar, Kondayya Palem, Kakinada 533003</span></div>
+          <div class="info"><strong>Hours</strong><span>Mon–Sat: 10 AM – 8 PM · Sun: 10 AM – 5 PM</span></div>
+          <div class="info"><strong>Phone</strong><span>+91 83098 13048</span></div>
+          <div class="info"><strong>Rating</strong><span>5.0 / 5 (41 reviews)</span></div>
+        </div>
+        <form onsubmit="sendWA(event)">
+          <input id="n" placeholder="Your Name" required />
+          <input id="p" type="tel" placeholder="Your Phone Number" required />
+          <select id="s"><option>Routine Check-up & Scaling</option><option>Painless Root Canal Treatment</option><option>Crowns, Bridges & Implants</option><option>Braces & Cosmetic Smile Care</option></select>
+          <textarea id="m" placeholder="Preferred appointment day/time or dental concern..."></textarea>
+          <button type="submit" class="btn-primary">Send on WhatsApp →</button>
+          <div class="note">Opens a pre-filled WhatsApp message directly to Dr. Santhi's clinic.</div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer><p>© 2026 Dr. Santhi's Multi-Speciality Dental Clinic, Kakinada. Interactive 3D Preview by <a href="https://nithin-portfolio.ngiai.me" target="_blank">NGI (Nithin Group of Industries)</a> — Zero monthly hosting fees.</p></footer>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const MODES=[{color:'#ffffff',sec:'#0d9488',light:'#f0fdfa',rim:'#14b8a6'},{color:'#f8fafc',sec:'#0284c7',light:'#ffffff',rim:'#38bdf8'},{color:'#ecfdf5',sec:'#059669',light:'#ffffff',rim:'#34d399'}];
+    function sendWA(e){e.preventDefault();const msg=`Hi Dr. Santhi's Dental Clinic, I'm ${n.value} (${p.value}). Booking enquiry for: ${s.value}.${m.value?' Note: '+m.value:''}`;window.open('https://wa.me/918309813048?text='+encodeURIComponent(msg),'_blank')}
+    const c=document.getElementById('scene3d'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+    const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,100);cam.position.set(0,.7,5.4);
+    sc.add(new THREE.AmbientLight(0xffffff,.9));const kl=new THREE.DirectionalLight(MODES[0].light,1.7);kl.position.set(4,6,5);sc.add(kl);const rl=new THREE.PointLight(MODES[0].rim,1.5,25);rl.position.set(-5,2,-4);sc.add(rl);
+    const g=new THREE.Group();sc.add(g);const mm=new THREE.MeshStandardMaterial({color:MODES[0].color,metalness:.16,roughness:.14}),sm=new THREE.MeshStandardMaterial({color:MODES[0].sec,metalness:.4,roughness:.25});
+    const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,2),mm);cr.scale.set(1,.92,.85);cr.position.y=.3;g.add(cr);
+    const rL=new THREE.Mesh(new THREE.ConeGeometry(.42,1.3,20),mm);rL.rotation.z=Math.PI;rL.position.set(-.38,-.78,0);g.add(rL);
+    const rR=new THREE.Mesh(new THREE.ConeGeometry(.42,1.3,20),mm);rR.rotation.z=Math.PI;rR.position.set(.38,-.78,0);g.add(rR);
+    const hl=new THREE.Mesh(new THREE.TorusGeometry(1.8,.045,16,80),sm);hl.rotation.x=Math.PI/2.5;g.add(hl);
+    function setMode(i,b){document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');const M=MODES[i];mm.color.set(M.color);sm.color.set(M.sec);kl.color.set(M.light);rl.color.set(M.rim)}
+    function rz(){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rz);rz();
+    let d=false,px=0,py=0,ry=.3,rx=.1;c.onpointerdown=e=>{d=true;px=e.clientX;py=e.clientY};onpointerup=()=>d=false;onpointermove=e=>{if(!d)return;ry+=(e.clientX-px)*.009;rx=Math.max(-.5,Math.min(.55,rx+(e.clientY-py)*.006));px=e.clientX;py=e.clientY};
+    (function loop(){requestAnimationFrame(loop);if(!d)ry+=.005;g.rotation.y+=(ry-g.rotation.y)*.08;g.rotation.x+=(rx-g.rotation.x)*.08;g.position.y=Math.sin(Date.now()*.0015)*.08;r.render(sc,cam)})();
+  </script>
+</body>
+</html>

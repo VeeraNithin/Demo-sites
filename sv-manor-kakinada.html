@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S V MANOR Rooms & Banquet Hall — Bhanugudi Junction, Kakinada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0f0d14;--surface:#191521;--text:#f7f5fa;--muted:#b2a8c2;--accent:#e0b35c;--accent-text:#0f0d14;--border:rgba(224,179,92,0.22);--font-head:'Playfair Display',serif;}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(15,13,20,0.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .brand{font-family:var(--font-head);font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+    .nav-cta{background:var(--accent);color:var(--accent-text);padding:9px 16px;border-radius:999px;font-weight:600;font-size:.85rem;white-space:nowrap}
+    .hero{max-width:1320px;margin:0 auto;padding:96px 6vw 48px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;min-height:90vh}
+    .eyebrow{display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+    h1{font-family:var(--font-head);font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.1;margin-bottom:16px}
+    .sub{color:var(--muted);max-width:520px;margin-bottom:26px}
+    .btn-row{display:flex;flex-wrap:wrap;gap:12px}
+    .btn-primary{background:var(--accent);color:var(--accent-text);padding:13px 24px;border-radius:999px;font-weight:600;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .btn-ghost{border:1px solid var(--border);background:var(--surface);padding:12px 20px;border-radius:999px;font-weight:500}
+    .canvas-wrap{position:relative;height:440px;border-radius:24px;overflow:hidden;background:var(--surface);border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.32)}
+    #scene3d{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+    .hud{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+    .modes{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+    .mode-btn{padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid var(--border);background:rgba(15,15,18,.72);color:#f4f4f5;cursor:pointer}
+    .mode-btn.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+    .hint{font-size:.72rem;color:#e4e4e7;background:rgba(15,15,18,.65);padding:5px 10px;border-radius:999px}
+    .stats{max-width:1200px;margin:0 auto 24px;padding:0 6vw;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;text-align:center}
+    .stat-val{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--accent)}
+    .stat-lbl{font-size:.84rem;color:var(--muted)}
+    section{max-width:1200px;margin:0 auto;padding:56px 6vw}
+    .sec-head{margin-bottom:26px}.sec-head h2{font-family:var(--font-head);font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:6px}.sec-head p{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}
+    .num{font-size:.76rem;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+    .card h3{font-family:var(--font-head);margin-bottom:6px}.card p{font-size:.9rem;color:var(--muted)}
+    .cta-box{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:30px}
+    .info{display:flex;gap:10px;margin-top:12px;font-size:.9rem;color:var(--muted)}.info strong{color:var(--text);min-width:68px}
+    form{display:grid;gap:12px}
+    input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.92rem}
+    textarea{min-height:74px;resize:vertical}
+    .note{font-size:.78rem;color:var(--muted)}
+    footer{border-top:1px solid var(--border);padding:26px 6vw 36px;text-align:center;color:var(--muted);font-size:.84rem}
+    footer a{color:var(--accent);font-weight:600}
+    @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:86px}.canvas-wrap{height:320px}.stats,.cta-box{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span>S V MANOR</div>
+    <a class="nav-cta" href="#book">Check Dates</a>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Opposite Pulse Hospital · Bhanugudi Jct</div>
+        <h1>Memorable Celebrations & Comfortable Stays in Kakinada.</h1>
+        <p class="sub">A refined banquet venue and guest rooms right at Bhanugudi Junction — ideal for engagements, receptions, birthdays, and family stays.</p>
+        <div class="btn-row">
+          <a class="btn-primary" href="#book">Check Date Availability →</a>
+          <a class="btn-ghost" href="#services">View Packages</a>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene3d"></canvas>
+        <div class="hud">
+          <div class="modes">
+            <button class="mode-btn active" onclick="setMode(0,this)">Royal Gold</button>
+            <button class="mode-btn" onclick="setMode(1,this)">Champagne</button>
+            <button class="mode-btn" onclick="setMode(2,this)">Rose Pearl</button>
+          </div>
+          <div class="hint">Drag to rotate 3D</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">4.6★</div><div class="stat-lbl">Guest & Event Reviews</div></div>
+      <div class="stat"><div class="stat-val">24 / 7</div><div class="stat-lbl">Front Desk & Stay Check-In</div></div>
+      <div class="stat"><div class="stat-val">Prime Spot</div><div class="stat-lbl">Bhanugudi Junction</div></div>
+    </div>
+    <section id="services">
+      <div class="sec-head"><h2>Venue & Hospitality Packages</h2><p>Everything under one roof for seamless celebrations and visiting family guests.</p></div>
+      <div class="grid">
+        <div class="card"><div class="num">01</div><h3>AC Banquet Hall</h3><p>Spacious indoor hall ideal for engagements, receptions, naming ceremonies, and corporate meets.</p></div>
+        <div class="card"><div class="num">02</div><h3>Well-Appointed Guest Rooms</h3><p>Clean, comfortable AC rooms right upstairs for out-of-town wedding guests and business travelers.</p></div>
+        <div class="card"><div class="num">03</div><h3>Birthday & Family Parties</h3><p>Flexible setup for intimate celebrations, anniversaries, and Sankranti gatherings.</p></div>
+        <div class="card"><div class="num">04</div><h3>Central Accessibility</h3><p>Easy access opposite Pulse Hospital, minutes from RTC Complex and major landmarks.</p></div>
+      </div>
+    </section>
+    <section id="book">
+      <div class="cta-box">
+        <div>
+          <div class="eyebrow">Direct WhatsApp Inquiry</div>
+          <h2 style="font-family:var(--font-head);font-size:1.7rem;margin-bottom:8px;">Check Hall & Room Availability</h2>
+          <p style="color:var(--muted);margin-bottom:14px;">Message your event date and guest count on WhatsApp for instant pricing.</p>
+          <div class="info"><strong>Address</strong><span>Door No: 1, 15-30, Bhanugudi Jct, opp. Pulse Hospital, Sriram Nagar, Kakinada 533003</span></div>
+          <div class="info"><strong>Hours</strong><span>Open 24 Hours (Mon–Sun)</span></div>
+          <div class="info"><strong>Phone</strong><span>+91 94912 15288</span></div>
+          <div class="info"><strong>Rating</strong><span>4.6 / 5 (34 reviews)</span></div>
+        </div>
+        <form onsubmit="sendWA(event)">
+          <input id="n" placeholder="Your Name" required />
+          <input id="p" type="tel" placeholder="Your Phone Number" required />
+          <select id="s"><option>AC Banquet Hall</option><option>Well-Appointed Guest Rooms</option><option>Birthday & Family Parties</option><option>Hall + Rooms Combo</option></select>
+          <textarea id="m" placeholder="Event date, approx. guest count, or room nights needed..."></textarea>
+          <button type="submit" class="btn-primary">Send on WhatsApp →</button>
+          <div class="note">Opens a pre-filled WhatsApp message directly to S V MANOR.</div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer><p>© 2026 S V MANOR Rooms & Banquet Hall, Kakinada. Interactive 3D Preview by <a href="https://nithin-portfolio.ngiai.me" target="_blank">NGI (Nithin Group of Industries)</a> — Zero monthly hosting fees.</p></footer>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const MODES=[{color:'#e0b35c',sec:'#4a335c',light:'#fff0cc',rim:'#e0b35c'},{color:'#f3e5ab',sec:'#3b3545',light:'#ffffff',rim:'#f3e5ab'},{color:'#e6a4b4',sec:'#442c38',light:'#ffe6ed',rim:'#e6a4b4'}];
+    function sendWA(e){e.preventDefault();const msg=`Hi S V MANOR, I'm ${n.value} (${p.value}). Enquiry for: ${s.value}.${m.value?' Details: '+m.value:''}`;window.open('https://wa.me/919491215288?text='+encodeURIComponent(msg),'_blank')}
+    const c=document.getElementById('scene3d'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+    const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,100);cam.position.set(0,1.1,6.0);
+    sc.add(new THREE.AmbientLight(0xffffff,.78));const kl=new THREE.DirectionalLight(MODES[0].light,2);kl.position.set(4,6,5);sc.add(kl);const rl=new THREE.PointLight(MODES[0].rim,1.8,25);rl.position.set(-5,2,-4);sc.add(rl);
+    const g=new THREE.Group();sc.add(g);const mm=new THREE.MeshStandardMaterial({color:MODES[0].color,metalness:.75,roughness:.22}),sm=new THREE.MeshStandardMaterial({color:MODES[0].sec,metalness:.4,roughness:.35});
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.0,.14,40),sm);base.position.y=-1.0;g.add(base);
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(1.5,.09,16,60,Math.PI),mm);arch.position.y=-.3;g.add(arch);
+    const r1=new THREE.Mesh(new THREE.TorusGeometry(1.05,.04,16,60),mm);r1.rotation.x=Math.PI/2;r1.position.y=1.05;g.add(r1);
+    const r2=new THREE.Mesh(new THREE.TorusGeometry(.65,.035,16,50),mm);r2.rotation.x=Math.PI/2;r2.position.y=.6;g.add(r2);
+    const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.32,1),mm);orb.position.y=.15;g.add(orb);
+    function setMode(i,b){document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');const M=MODES[i];mm.color.set(M.color);sm.color.set(M.sec);kl.color.set(M.light);rl.color.set(M.rim)}
+    function rz(){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rz);rz();
+    let d=false,px=0,py=0,ry=.35,rx=.1;c.onpointerdown=e=>{d=true;px=e.clientX;py=e.clientY};onpointerup=()=>d=false;onpointermove=e=>{if(!d)return;ry+=(e.clientX-px)*.009;rx=Math.max(-.5,Math.min(.55,rx+(e.clientY-py)*.006));px=e.clientX;py=e.clientY};
+    (function loop(){requestAnimationFrame(loop);if(!d)ry+=.0045;g.rotation.y+=(ry-g.rotation.y)*.08;g.rotation.x+=(rx-g.rotation.x)*.08;orb.rotation.y+=.01;r.render(sc,cam)})();
+  </script>
+</body>
+</html>
