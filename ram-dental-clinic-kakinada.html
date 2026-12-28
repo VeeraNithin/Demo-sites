@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ram Super Speciality Dental Clinic — RTC Complex, Kakinada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#0b1114;--surface:#121d22;--text:#f1f6f8;--muted:#99aeb5;--accent:#22d3ee;--accent-text:#0b1114;--border:rgba(34,211,238,0.20);--font-head:'Space Grotesk',sans-serif;}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(11,17,20,0.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .brand{font-family:var(--font-head);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+    .nav-cta{background:var(--accent);color:var(--accent-text);padding:9px 16px;border-radius:999px;font-weight:600;font-size:.85rem;white-space:nowrap}
+    .hero{max-width:1320px;margin:0 auto;padding:96px 6vw 48px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;min-height:90vh}
+    .eyebrow{display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+    h1{font-family:var(--font-head);font-size:clamp(2.1rem,4.3vw,3.4rem);line-height:1.08;letter-spacing:-.02em;margin-bottom:16px}
+    .sub{color:var(--muted);max-width:520px;margin-bottom:26px}
+    .btn-row{display:flex;flex-wrap:wrap;gap:12px}
+    .btn-primary{background:var(--accent);color:var(--accent-text);padding:13px 24px;border-radius:999px;font-weight:600;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .btn-ghost{border:1px solid var(--border);background:var(--surface);padding:12px 20px;border-radius:999px;font-weight:500}
+    .canvas-wrap{position:relative;height:440px;border-radius:24px;overflow:hidden;background:var(--surface);border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+    #scene3d{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+    .hud{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+    .modes{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+    .mode-btn{padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid var(--border);background:rgba(15,15,18,.72);color:#f4f4f5;cursor:pointer}
+    .mode-btn.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+    .hint{font-size:.72rem;color:#e4e4e7;background:rgba(15,15,18,.65);padding:5px 10px;border-radius:999px}
+    .stats{max-width:1200px;margin:0 auto 24px;padding:0 6vw;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;text-align:center}
+    .stat-val{font-family:var(--font-head);font-size:1.6rem;font-weight:700;color:var(--accent)}
+    .stat-lbl{font-size:.84rem;color:var(--muted)}
+    section{max-width:1200px;margin:0 auto;padding:56px 6vw}
+    .sec-head{margin-bottom:26px}.sec-head h2{font-family:var(--font-head);font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:6px}.sec-head p{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}
+    .num{font-size:.76rem;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:.08em}
+    .card h3{font-family:var(--font-head);margin-bottom:6px}.card p{font-size:.9rem;color:var(--muted)}
+    .cta-box{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:30px}
+    .info{display:flex;gap:10px;margin-top:12px;font-size:.9rem;color:var(--muted)}.info strong{color:var(--text);min-width:68px}
+    form{display:grid;gap:12px}
+    input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.92rem}
+    textarea{min-height:74px;resize:vertical}
+    .note{font-size:.78rem;color:var(--muted)}
+    footer{border-top:1px solid var(--border);padding:26px 6vw 36px;text-align:center;color:var(--muted);font-size:.84rem}
+    footer a{color:var(--accent);font-weight:600}
+    @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:86px}.canvas-wrap{height:320px}.stats,.cta-box{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span>RAM DENTAL</div>
+    <a class="nav-cta" href="#book">Book Slot</a>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">4.9★ · 205 Reviews · Beside RTC Complex</div>
+        <h1>Super Speciality Dentistry You Can Trust.</h1>
+        <p class="sub">Conveniently located beside RTC Complex (Saritha Complex bridge down). Comprehensive dental care with quick WhatsApp booking.</p>
+        <div class="btn-row">
+          <a class="btn-primary" href="#book">Book Appointment →</a>
+          <a class="btn-ghost" href="#services">Treatments</a>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene3d"></canvas>
+        <div class="hud">
+          <div class="modes">
+            <button class="mode-btn active" onclick="setMode(0,this)">Crystal Cyan</button>
+            <button class="mode-btn" onclick="setMode(1,this)">Emerald</button>
+            <button class="mode-btn" onclick="setMode(2,this)">Silver</button>
+          </div>
+          <div class="hint">Drag to rotate 3D</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">4.9★</div><div class="stat-lbl">205 Verified Patient Reviews</div></div>
+      <div class="stat"><div class="stat-val">24 Hrs</div><div class="stat-lbl">Mon & Sat Extended Support</div></div>
+      <div class="stat"><div class="stat-val">RTC Spot</div><div class="stat-lbl">Beside RTC Complex</div></div>
+    </div>
+    <section id="services">
+      <div class="sec-head"><h2>Super Speciality Treatments</h2><p>Advanced restorative, orthodontic, and preventive care under one roof.</p></div>
+      <div class="grid">
+        <div class="card"><div class="num">01</div><h3>Dental Implants & Prosthetics</h3><p>Long-lasting tooth replacement options designed for comfort and function.</p></div>
+        <div class="card"><div class="num">02</div><h3>Root Canal & Endodontics</h3><p>Precision treatment focused on pain relief and long-term tooth preservation.</p></div>
+        <div class="card"><div class="num">03</div><h3>Orthodontics & Aligners</h3><p>Modern braces and alignment plans tailored for teens and adults.</p></div>
+        <div class="card"><div class="num">04</div><h3>Emergency Dental Support</h3><p>Fast attention for sudden toothaches, swelling, or chipped teeth.</p></div>
+      </div>
+    </section>
+    <section id="book">
+      <div class="cta-box">
+        <div>
+          <div class="eyebrow">Direct WhatsApp Inquiry</div>
+          <h2 style="font-family:var(--font-head);font-size:1.7rem;margin-bottom:8px;">Quick Appointment on WhatsApp</h2>
+          <p style="color:var(--muted);margin-bottom:14px;">Reserve your time slot directly with our front desk before visiting the clinic.</p>
+          <div class="info"><strong>Address</strong><span>Beside RTC Complex, Saritha Complex Bridge Down 2nd Left, Kakinada 533003</span></div>
+          <div class="info"><strong>Hours</strong><span>Mon & Sat: Open 24 hrs · Tue–Fri: 9 AM–8:30 PM · Sun: 9 AM–1 PM</span></div>
+          <div class="info"><strong>Phone</strong><span>+91 98852 06030</span></div>
+          <div class="info"><strong>Rating</strong><span>4.9 / 5 (205 reviews)</span></div>
+        </div>
+        <form onsubmit="sendWA(event)">
+          <input id="n" placeholder="Your Name" required />
+          <input id="p" type="tel" placeholder="Your Phone Number" required />
+          <select id="s"><option>Dental Implants & Prosthetics</option><option>Root Canal & Endodontics</option><option>Orthodontics & Aligners</option><option>Emergency Dental Support</option></select>
+          <textarea id="m" placeholder="Preferred appointment day/time or treatment inquiry..."></textarea>
+          <button type="submit" class="btn-primary">Send on WhatsApp →</button>
+          <div class="note">Opens a pre-filled WhatsApp message directly to Ram Super Speciality Dental Clinic.</div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer><p>© 2026 Ram Super Speciality Dental Clinic, Kakinada. Interactive 3D Preview by <a href="https://nithin-portfolio.ngiai.me" target="_blank">NGI (Nithin Group of Industries)</a> — Zero monthly hosting fees.</p></footer>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const MODES=[{color:'#f8fafc',sec:'#22d3ee',light:'#ecfeff',rim:'#22d3ee'},{color:'#f0fdf4',sec:'#10b981',light:'#ffffff',rim:'#34d399'},{color:'#e2e8f0',sec:'#94a3b8',light:'#ffffff',rim:'#cbd5e1'}];
+    function sendWA(e){e.preventDefault();const msg=`Hi Ram Super Speciality Dental Clinic, I'm ${n.value} (${p.value}). Booking enquiry for: ${s.value}.${m.value?' Note: '+m.value:''}`;window.open('https://wa.me/919885206030?text='+encodeURIComponent(msg),'_blank')}
+    const c=document.getElementById('scene3d'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+    const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,100);cam.position.set(0,.7,5.6);
+    sc.add(new THREE.AmbientLight(0xffffff,.85));const kl=new THREE.DirectionalLight(MODES[0].light,1.9);kl.position.set(4,6,5);sc.add(kl);const rl=new THREE.PointLight(MODES[0].rim,1.7,25);rl.position.set(-5,2,-4);sc.add(rl);
+    const g=new THREE.Group();sc.add(g);const mm=new THREE.MeshStandardMaterial({color:MODES[0].color,metalness:.35,roughness:.16}),sm=new THREE.MeshStandardMaterial({color:MODES[0].sec,metalness:.55,roughness:.25});
+    const gem=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1,1),mm);gem.scale.set(.95,1.15,.85);g.add(gem);
+    const rA=new THREE.Mesh(new THREE.TorusGeometry(1.75,.04,16,80),sm);rA.rotation.x=Math.PI/2.2;g.add(rA);
+    const rB=new THREE.Mesh(new THREE.TorusGeometry(1.75,.025,16,80),sm);rB.rotation.y=Math.PI/3;g.add(rB);
+    function setMode(i,b){document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');const M=MODES[i];mm.color.set(M.color);sm.color.set(M.sec);kl.color.set(M.light);rl.color.set(M.rim)}
+    function rz(){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rz);rz();
+    let d=false,px=0,py=0,ry=.4,rx=.1;c.onpointerdown=e=>{d=true;px=e.clientX;py=e.clientY};onpointerup=()=>d=false;onpointermove=e=>{if(!d)return;ry+=(e.clientX-px)*.009;rx=Math.max(-.5,Math.min(.55,rx+(e.clientY-py)*.006));px=e.clientX;py=e.clientY};
+    (function loop(){requestAnimationFrame(loop);if(!d)ry+=.005;g.rotation.y+=(ry-g.rotation.y)*.08;g.rotation.x+=(rx-g.rotation.x)*.08;rA.rotation.z+=.006;r.render(sc,cam)})();
+  </script>
+</body>
+</html>
