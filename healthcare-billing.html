@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedBill Pro — 3-in-1 Billing Software (Pharmacy, Clinic &amp; Agency)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --bg: #F3F6FA;
+      --surface: #FFFFFF;
+      --soft: #EAF1FA;
+      --navy-950: #0B192C;
+      --navy-900: #132A4A;
+      --blue-600: #1D4ED8;
+      --teal-600: #0D9488;
+      --red-600: #DC2626;
+      --ink-900: #0F172A;
+      --ink-700: #334155;
+      --ink-500: #64748B;
+      --border: #DCE5F0;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(11, 25, 44, 0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink-900); line-height: 1.5; }
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .topbar {
+      background: var(--navy-950); color: #fff; padding: 14px 20px;
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue-600), var(--teal-600));
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.12); color: #DBEAFE;
+    }
+    .sync-pill.live { background: rgba(16, 185, 129, 0.25); color: #6EE7B7; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; }
+    .sync-pill.live .dot { background: #34D399; }
+
+    .shell { max-width: 1260px; margin: 20px auto 60px; padding: 0 18px; }
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: #fff; padding: 8px; border-radius: 18px; border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .nav-tab {
+      border: none; background: transparent; cursor: pointer;
+      padding: 11px 16px; border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+      color: var(--ink-700); transition: all 0.16s ease;
+    }
+    .nav-tab.active { background: var(--navy-900); color: #fff; }
+    .nav-tab:hover:not(.active) { background: var(--soft); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-lbl { font-size: 12.5px; color: var(--ink-500); font-weight: 700; }
+    .kpi-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; color: var(--navy-950); margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-head h2 { font-size: 18px; color: var(--navy-950); }
+    .muted { font-size: 13px; color: var(--ink-500); }
+
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-700); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); font-family: inherit; font-size: 14px; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--blue-600); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 11px; border: none; cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--blue-600), var(--teal-600)); color: #fff; }
+    .btn-dark { background: var(--navy-950); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy-900); border: 1.5px solid var(--border); }
+    .btn-danger { background: #FEE2E2; color: var(--red-600); }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+
+    .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--ink-700);
+    }
+    .mode-pill.active { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-500); background: var(--bg); }
+
+    /* Dynamic Receipt Preview */
+    .receipt-stage {
+      background: #DDE6F0; border-radius: 14px; padding: 18px;
+      display: flex; justify-content: center; overflow-x: auto;
+    }
+    .receipt-paper {
+      background: #fff; color: #111; padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      font-family: 'JetBrains Mono', monospace; transition: width 0.2s ease;
+    }
+    .receipt-paper.size-58 { width: 220px; font-size: 10.5px; padding: 10px; }
+    .receipt-paper.size-80 { width: 300px; font-size: 11.5px; padding: 14px; }
+    .receipt-paper.size-A5 { width: 460px; font-size: 12.5px; font-family: 'DM Sans', sans-serif; padding: 22px; }
+    .receipt-paper.size-A4 { width: 100%; max-width: 620px; font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 26px; }
+    .receipt-hr { border: none; border-top: 1px dashed #94A3B8; margin: 8px 0; }
+
+    /* Barcode Sticker Grid */
+    .barcode-grid { display: grid; gap: 10px; margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+    .barcode-sticker { background: #fff; border: 1px dashed #94A3B8; border-radius: 8px; padding: 8px 10px; text-align: center; }
+    .barcode-sticker svg { max-width: 100%; height: 48px; }
+    .st-name { font-weight: 700; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-meta { font-size: 10.5px; color: #334155; font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      background: var(--navy-950); color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25); display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .print-target, .print-target * { visibility: visible; }
+      .print-target { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+  <style id="dynamicPageStyle">@page { size: 80mm auto; margin: 4mm; }</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="top-left">
+      <div class="logo-box">₹</div>
+      <div>
+        <div style="font-weight: 800; font-size: 16px;" id="topSoftwareTitle">MedBill Pro — Billing Software</div>
+        <div style="font-size: 12px; color: #BFDBFE;">Standalone 3-in-1 Billing (Pharmacy • Clinic • Agency) + Barcode Print + Google Sheets</div>
+      </div>
+    </div>
+    <div class="sync-pill" id="syncBadge"><span class="dot"></span><span id="syncLabel">Local Billing Mode</span></div>
+  </div>
+
+  <div class="shell">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="openTab('dash', this)">1. Billing Dashboard</button>
+      <button class="nav-tab" onclick="openTab('pos', this)">2. New Bill Counter</button>
+      <button class="nav-tab" onclick="openTab('barcodes', this)">3. Item Master &amp; Barcode Print</button>
+      <button class="nav-tab" onclick="openTab('settings', this)">4. Billing Settings &amp; Store Names</button>
+    </div>
+
+    <!-- TAB 1: BILLING DASHBOARD -->
+    <div class="panel active" id="panel-dash">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-lbl">Total Sales (Saved Bills)</div><div class="kpi-val" id="kpiTotal">₹0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Pharmacy Sales</div><div class="kpi-val" id="kpiPharmacy">₹0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Clinic Sales</div><div class="kpi-val" id="kpiClinic">₹0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Agency (GST) Sales</div><div class="kpi-val" id="kpiAgency">₹0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Recent Bills History</h2>
+            <p class="muted">Every saved bill logs to Google Sheets under its department tab (Pharmacy_Bills / Clinic_Bills / Agency_Bills).</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openTab('pos', document.querySelectorAll('.nav-tab')[1])">+ Create New Bill</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice No</th><th>Department</th><th>Store Name</th><th>Customer / Party</th><th>Items</th><th>Total</th><th>Action</th></tr></thead>
+            <tbody id="recentBillsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 3-IN-1 NEW BILL COUNTER -->
+    <div class="panel" id="panel-pos">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>3-in-1 Billing Counter</h2>
+              <p class="muted">Switch mode — store name, GSTIN, DL No. &amp; invoice prefix switch automatically.</p>
+            </div>
+            <div class="mode-pills">
+              <button class="mode-pill active" onclick="setBillMode('Pharmacy', this)">Pharmacy</button>
+              <button class="mode-pill" onclick="setBillMode('Clinic', this)">Clinic</button>
+              <button class="mode-pill" onclick="setBillMode('Agency', this)">Agency (GST)</button>
+            </div>
+          </div>
+
+          <div style="background: var(--soft); border: 1.5px solid #93C5FD; border-radius: 14px; padding: 14px; margin-bottom: 16px;">
+            <label for="scanInput" style="color: var(--navy-950);">Scan Barcode (USB/Bluetooth Scanner) or Type Code + Enter</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="scanInput" class="mono" placeholder="Scan barcode (try: MED1001, MED1002, CLN2001, AGC3001)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); scanBarcode();}" />
+              <button class="btn btn-dark btn-sm" onclick="scanBarcode()">Add</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div><label id="custLabel">Patient / Customer Name</label><input id="billCust" value="Walk-in Customer" oninput="renderReceipt()" /></div>
+            <div><label id="phoneLabel">Phone Number</label><input id="billPhone" placeholder="+91 98765 43210" oninput="renderReceipt()" /></div>
+            <div><label>Quick Add Item</label><select id="quickItemSelect" onchange="addItemByCode(this.value); this.value='';"></select></div>
+          </div>
+
+          <div class="table-wrap" style="margin: 14px 0;">
+            <table>
+              <thead><tr><th>Item</th><th>Batch/Exp</th><th style="width:65px;">Qty</th><th>Rate</th><th>GST%</th><th>Total</th><th></th></tr></thead>
+              <tbody id="billCartBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div>
+              <div class="muted">Grand Total (incl. GST)</div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--navy-900);" id="billGrandTotal">₹0.00</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear</button>
+              <button class="btn btn-primary" onclick="saveAndPrintBill()">Save Bill &amp; Print</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Dynamic Printer Preview</h2>
+              <p class="muted">Paper size adapts automatically to your selected printer.</p>
+            </div>
+            <select id="paperSizeSelect" style="width: auto; font-weight: 700;" onchange="updatePaperSize()">
+              <option value="58">58mm Thermal Roll</option>
+              <option value="80" selected>80mm Thermal Roll</option>
+              <option value="A5">A5 Half-Page</option>
+              <option value="A4">A4 Full Tax Invoice</option>
+            </select>
+          </div>
+          <div class="receipt-stage">
+            <div id="receiptPreview" class="receipt-paper size-80"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ITEM MASTER & BARCODE STICKER GENERATOR -->
+    <div class="panel" id="panel-barcodes">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Item Master &amp; Auto Barcode</h2>
+              <p class="muted">Add item details, generate scannable Code-128 barcode, and print exact quantity.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div><label>Department</label><select id="imDept"><option>Pharmacy</option><option>Clinic</option><option>Agency</option></select></div>
+            <div><label>Item / Medicine Name *</label><input id="imName" placeholder="e.g., Dolo 650mg Strip" /></div>
+            <div><label>Barcode (Blank = Auto)</label><input id="imCode" class="mono" placeholder="Auto e.g. MED1005" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Batch No.</label><input id="imBatch" placeholder="B2409" /></div>
+            <div><label>Expiry</label><input id="imExp" placeholder="12/2027" /></div>
+            <div><label>MRP / Rate (₹) *</label><input id="imPrice" type="number" placeholder="32" /></div>
+            <div><label>GST %</label><select id="imGst"><option value="0">0%</option><option value="5">5%</option><option value="12" selected>12%</option><option value="18">18%</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="addMasterItem()">+ Save Item &amp; Generate Barcode</button>
+
+          <div class="table-wrap" style="margin-top: 18px;">
+            <table>
+              <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Batch/Exp</th><th>Rate</th><th>Barcodes</th></tr></thead>
+              <tbody id="masterTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Print Barcode Stickers</h2>
+              <p class="muted">Real Code-128 vector barcodes — scan immediately on any USB/Bluetooth scanner.</p>
+            </div>
+            <button class="btn btn-dark btn-sm" onclick="printBarcodes()">Print Stickers</button>
+          </div>
+          <div class="form-row">
+            <div><label>Select Item</label><select id="bcItemSelect" onchange="renderBarcodeSheet()"></select></div>
+            <div><label>How Many Barcodes?</label><input id="bcQty" type="number" min="1" max="100" value="6" oninput="renderBarcodeSheet()" /></div>
+          </div>
+          <div id="barcodePrintArea" class="barcode-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SEPARATE BILLING SETTINGS (CUSTOMIZABLE PER BUSINESS!) -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Customize Your Billing Profiles (Change Names, GSTIN, DL No. &amp; Printer Defaults)</h2>
+            <p class="muted">Configure each department independently — bills &amp; software header update instantly.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveBillingSettings()">Save All Billing Settings</button>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+          <div><label>Software Title (Top Bar)</label><input id="setSoftTitle" /></div>
+          <div>
+            <label>Default Printer Paper Size</label>
+            <select id="setDefaultPaper">
+              <option value="58">58mm Thermal Roll</option>
+              <option value="80">80mm Thermal Roll</option>
+              <option value="A5">A5 Half-Page</option>
+              <option value="A4">A4 Full Tax Invoice</option>
+            </select>
+          </div>
+          <div><label>Receipt Footer Message</label><input id="setFooterNote" /></div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+          <!-- Pharmacy Profile -->
+          <div style="background: var(--bg); padding: 16px; border-radius: 14px; border: 1px solid var(--border);">
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--navy-900);">1. Pharmacy Profile</h3>
+            <div style="display: grid; gap: 10px;">
+              <div><label>Pharmacy Name</label><input id="setPharName" /></div>
+              <div><label>Address</label><input id="setPharAddr" /></div>
+              <div><label>Phone</label><input id="setPharPhone" /></div>
+              <div><label>Drug License No. (DL) / GSTIN</label><input id="setPharGst" /></div>
+              <div><label>Invoice Prefix</label><input id="setPharPrefix" class="mono" /></div>
+            </div>
+          </div>
+
+          <!-- Clinic Profile -->
+          <div style="background: var(--bg); padding: 16px; border-radius: 14px; border: 1px solid var(--border);">
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--navy-900);">2. Clinic Profile</h3>
+            <div style="display: grid; gap: 10px;">
+              <div><label>Clinic / Lab Name</label><input id="setClinName" /></div>
+              <div><label>Address</label><input id="setClinAddr" /></div>
+              <div><label>Phone</label><input id="setClinPhone" /></div>
+              <div><label>Reg. No. / Tagline</label><input id="setClinGst" /></div>
+              <div><label>Invoice Prefix</label><input id="setClinPrefix" class="mono" /></div>
+            </div>
+          </div>
+
+          <!-- Agency Profile -->
+          <div style="background: var(--bg); padding: 16px; border-radius: 14px; border: 1px solid var(--border);">
+            <h3 style="font-size: 16px; margin-bottom: 10px; color: var(--navy-900);">3. Agency (Wholesale) Profile</h3>
+            <div style="display: grid; gap: 10px;">
+              <div><label>Agency Name</label><input id="setAgcName" /></div>
+              <div><label>Address</label><input id="setAgcAddr" /></div>
+              <div><label>Phone</label><input id="setAgcPhone" /></div>
+              <div><label>GSTIN &amp; Wholesale DL No.</label><input id="setAgcGst" /></div>
+              <div><label>Invoice Prefix</label><input id="setAgcPrefix" class="mono" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing Google Sheets Sync -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Billing Google Sheets Sync (₹0/Month Cloud Storage)</h2>
+            <p class="muted">Connect a dedicated Google Sheet so all Pharmacy, Clinic &amp; Agency bills, items, and settings sync across all billing counters.</p>
+          </div>
+        </div>
+        <div style="display: grid; gap: 12px; max-width: 760px;">
+          <div><label>Billing Google Apps Script Web App URL</label><input id="billGasUrl" class="mono" placeholder="https://script.google.com/macros/s/AKfycb.../exec" /></div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="saveBillingSettings()">Save &amp; Connect Billing Sheet</button>
+            <button class="btn btn-outline" onclick="copyBillingScript()">Copy Billing Apps Script</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY_SETTINGS = 'medbill_settings_v1';
+    const KEY_ITEMS = 'medbill_items_v1';
+    const KEY_BILLS = 'medbill_bills_v1';
+
+    const DEFAULT_SETTINGS = {
+      softwareTitle: 'MedBill Pro — Billing Software',
+      defaultPaper: '80',
+      footerNote: 'Thank you! Get well soon.',
+      gasUrl: '',
+      profiles: {
+        Pharmacy: { name: 'Sri Sai Medical & Pharmacy', addr: 'Main Road, Kakinada, AP', phone: '+91 98765 43210', gst: 'DL: AP/KKD/2026/1042 • GSTIN: 37AAAAA0000A1Z5', prefix: 'PHR' },
+        Clinic: { name: 'Sri Sai Polyclinic & Diagnostics', addr: 'Main Road, Kakinada, AP', phone: '+91 98765 43210', gst: 'Reg No: APMC-2026-881', prefix: 'CLN' },
+        Agency: { name: 'Sri Sai Pharma Distributors & Agency', addr: 'Industrial Estate, Kakinada, AP', phone: '+91 98765 43211', gst: 'GSTIN: 37BBBBB1111B1Z2 • WDL: AP/20B/4421', prefix: 'AGC' }
+      }
+    };
+
+    const DEFAULT_ITEMS = [
+      { code: 'MED1001', dept: 'Pharmacy', name: 'Dolo 650mg (15 Tabs)', batch: 'DL26A', exp: '11/2027', price: 34, gst: 12 },
+      { code: 'MED1002', dept: 'Pharmacy', name: 'Telma 40mg Strip', batch: 'TM88C', exp: '08/2027', price: 215, gst: 12 },
+      { code: 'CLN2001', dept: 'Clinic', name: 'General OPD Consultation', batch: '-', exp: '-', price: 300, gst: 0 },
+      { code: 'AGC3001', dept: 'Agency', name: 'Paracetamol 500mg Box (10x15)', batch: 'AG904', exp: '06/2028', price: 185, gst: 12 }
+    ];
+
+    let settings = JSON.parse(localStorage.getItem(KEY_SETTINGS) || 'null') || structuredClone(DEFAULT_SETTINGS);
+    let items = JSON.parse(localStorage.getItem(KEY_ITEMS) || 'null') || structuredClone(DEFAULT_ITEMS);
+    let bills = JSON.parse(localStorage.getItem(KEY_BILLS) || '[]');
+    let billMode = 'Pharmacy';
+    let cart = [{ ...items[0], qty: 2 }];
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (name === 'barcodes') renderBarcodeSheet();
+      if (name === 'pos') renderReceipt();
+      if (name === 'dash') renderDashboard();
+    }
+
+    function applySettingsUI() {
+      document.getElementById('topSoftwareTitle').textContent = settings.softwareTitle;
+      document.getElementById('paperSizeSelect').value = settings.defaultPaper;
+      updatePaperSize();
+
+      document.getElementById('setSoftTitle').value = settings.softwareTitle;
+      document.getElementById('setDefaultPaper').value = settings.defaultPaper;
+      document.getElementById('setFooterNote').value = settings.footerNote;
+      document.getElementById('billGasUrl').value = settings.gasUrl || '';
+
+      const p = settings.profiles;
+      document.getElementById('setPharName').value = p.Pharmacy.name;
+      document.getElementById('setPharAddr').value = p.Pharmacy.addr;
+      document.getElementById('setPharPhone').value = p.Pharmacy.phone;
+      document.getElementById('setPharGst').value = p.Pharmacy.gst;
+      document.getElementById('setPharPrefix').value = p.Pharmacy.prefix;
+
+      document.getElementById('setClinName').value = p.Clinic.name;
+      document.getElementById('setClinAddr').value = p.Clinic.addr;
+      document.getElementById('setClinPhone').value = p.Clinic.phone;
+      document.getElementById('setClinGst').value = p.Clinic.gst;
+      document.getElementById('setClinPrefix').value = p.Clinic.prefix;
+
+      document.getElementById('setAgcName').value = p.Agency.name;
+      document.getElementById('setAgcAddr').value = p.Agency.addr;
+      document.getElementById('setAgcPhone').value = p.Agency.phone;
+      document.getElementById('setAgcGst').value = p.Agency.gst;
+      document.getElementById('setAgcPrefix').value = p.Agency.prefix;
+
+      const badge = document.getElementById('syncBadge');
+      const label = document.getElementById('syncLabel');
+      if (settings.gasUrl) {
+        badge.classList.add('live'); label.textContent = 'Google Sheets Sync ON (All Counters)';
+      } else {
+        badge.classList.remove('live'); label.textContent = 'Local Mode (Connect Sheet in Settings)';
+      }
+    }
+
+    async function saveBillingSettings() {
+      settings.softwareTitle = document.getElementById('setSoftTitle').value.trim() || 'MedBill Pro — Billing Software';
+      settings.defaultPaper = document.getElementById('setDefaultPaper').value;
+      settings.footerNote = document.getElementById('setFooterNote').value.trim() || 'Thank you!';
+      settings.gasUrl = document.getElementById('billGasUrl').value.trim();
+
+      settings.profiles.Pharmacy = {
+        name: document.getElementById('setPharName').value.trim(),
+        addr: document.getElementById('setPharAddr').value.trim(),
+        phone: document.getElementById('setPharPhone').value.trim(),
+        gst: document.getElementById('setPharGst').value.trim(),
+        prefix: document.getElementById('setPharPrefix').value.trim() || 'PHR'
+      };
+      settings.profiles.Clinic = {
+        name: document.getElementById('setClinName').value.trim(),
+        addr: document.getElementById('setClinAddr').value.trim(),
+        phone: document.getElementById('setClinPhone').value.trim(),
+        gst: document.getElementById('setClinGst').value.trim(),
+        prefix: document.getElementById('setClinPrefix').value.trim() || 'CLN'
+      };
+      settings.profiles.Agency = {
+        name: document.getElementById('setAgcName').value.trim(),
+        addr: document.getElementById('setAgcAddr').value.trim(),
+        phone: document.getElementById('setAgcPhone').value.trim(),
+        gst: document.getElementById('setAgcGst').value.trim(),
+        prefix: document.getElementById('setAgcPrefix').value.trim() || 'AGC'
+      };
+
+      localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+      applySettingsUI();
+      renderReceipt();
+
+      if (settings.gasUrl) {
+        try {
+          await fetch(settings.gasUrl, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'saveBillingSettings', settings })
+          });
+          toast('Billing settings saved & synced to Google Sheets!');
+          return;
+        } catch (e) {}
+      }
+      toast('Billing settings & store names updated!');
+    }
+
+    function renderDashboard() {
+      let tot = 0, ph = 0, cl = 0, ag = 0;
+      bills.forEach(b => {
+        tot += b.total;
+        if (b.mode === 'Pharmacy') ph += b.total;
+        if (b.mode === 'Clinic') cl += b.total;
+        if (b.mode === 'Agency') ag += b.total;
+      });
+      document.getElementById('kpiTotal').textContent = '₹' + tot.toFixed(0);
+      document.getElementById('kpiPharmacy').textContent = '₹' + ph.toFixed(0);
+      document.getElementById('kpiClinic').textContent = '₹' + cl.toFixed(0);
+      document.getElementById('kpiAgency').textContent = '₹' + ag.toFixed(0);
+
+      document.getElementById('recentBillsBody').innerHTML = bills.map((b, idx) => `
+        <tr>
+          <td class="mono" style="font-weight:700;">${b.invNo}</td>
+          <td>${b.mode}</td>
+          <td>${b.storeName}</td>
+          <td><strong>${b.customer}</strong><div class="muted">${b.phone || '-'}</div></td>
+          <td>${b.items.length} items</td>
+          <td><strong>₹${b.total.toFixed(2)}</strong></td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintBill(${idx})">Re-Print</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;">No bills saved yet — create your first bill in Tab 2!</td></tr>';
+    }
+
+    function reprintBill(idx) {
+      const b = bills[idx];
+      if (!b) return;
+      billMode = b.mode;
+      cart = structuredClone(b.items);
+      document.getElementById('billCust').value = b.customer;
+      document.getElementById('billPhone').value = b.phone || '';
+      openTab('pos', document.querySelectorAll('.nav-tab')[1]);
+      renderCart();
+      toast('Loaded ' + b.invNo + ' for re-print');
+    }
+
+    function setBillMode(mode, btn) {
+      billMode = mode;
+      document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('custLabel').textContent = mode === 'Agency' ? 'Party / Pharmacy Name' : 'Patient / Customer Name';
+      document.getElementById('phoneLabel').textContent = mode === 'Agency' ? 'Party GSTIN / Phone' : 'Phone Number';
+      renderReceipt();
+    }
+
+    function scanBarcode() {
+      const inp = document.getElementById('scanInput');
+      const code = inp.value.trim().toUpperCase();
+      if (!code) return;
+      addItemByCode(code);
+      inp.value = ''; inp.focus();
+    }
+
+    function addItemByCode(code) {
+      if (!code) return;
+      const found = items.find(x => x.code.toUpperCase() === code.toUpperCase());
+      if (!found) return toast('Barcode not found: ' + code);
+      const existing = cart.find(c => c.code === found.code);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...found, qty: 1 });
+      renderCart();
+      toast('Added ' + found.name);
+    }
+
+    function clearCart() { cart = []; renderCart(); }
+
+    function renderCart() {
+      let grand = 0;
+      document.getElementById('billCartBody').innerHTML = cart.map((c, idx) => {
+        const line = c.price * c.qty; grand += line;
+        return `
+          <tr>
+            <td><strong>${c.name}</strong><div class="mono muted" style="font-size:11px;">${c.code}</div></td>
+            <td>${c.batch} / ${c.exp}</td>
+            <td><input type="number" min="1" value="${c.qty}" style="padding:5px;" onchange="cart[${idx}].qty=Math.max(1,Number(this.value)); renderCart();" /></td>
+            <td>₹${c.price}</td>
+            <td>${c.gst}%</td>
+            <td><strong>₹${line.toFixed(2)}</strong></td>
+            <td><button class="btn btn-danger btn-sm" onclick="cart.splice(${idx},1); renderCart();">✕</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;">Scan a barcode or select an item above</td></tr>';
+      document.getElementById('billGrandTotal').textContent = '₹' + grand.toFixed(2);
+      renderReceipt();
+    }
+
+    function updatePaperSize() {
+      const sz = document.getElementById('paperSizeSelect').value;
+      document.getElementById('receiptPreview').className = 'receipt-paper size-' + sz;
+      const pageRule = sz === '58' ? '58mm auto' : sz === '80' ? '80mm auto' : sz === 'A5' ? 'A5 portrait' : 'A4 portrait';
+      document.getElementById('dynamicPageStyle').textContent = `@page { size: ${pageRule}; margin: 4mm; }`;
+    }
+
+    function renderReceipt(customInvNo) {
+      const prof = settings.profiles[billMode];
+      const cust = document.getElementById('billCust').value || 'Walk-in Customer';
+      const phone = document.getElementById('billPhone').value || '-';
+      const invNo = customInvNo || `${prof.prefix}-${new Date().getFullYear()}-${String(bills.length + 101)}`;
+      let sub = 0, gstAmt = 0;
+      const rows = cart.map(c => {
+        const tot = c.price * c.qty;
+        const g = tot - (tot / (1 + c.gst / 100));
+        sub += (tot - g); gstAmt += g;
+        return `<tr><td style="padding:3px 2px;">${c.name}</td><td style="text-align:center;">${c.qty}</td><td style="text-align:right;">₹${tot.toFixed(2)}</td></tr>`;
+      }).join('');
+      const grand = sub + gstAmt;
+      document.getElementById('receiptPreview').innerHTML = `
+        <div style="text-align:center; margin-bottom:6px;">
+          <div style="font-weight:800; font-size:1.15em;">${prof.name.toUpperCase()}</div>
+          <div style="font-size:0.82em; color:#334155;">${prof.addr}</div>
+          <div style="font-size:0.8em; color:#334155;">Ph: ${prof.phone}</div>
+          <div style="font-size:0.78em; color:#475569;">${prof.gst}</div>
+        </div>
+        <hr class="receipt-hr" />
+        <div style="display:flex; justify-content:space-between; font-size:0.85em;">
+          <span>Inv: ${invNo}</span><span>${new Date().toLocaleDateString('en-IN')}</span>
+        </div>
+        <div style="font-size:0.85em;">${billMode === 'Agency' ? 'Party' : 'Name'}: ${cust} (${phone})</div>
+        <hr class="receipt-hr" />
+        <table style="width:100%; font-size:0.9em; border-collapse:collapse;">
+          <thead><tr><th style="background:none; padding:2px;">Item</th><th style="background:none; text-align:center;">Qty</th><th style="background:none; text-align:right;">Amt</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="3" style="text-align:center;">No items</td></tr>'}</tbody>
+        </table>
+        <hr class="receipt-hr" />
+        <div style="display:flex; justify-content:space-between; font-size:0.85em;"><span>Taxable:</span><span>₹${sub.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.85em;"><span>GST (CGST+SGST):</span><span>₹${gstAmt.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.1em; margin-top:4px;"><span>TOTAL:</span><span>₹${grand.toFixed(2)}</span></div>
+        <hr class="receipt-hr" />
+        <div style="text-align:center; font-size:0.8em; color:#475569;">${settings.footerNote}</div>
+      `;
+      return { invNo, grand, storeName: prof.name };
+    }
+
+    async function saveAndPrintBill() {
+      if (!cart.length) return toast('Add at least one item first');
+      const { invNo, grand, storeName } = renderReceipt();
+      const record = {
+        invNo, mode: billMode, storeName,
+        customer: document.getElementById('billCust').value || 'Walk-in',
+        phone: document.getElementById('billPhone').value || '',
+        items: structuredClone(cart), total: grand, date: new Date().toISOString()
+      };
+      bills.unshift(record);
+      localStorage.setItem(KEY_BILLS, JSON.stringify(bills));
+      renderDashboard();
+
+      if (settings.gasUrl) {
+        try {
+          await fetch(settings.gasUrl, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'saveBill', bill: record })
+          });
+        } catch (e) {}
+      }
+      document.getElementById('receiptPreview').classList.add('print-target');
+      document.getElementById('barcodePrintArea').classList.remove('print-target');
+      window.print();
+    }
+
+    function renderMasterItems() {
+      document.getElementById('masterTableBody').innerHTML = items.map(it => `
+        <tr>
+          <td class="mono" style="font-weight:700;">${it.code}</td>
+          <td>${it.name}</td><td>${it.dept}</td><td>${it.batch} / ${it.exp}</td><td>₹${it.price}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="selectForBarcode('${it.code}')">Print</button></td>
+        </tr>
+      `).join('');
+      document.getElementById('quickItemSelect').innerHTML = '<option value="">+ Select item...</option>' + items.map(it => `<option value="${it.code}">${it.code} — ${it.name} (₹${it.price})</option>`).join('');
+      document.getElementById('bcItemSelect').innerHTML = items.map(it => `<option value="${it.code}">${it.code} — ${it.name} (₹${it.price})</option>`).join('');
+    }
+
+    function addMasterItem() {
+      const dept = document.getElementById('imDept').value;
+      const name = document.getElementById('imName').value.trim();
+      const price = Number(document.getElementById('imPrice').value);
+      if (!name || !price) return toast('Enter item name and MRP/rate');
+      const prefix = dept === 'Pharmacy' ? 'MED' : dept === 'Clinic' ? 'CLN' : 'AGC';
+      const code = (document.getElementById('imCode').value.trim() || (prefix + Math.floor(1000 + Math.random() * 9000))).toUpperCase();
+      items.unshift({
+        code, dept, name,
+        batch: document.getElementById('imBatch').value.trim() || 'B01',
+        exp: document.getElementById('imExp').value.trim() || '12/2027',
+        price, gst: Number(document.getElementById('imGst').value)
+      });
+      localStorage.setItem(KEY_ITEMS, JSON.stringify(items));
+      document.getElementById('imName').value = '';
+      document.getElementById('imCode').value = '';
+      document.getElementById('imPrice').value = '';
+      renderMasterItems();
+      document.getElementById('bcItemSelect').value = code;
+      renderBarcodeSheet();
+      toast('Item saved & barcode ready: ' + code);
+    }
+
+    function selectForBarcode(code) { document.getElementById('bcItemSelect').value = code; renderBarcodeSheet(); }
+
+    function renderBarcodeSheet() {
+      const code = document.getElementById('bcItemSelect').value;
+      const qty = Math.min(100, Math.max(1, Number(document.getElementById('bcQty').value) || 1));
+      const it = items.find(x => x.code === code) || items[0];
+      if (!it) return;
+      const area = document.getElementById('barcodePrintArea');
+      area.innerHTML = '';
+      for (let i = 0; i < qty; i++) {
+        const div = document.createElement('div');
+        div.className = 'barcode-sticker';
+        div.innerHTML = `<div class="st-name">${it.name}</div><svg id="bc-svg-${i}"></svg><div class="st-meta">MRP ₹${it.price} • ${it.batch} • Exp ${it.exp}</div>`;
+        area.appendChild(div);
+        if (typeof JsBarcode !== 'undefined') JsBarcode(`#bc-svg-${i}`, it.code, { format: 'CODE128', width: 1.5, height: 38, fontSize: 11, margin: 4 });
+      }
+    }
+
+    function printBarcodes() {
+      document.getElementById('dynamicPageStyle').textContent = '@page { size: auto; margin: 4mm; }';
+      document.getElementById('barcodePrintArea').classList.add('print-target');
+      document.getElementById('receiptPreview').classList.remove('print-target');
+      window.print();
+    }
+
+    function copyBillingScript() {
+      const code = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (data.action === 'saveBill') {
+    var tab = data.bill.mode + '_Bills';
+    var s = ss.getSheetByName(tab) || ss.insertSheet(tab);
+    if (s.getLastRow() === 0) s.appendRow(['InvoiceNo', 'Date', 'StoreName', 'Customer', 'Phone', 'Total', 'ItemsJSON']);
+    s.appendRow([data.bill.invNo, new Date(), data.bill.storeName, data.bill.customer, data.bill.phone, data.bill.total, JSON.stringify(data.bill.items)]);
+  } else if (data.action === 'saveBillingSettings') {
+    var cs = ss.getSheetByName('Billing_Settings') || ss.insertSheet('Billing_Settings');
+    cs.getRange('A1').setValue(JSON.stringify(data.settings));
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+      navigator.clipboard.writeText(code).then(() => toast('Billing Apps Script copied!'));
+    }
+
+    applySettingsUI();
+    renderMasterItems();
+    renderCart();
+    renderDashboard();
+  </script>
+</body>
+</html>
