@@ -3,628 +3,1552 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedBill Pro — Installable 3-in-1 Offline Billing Software</title>
+<title>MedBill Pro — 3-in-1 Offline POS Billing Software</title>
 <link rel="manifest" href="medbill-manifest.json">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0f172a">
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
-  :root {
-    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
-    --border: #e2e8f0; --brand: #0f766e; --brand-dark: #115e59;
-    --danger: #dc2626; --warn: #d97706; --ok: #16a34a;
+  :root{
+    --bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --teal:#0d9488;--teal-d:#0f766e;--blue:#2563eb;--amber:#d97706;--red:#dc2626;--green:#16a34a;
   }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); overflow-x: hidden;
-  }
-  .topbar {
-    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-    color: #fff; padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
-  }
-  .brand-wrap { display: flex; align-items: center; gap: 12px; }
-  .brand-badge {
-    width: 38px; height: 38px; border-radius: 10px; background: #14b8a6; color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 18px; flex-shrink: 0;
-  }
-  .brand-title { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
-  .brand-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-  .status-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pill-status {
-    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.12); color: #f8fafc;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .dot-ok { background: #22c55e; } .dot-warn { background: #f59e0b; } .dot-off { background: #ef4444; }
-  .btn-sync-top {
-    background: #14b8a6; color: #042f2e; border: none;
-    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .btn-install-top {
-    background: #f59e0b; color: #1c1917; border: none;
-    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
-    display: none;
-  }
-  .nav-tabs {
-    background: #fff; border-bottom: 1px solid var(--border);
-    padding: 10px 18px; display: flex; gap: 8px; flex-wrap: wrap;
-  }
-  .nav-btn {
-    border: 1px solid var(--border); background: #f8fafc; color: #334155;
-    padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .nav-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .container { max-width: 1360px; margin: 0 auto; padding: 16px 18px 40px; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-  .grid-2 { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 18px; align-items: start; }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  }
-  .card h2 { margin: 0 0 4px; font-size: 16.5px; }
-  .card .sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
-  .mode-pills, .dash-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .mode-pill, .dash-tab {
-    padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border);
-    background: #fff; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
-  }
-  .mode-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-  .dash-tab.active-pharmacy { background: #0f766e; color: #fff; border-color: #0f766e; }
-  .dash-tab.active-clinic { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-  .dash-tab.active-agency { background: #7c3aed; color: #fff; border-color: #7c3aed; }
-  .dash-tab.active-all { background: #0f172a; color: #fff; border-color: #0f172a; }
-  .filter-bar {
-    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
-    gap: 10px; margin-bottom: 14px; padding: 12px;
-    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-  }
-  .scan-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-  .scan-box label { display: block; font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px; }
-  .scan-row { display: flex; gap: 8px; }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  label.field-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-  input[type="text"], input[type="number"], input[type="date"], select {
-    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
-    border-radius: 9px; font-size: 13px; font-family: inherit; background: #fff; color: var(--ink);
-  }
-  .btn {
-    padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
-    border: 1px solid transparent; cursor: pointer; display: inline-flex;
-    align-items: center; justify-content: center; gap: 6px;
-  }
-  .btn-primary { background: var(--brand); color: #fff; }
-  .btn-dark { background: #0f172a; color: #fff; }
-  .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
-  .btn-danger-soft { background: #fee2e2; color: #b91c1c; border-color: #fecaca; padding: 5px 9px; font-size: 12px; }
-  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; }
-  table { width: 100%; border-collapse: collapse; min-width: 540px; font-size: 13px; }
-  th { background: #f8fafc; text-align: left; padding: 9px 10px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--border); }
-  td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-  .qty-input { width: 58px !important; padding: 5px 6px !important; text-align: center; }
-  .total-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }
-  .grand-total { font-size: 25px; font-weight: 800; color: #0f172a; }
-  .paper-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .paper-btn { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .paper-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .preview-stage { background: #e2e8f0; border-radius: 12px; padding: 14px; display: flex; justify-content: center; overflow-x: auto; }
-  .receipt-sheet { background: #fff; color: #000; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); font-family: 'Courier New', monospace; }
-  .receipt-sheet.size-58 { width: 220px; font-size: 11px; padding: 10px; }
-  .receipt-sheet.size-80 { width: 300px; font-size: 12px; padding: 12px; }
-  .receipt-sheet.size-a5 { width: 420px; font-size: 12.5px; font-family: 'Segoe UI', sans-serif; padding: 18px; }
-  .receipt-sheet.size-a4 { width: 520px; font-size: 13px; font-family: 'Segoe UI', sans-serif; padding: 22px; }
-  .rc-center { text-align: center; }
-  .rc-hr { border: none; border-top: 1px dashed #334155; margin: 8px 0; }
-  .rc-table { width: 100%; border-collapse: collapse; min-width: 0; font-size: inherit; }
-  .rc-table th, .rc-table td { padding: 3px 2px; border-bottom: 1px dotted #cbd5e1; background: transparent; color: #000; }
-  .rc-right { text-align: right; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
-  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
-  .kpi .k-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .kpi .k-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .b-ok { background: #dcfce7; color: #166534; } .b-warn { background: #fef3c7; color: #92400e; }
-  .b-phm { background: #ccfbf1; color: #115e59; } .b-cln { background: #dbeafe; color: #1e40af; } .b-agn { background: #ede9fe; color: #5b21b6; }
-  .barcode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 14px; }
-  .bc-label { border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px; text-align: center; background: #fff; }
-  .bc-label .bc-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bc-label .bc-meta { font-size: 10.5px; color: #334155; margin-bottom: 2px; }
-  .bc-label svg { max-width: 100%; height: 48px; }
-  .toast {
-    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
-    padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9999;
-  }
-  .toast.show { opacity: 1; }
-  @media (max-width: 980px) {
-    .grid-2 { grid-template-columns: 1fr; }
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    .filter-bar { grid-template-columns: 1fr 1fr; }
-    .form-row, .form-row-3 { grid-template-columns: 1fr; }
-    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; }
-  }
-  @media print {
-    body * { visibility: hidden; }
-    body.printing-receipt #receiptPrintArea, body.printing-receipt #receiptPrintArea * { visibility: visible; }
-    body.printing-receipt #receiptPrintArea { position: fixed; left: 0; top: 0; box-shadow: none; margin: 0; }
-    body.printing-barcodes #barcodePrintArea, body.printing-barcodes #barcodePrintArea * { visibility: visible; }
-    body.printing-barcodes #barcodePrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  html,body{height:100vh;width:100vw;overflow:hidden;background:var(--bg);color:var(--ink);font-size:13px}
+  .app{display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden}
+
+  /* Fixed Topbar */
+  .topbar{height:48px;flex-shrink:0;background:#0f172a;color:#fff;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #1e293b}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;white-space:nowrap}
+  .brand-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#14b8a6,#0f766e);display:grid;place-items:center;font-weight:900;font-size:15px}
+  .brand small{font-size:10px;font-weight:700;color:#5eead4;background:#134e4a;padding:2px 7px;border-radius:999px}
+  .dev-pills{display:flex;align-items:center;gap:6px;overflow-x:auto}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #334155;background:#1e293b;color:#e2e8f0;white-space:nowrap;transition:.12s}
+  .pill:hover{border-color:#14b8a6;background:#0f2933}
+  .pill.ok{background:#064e3b;border-color:#059669;color:#a7f3d0}
+  .pill.warn{background:#451a03;border-color:#d97706;color:#fde68a}
+  .pill.flash{background:#0d9488;border-color:#5eead4;color:#fff}
+  .dot{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
+  .pill.ok .dot{background:#34d399;box-shadow:0 0 6px #34d399}
+  .pill.warn .dot{background:#fbbf24}
+
+  /* Fixed Tabs */
+  .tabs{height:38px;flex-shrink:0;background:#fff;border-bottom:1px solid var(--line);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tab-list{display:flex;gap:4px;align-items:center;overflow-x:auto}
+  .tab{border:none;background:transparent;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .tab:hover{background:#f1f5f9;color:var(--ink)}
+  .tab.active{background:#0f172a;color:#fff}
+  .shortcuts{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;white-space:nowrap}
+  kbd{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;color:#334155}
+
+  /* Main Container */
+  .main{flex:1;overflow:hidden;position:relative;padding:9px 14px}
+  .panel{display:none;height:100%;width:100%;overflow:hidden}
+  .panel.active{display:flex;flex-direction:column}
+  .scroll-panel{overflow-y:auto;padding-right:4px}
+
+  /* ZERO-SCROLL POS GRID */
+  .pos-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;height:100%;overflow:hidden}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;min-height:0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .pos-left{display:flex;flex-direction:column;gap:7px;height:100%;overflow:hidden}
+  .pos-right{display:flex;flex-direction:column;gap:7px;height:100%;overflow:hidden}
+
+  .dept-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;flex-wrap:wrap}
+  .dept-btns{display:flex;gap:5px}
+  .dept-btn{border:1px solid var(--line);background:#f8fafc;padding:5px 11px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;color:#334155}
+  .dept-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+
+  .scan-bar{display:flex;gap:6px;background:#eff6ff;border:1px solid #bfdbfe;padding:6px;border-radius:9px;align-items:center;flex-shrink:0}
+  .scan-bar input{flex:1;padding:6px 10px;border:1px solid #93c5fd;border-radius:7px;font-size:13px;outline:none;background:#fff}
+  .scan-bar input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+
+  .cust-row{display:grid;grid-template-columns:.9fr 1fr .8fr 1.15fr;gap:6px;flex-shrink:0}
+  .field label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .field input,.field select{width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;background:#fff;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--teal)}
+  .returning-tag{font-size:9.5px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:1px 5px;border-radius:999px;margin-left:3px}
+
+  /* Cart table scrolls internally ONLY */
+  .cart-wrap{flex:1;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+  table{width:100%;border-collapse:collapse}
+  th{position:sticky;top:0;background:#f8fafc;color:var(--muted);font-size:10.5px;text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);z-index:1}
+  td{padding:5px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:12px}
+  .qty-inp{width:44px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;font-weight:700}
+
+  /* Pinned Checkout Bar */
+  .checkout-bar{flex-shrink:0;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 10px;display:flex;flex-direction:column;gap:6px}
+  .pay-row{display:grid;grid-template-columns:1.1fr .65fr .9fr .9fr;gap:6px;align-items:end}
+  .total-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;border-top:1px dashed #cbd5e1}
+  .grand-total{font-size:21px;font-weight:900;color:#0f172a;line-height:1}
+  .grand-sub{font-size:10.5px;color:var(--muted)}
+
+  .btn{border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.1s;white-space:nowrap}
+  .btn:active{transform:scale(.98)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-teal:hover{background:var(--teal-d)}
+  .btn-dark{background:#0f172a;color:#fff}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-ghost{background:#fff;border:1px solid #cbd5e1;color:#334155}
+  .btn-ghost:hover{background:#f1f5f9}
+  .btn-red{background:#fee2e2;color:#b91c1c}
+  .btn-sm{padding:4px 8px;font-size:11px;border-radius:6px}
+
+  /* Right Preview */
+  .paper-btns{display:flex;gap:4px;flex-wrap:wrap}
+  .paper-btn{border:1px solid var(--line);background:#f8fafc;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;color:#334155}
+  .paper-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .preview-stage{flex:1;min-height:0;overflow-y:auto;background:#e2e8f0;border-radius:9px;padding:10px;display:flex;justify-content:center;align-items:flex-start}
+  .receipt-paper{background:#fff;color:#000;box-shadow:0 4px 16px rgba(15,23,42,.15);padding:11px;font-family:'Courier New',monospace;font-size:11px;line-height:1.35}
+  .receipt-paper.p58{width:228px}
+  .receipt-paper.p80{width:296px}
+  .receipt-paper.pa5,.receipt-paper.pa4{width:100%;max-width:430px;font-family:'Segoe UI',sans-serif;font-size:12px}
+
+  /* Dashboards / Inventory / Customers */
+  .toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px;flex-shrink:0}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;flex-shrink:0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+  .kpi-lbl{font-size:10.5px;color:var(--muted);font-weight:700}
+  .kpi-val{font-size:18px;font-weight:900;margin-top:2px}
+  .badge{display:inline-block;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700}
+  .b-ok{background:#dcfce7;color:#166534}
+  .b-warn{background:#fef3c7;color:#92400e}
+  .b-red{background:#fee2e2;color:#991b1b}
+  .b-blue{background:#dbeafe;color:#1e40af}
+  .b-purple{background:#f3e8ff;color:#6b21a8}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+  /* Modals */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:13px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:15px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .modal-head h3{font-size:15px;font-weight:800}
+  .dev-box{border:1px solid var(--line);border-radius:9px;padding:9px;background:#f8fafc;margin-bottom:9px}
+  .dev-box h4{font-size:11.5px;font-weight:800;color:#334155;margin-bottom:6px;text-transform:uppercase}
+  .dev-item{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed #e2e8f0;font-size:12px;gap:8px}
+  .dev-item:last-child{border-bottom:none}
+
+  .cam-wrap{position:relative;border-radius:10px;overflow:hidden;background:#020617;margin-bottom:8px}
+  .cam-wrap video{width:100%;max-height:240px;object-fit:cover;display:block}
+  .cam-laser{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#2dd4bf;box-shadow:0 0 12px #2dd4bf}
+
+  .toast{position:fixed;bottom:14px;right:14px;background:#0f172a;color:#fff;padding:9px 14px;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:100;display:none}
+
+  /* Responsive fallback for mobile phones */
+  @media(max-width:960px){
+    html,body{height:auto;overflow:auto}
+    .app{height:auto;overflow:visible}
+    .main{overflow:visible}
+    .panel.active{height:auto;overflow:visible}
+    .pos-grid{grid-template-columns:1fr;height:auto;overflow:visible}
+    .cust-row,.pay-row,.kpi-row,.grid-2,.grid-3{grid-template-columns:1fr 1fr}
+    .shortcuts{display:none}
   }
 </style>
-<style id="dynamicPageStyle"></style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="brand-wrap">
-    <div class="brand-badge">₹</div>
-    <div>
-      <div class="brand-title">MedBill Pro — Installable 3-in-1 Billing Software</div>
-      <div class="brand-sub">Separate Pharmacy • Clinic • Agency Dashboards • Single Google Sheet (3 Tabs) • Offline Auto-Sync</div>
+<div class="app">
+  <!-- TOPBAR WITH LIVE CONNECTED DEVICES -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <span id="topBrandName">Sri Sai Medical & Pharmacy</span>
+      <small>MedBill Pro POS</small>
+    </div>
+    <div class="dev-pills">
+      <button class="pill ok" id="pillPrinter" onclick="openDevicesModal()" title="Connected Printer">
+        <span class="dot"></span><span id="pillPrinterTxt">🖨️ Instant Print Ready</span>
+      </button>
+      <button class="pill ok" id="pillScanner" onclick="openDevicesModal()" title="USB / Bluetooth Scanner">
+        <span class="dot"></span><span id="pillScannerTxt">🔫 Scanner: Auto-Ready</span>
+      </button>
+      <button class="pill" id="pillCamera" onclick="openCameraModal('billing')" title="Scan with Phone or Webcam Camera">
+        <span class="dot"></span><span id="pillCameraTxt">📷 Camera Scan</span>
+      </button>
+      <button class="pill" id="pillSync" onclick="syncAllPending()" title="Offline Queue & Google Sheets Sync">
+        <span class="dot"></span><span id="pillSyncTxt">☁️ Synced</span>
+      </button>
     </div>
   </div>
-  <div class="status-bar">
-    <button class="btn-install-top" id="installPwaBtn" onclick="installPwa()">⬇ Install App</button>
-    <span class="pill-status" id="netStatusPill"><span class="dot dot-ok"></span> Checking...</span>
-    <button class="btn-sync-top" onclick="syncPendingQueue(true)">↻ Sync Now</button>
+
+  <!-- FIXED TABS -->
+  <div class="tabs">
+    <div class="tab-list">
+      <button class="tab active" data-tab="billing" onclick="openTab('billing')">⚡ 1. Billing Counter</button>
+      <button class="tab" data-tab="dashboard" onclick="openTab('dashboard')">📊 2. Dept Dashboards</button>
+      <button class="tab" data-tab="inventory" onclick="openTab('inventory')">📦 3. Owner Inventory</button>
+      <button class="tab" data-tab="customers" onclick="openTab('customers')">👥 4. Customers & Leads</button>
+      <button class="tab" data-tab="settings" onclick="openTab('settings')">⚙️ 5. Store & Sheet Settings</button>
+    </div>
+    <div class="shortcuts">
+      <span><kbd>F1</kbd> Scan</span>
+      <span><kbd>F2</kbd> Save & Instant Print</span>
+      <span><kbd>F3</kbd> Manual Item</span>
+      <span><kbd>F4</kbd> Clear</span>
+    </div>
   </div>
-</div>
 
-<div class="nav-tabs">
-  <button class="nav-btn active" data-tab="billing" onclick="switchTab('billing')">1. 3-in-1 Billing Counter</button>
-  <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">2. Items &amp; Barcode Printing</button>
-  <button class="nav-btn" data-tab="dashboard" onclick="switchTab('dashboard')">3. Separate Dept Dashboards</button>
-  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">4. Store Settings &amp; Sheets Sync</button>
-</div>
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <!-- TAB 1: ZERO-SCROLL BILLING COUNTER -->
+    <div class="panel active" id="tab-billing">
+      <div class="pos-grid">
+        <!-- LEFT: BILLING -->
+        <div class="card pos-left">
+          <div class="dept-row">
+            <div class="dept-btns">
+              <button class="dept-btn active" id="dept-pharmacy" onclick="setDept('pharmacy')">💊 Pharmacy</button>
+              <button class="dept-btn" id="dept-clinic" onclick="setDept('clinic')">🩺 Clinic</button>
+              <button class="dept-btn" id="dept-agency" onclick="setDept('agency')">📦 Agency (GST)</button>
+            </div>
+            <div style="display:flex;gap:5px">
+              <button class="btn btn-blue btn-sm" onclick="openManualModal()">✍️ + Manual Item (F3)</button>
+              <button class="btn btn-teal btn-sm" onclick="openCameraModal('billing')">📷 Camera Scan</button>
+              <button class="btn btn-ghost btn-sm" onclick="openDevicesModal()">📡 Devices</button>
+            </div>
+          </div>
 
-<div class="container">
-  <div id="tab-billing" class="tab-panel active">
-    <div class="grid-2">
-      <div class="card">
-        <h2>3-in-1 Billing Counter</h2>
-        <p class="sub">Switch department — Store Name, GSTIN, Drug License, Invoice Prefix &amp; Google Sheet Tab switch automatically.</p>
-        <div class="mode-pills" id="modePills">
-          <button class="mode-pill active" data-mode="pharmacy" onclick="setMode('pharmacy')">Pharmacy</button>
-          <button class="mode-pill" data-mode="clinic" onclick="setMode('clinic')">Clinic</button>
-          <button class="mode-pill" data-mode="agency" onclick="setMode('agency')">Agency (GST)</button>
-        </div>
-        <div class="scan-box">
-          <label for="barcodeInput">Scan Barcode (USB / Bluetooth Scanner) or Type Code + Enter</label>
-          <div class="scan-row">
-            <input type="text" id="barcodeInput" placeholder="Scan barcode (try: MED1001, MED1002, CLN201, AGN301)..." onkeydown="if(event.key==='Enter'){addByBarcode();}">
-            <button class="btn btn-dark" onclick="addByBarcode()">Add</button>
+          <div class="scan-bar">
+            <input type="text" id="barcodeInput" placeholder="Scan USB / Bluetooth / Camera barcode or type code (e.g. MED1001) + Enter..." onkeydown="if(event.key==='Enter')addByBarcode()">
+            <button class="btn btn-dark btn-sm" onclick="addByBarcode()">Add</button>
+          </div>
+
+          <div class="cust-row">
+            <div class="field">
+              <label>Customer Phone</label>
+              <input type="text" id="custPhone" placeholder="9876543210" oninput="onPhoneInput()">
+            </div>
+            <div class="field">
+              <label>Customer Name <span id="returningBadge"></span></label>
+              <input type="text" id="custName" value="Walk-in Customer" oninput="renderPreview()">
+            </div>
+            <div class="field">
+              <label>Order Source</label>
+              <select id="orderSource" onchange="renderPreview()">
+                <option value="Walk-in">🚶 Walk-in</option>
+                <option value="Online">🌐 Online Order</option>
+                <option value="WhatsApp">💬 WhatsApp / Call</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Quick Add from Inventory</label>
+              <select id="quickSelect" onchange="quickAddItem(this.value);this.value=''">
+                <option value="">+ Select medicine / test...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cart-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Batch / Exp</th>
+                  <th style="width:58px">Qty</th>
+                  <th>Rate</th>
+                  <th>GST</th>
+                  <th>Total</th>
+                  <th style="width:30px"></th>
+                </tr>
+              </thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+          </div>
+
+          <div class="checkout-bar">
+            <div class="pay-row">
+              <div class="field">
+                <label>Payment Mode</label>
+                <select id="payMode" onchange="renderPreview()">
+                  <option value="Cash">💵 Cash</option>
+                  <option value="UPI">📱 UPI</option>
+                  <option value="Card">💳 Card</option>
+                  <option value="Credit">📒 Credit / Due</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Discount %</label>
+                <input type="number" id="discPct" value="0" min="0" max="100" oninput="renderCart()">
+              </div>
+              <div class="field">
+                <label>Cash Given (₹)</label>
+                <input type="number" id="cashGiven" placeholder="0" oninput="updateChange()">
+              </div>
+              <div class="field">
+                <label>Change Return</label>
+                <input type="text" id="changeReturn" value="₹0.00" readonly style="background:#ecfdf5;font-weight:800;color:#065f46">
+              </div>
+            </div>
+            <div class="total-row">
+              <div>
+                <div class="grand-sub" id="totalMeta">0 items • Taxable ₹0.00 • GST ₹0.00</div>
+                <div class="grand-total" id="grandTotal">₹0.00</div>
+              </div>
+              <div style="display:flex;gap:7px">
+                <button class="btn btn-ghost" onclick="clearCart()">Clear (F4)</button>
+                <button class="btn btn-teal" style="padding:8px 16px;font-size:13px" onclick="saveAndPrintBill()">⚡ Save & Instant Print (F2)</button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="form-row">
-          <div><label class="field-label">Patient / Customer / Buyer Name</label><input type="text" id="custName" value="Walk-in Customer" oninput="renderReceipt()"></div>
-          <div><label class="field-label">Phone Number</label><input type="text" id="custPhone" placeholder="+91 98765 43210" oninput="renderReceipt()"></div>
-        </div>
-        <div style="margin-bottom:10px;">
-          <label class="field-label">Quick Add Item from Inventory</label>
-          <select id="quickAddSelect" onchange="quickAddItem(this.value); this.value='';"><option value="">+ Select item...</option></select>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Item</th><th>Batch / Exp</th><th>Qty</th><th>Rate</th><th>GST%</th><th>Total</th><th></th></tr></thead>
-            <tbody id="cartBody"></tbody>
-          </table>
-        </div>
-        <div class="total-bar">
-          <div>
-            <div style="font-size:12px;color:var(--muted);">Grand Total (incl. GST)</div>
-            <div class="grand-total" id="grandTotalText">₹0.00</div>
+
+        <!-- RIGHT: LIVE RECEIPT PREVIEW (NO SEPARATE PRINT BUTTON) -->
+        <div class="card pos-right">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+            <strong style="font-size:13px">Live Bill Preview</strong>
+            <div class="paper-btns">
+              <button class="paper-btn active" id="paper-58mm" onclick="setPaper('58mm')">58mm</button>
+              <button class="paper-btn" id="paper-80mm" onclick="setPaper('80mm')">80mm</button>
+              <button class="paper-btn" id="paper-A5" onclick="setPaper('A5')">A5</button>
+              <button class="paper-btn" id="paper-A4" onclick="setPaper('A4')">A4 GST</button>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline" onclick="clearCart()">Clear</button>
-            <button class="btn btn-primary" onclick="saveAndPrintBill()">💾 Save Bill &amp; Print</button>
+          <div class="preview-stage">
+            <div class="receipt-paper p58" id="receiptPreview"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between;flex-shrink:0">
+            <span>⚡ Direct Fast Print — zero tab redirect</span>
+            <span id="activeDeviceShort">Printer Ready</span>
           </div>
         </div>
       </div>
-
-      <div class="card">
-        <h2>Dynamic Printer Preview</h2>
-        <p class="sub">Select printer paper size — bill layout &amp; print sheet auto-adapt.</p>
-        <div class="paper-btns" id="paperBtns">
-          <button class="paper-btn active" data-size="58" onclick="setPaperSize('58')">58mm Thermal</button>
-          <button class="paper-btn" data-size="80" onclick="setPaperSize('80')">80mm Thermal</button>
-          <button class="paper-btn" data-size="a5" onclick="setPaperSize('a5')">A5 Half</button>
-          <button class="paper-btn" data-size="a4" onclick="setPaperSize('a4')">A4 Full GST</button>
-        </div>
-        <div class="preview-stage"><div id="receiptPrintArea" class="receipt-sheet size-58"></div></div>
-        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn btn-dark" onclick="printReceiptNow()">🖨️ Print Current Preview</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="tab-inventory" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Add Item &amp; Generate Barcodes</h2>
-        <p class="sub">Add medicine, clinic service, or agency stock — then choose how many barcode stickers to print.</p>
-        <div class="form-row">
-          <div><label class="field-label">Item / Medicine Name</label><input type="text" id="newItemName" placeholder="e.g., Azithromycin 500mg"></div>
-          <div><label class="field-label">Department</label><select id="newItemDept"><option value="pharmacy">Pharmacy</option><option value="clinic">Clinic</option><option value="agency">Agency (GST)</option></select></div>
-        </div>
-        <div class="form-row-3">
-          <div><label class="field-label">Barcode / SKU (auto if empty)</label><input type="text" id="newItemCode" placeholder="e.g., MED1005"></div>
-          <div><label class="field-label">Rate (₹)</label><input type="number" id="newItemRate" value="50" min="0" step="0.5"></div>
-          <div><label class="field-label">GST %</label><select id="newItemGst"><option value="0">0%</option><option value="5">5%</option><option value="12" selected>12%</option><option value="18">18%</option></select></div>
-        </div>
-        <div class="form-row">
-          <div><label class="field-label">Batch / Expiry</label><input type="text" id="newItemBatch" placeholder="e.g., B26A / 12/2027"></div>
-          <div><label class="field-label">Barcode Stickers to Print</label><input type="number" id="newItemStickerQty" value="6" min="1" max="120"></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="addInventoryItem(true)">+ Save Item &amp; Generate Barcodes</button>
-          <button class="btn btn-outline" onclick="addInventoryItem(false)">Save Item Only</button>
-        </div>
-        <h3 style="margin:20px 0 6px;font-size:15px;">Saved Items Catalog</h3>
-        <div class="table-wrap">
-          <table><thead><tr><th>Code</th><th>Item</th><th>Dept</th><th>Rate</th><th>GST</th><th>Print Qty</th></tr></thead><tbody id="inventoryBody"></tbody></table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div><h2>Barcode Sticker Print Sheet</h2><p class="sub" style="margin-bottom:0;">Scannable Code-128 vector barcodes.</p></div>
-          <button class="btn btn-dark" onclick="printBarcodesNow()">🖨️ Print Stickers</button>
-        </div>
-        <div id="barcodePrintArea" class="barcode-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="tab-dashboard" class="tab-panel">
-    <div class="dash-tabs" id="dashTabs">
-      <button class="dash-tab active-pharmacy" data-dept="pharmacy" onclick="setDashDept('pharmacy')">💊 Pharmacy Dashboard</button>
-      <button class="dash-tab" data-dept="clinic" onclick="setDashDept('clinic')">🩺 Clinic Dashboard</button>
-      <button class="dash-tab" data-dept="agency" onclick="setDashDept('agency')">📦 Agency (GST) Dashboard</button>
-      <button class="dash-tab" data-dept="all" onclick="setDashDept('all')">📊 All Combined</button>
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi"><div class="k-lbl" id="kpiSalesLabel">Pharmacy Sales (Filtered)</div><div class="k-val" id="kpiSales">₹0</div></div>
-      <div class="kpi"><div class="k-lbl">Today's Sales</div><div class="k-val" style="color:var(--brand);" id="kpiToday">₹0</div></div>
-      <div class="kpi"><div class="k-lbl">GST Collected</div><div class="k-val" id="kpiGst">₹0</div></div>
-      <div class="kpi"><div class="k-lbl">Synced to Sheet Tab</div><div class="k-val" style="color:var(--ok);" id="kpiSynced">0</div></div>
-      <div class="kpi"><div class="k-lbl">Offline Pending</div><div class="k-val" style="color:var(--warn);" id="kpiPending">0</div></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <div>
-          <h2 id="dashTitle">Pharmacy Bills — Sheet Tab: Pharmacy_Bills</h2>
-          <p class="sub" style="margin-bottom:0;">Easy search, date range, sync status filter &amp; sorting. Offline bills auto-sync into separate tabs inside ONE Google Sheet.</p>
+    <!-- TAB 2: SEPARATE DEPARTMENT DASHBOARDS -->
+    <div class="panel" id="tab-dashboard">
+      <div class="toolbar">
+        <div class="dept-btns">
+          <button class="dept-btn active" id="dash-all" onclick="setDashDept('all')">All Combined</button>
+          <button class="dept-btn" id="dash-pharmacy" onclick="setDashDept('pharmacy')">💊 Pharmacy</button>
+          <button class="dept-btn" id="dash-clinic" onclick="setDashDept('clinic')">🩺 Clinic</button>
+          <button class="dept-btn" id="dash-agency" onclick="setDashDept('agency')">📦 Agency GST</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="syncPendingQueue(true)">↻ Sync Pending to Sheets</button>
-          <button class="btn btn-outline" onclick="exportBillsCSV()">⬇ Export Filtered CSV</button>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <div><label class="field-label">Search Invoice / Customer / Phone / Item</label><input type="text" id="filterSearch" placeholder="Type to search..." oninput="renderDashboard()"></div>
-        <div>
-          <label class="field-label">Date Range</label>
-          <select id="filterDateRange" onchange="toggleCustomDates(); renderDashboard();">
-            <option value="all">All Dates</option><option value="today">Today</option><option value="7d">Last 7 Days</option><option value="month">This Month</option><option value="custom">Custom Range...</option>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="dashSearch" placeholder="Search invoice, customer, phone..." style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:7px;width:185px" oninput="renderDashboard()">
+          <select id="dashSourceFilter" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px" onchange="renderDashboard()">
+            <option value="all">All Sources (Walk-in & Online)</option>
+            <option value="Walk-in">🚶 Walk-in Only</option>
+            <option value="Online">🌐 Online Only</option>
+            <option value="WhatsApp">💬 WhatsApp / Call</option>
           </select>
-        </div>
-        <div>
-          <label class="field-label">Sync Status</label>
-          <select id="filterSync" onchange="renderDashboard()"><option value="all">All Status</option><option value="synced">✓ Synced Only</option><option value="pending">⏳ Offline Pending Only</option></select>
-        </div>
-        <div>
-          <label class="field-label">Sort By</label>
-          <select id="filterSort" onchange="renderDashboard()">
-            <option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="amt_desc">Amount: High → Low</option><option value="amt_asc">Amount: Low → High</option><option value="cust_asc">Customer: A → Z</option>
+          <select id="dashSyncFilter" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px" onchange="renderDashboard()">
+            <option value="all">All Sync</option>
+            <option value="pending">Offline Pending</option>
+            <option value="synced">Synced</option>
           </select>
+          <select id="dashSort" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px" onchange="renderDashboard()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="high">Highest Amount</option>
+            <option value="low">Lowest Amount</option>
+          </select>
+          <button class="btn btn-teal btn-sm" onclick="syncAllPending()">☁️ Sync</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportBillsCSV()">⬇️ CSV</button>
         </div>
-        <div style="display:flex;align-items:flex-end;"><button class="btn btn-outline" style="width:100%;" onclick="resetFilters()">✕ Reset Filters</button></div>
       </div>
-
-      <div id="customDateRow" class="form-row" style="display:none;margin-bottom:12px;">
-        <div><label class="field-label">From Date</label><input type="date" id="filterFromDate" onchange="renderDashboard()"></div>
-        <div><label class="field-label">To Date</label><input type="date" id="filterToDate" onchange="renderDashboard()"></div>
-      </div>
-
-      <div class="table-wrap">
+      <div class="kpi-row" id="dashKpis"></div>
+      <div class="cart-wrap">
         <table>
-          <thead><tr><th>Invoice</th><th>Date &amp; Time</th><th>Dept / Tab</th><th>Customer</th><th>Items</th><th>GST</th><th>Amount</th><th>Sync Status</th><th>Action</th></tr></thead>
-          <tbody id="billsBody"></tbody>
+          <thead>
+            <tr>
+              <th>Invoice</th><th>Date & Time</th><th>Dept</th><th>Customer & Phone</th><th>Source</th><th>Pay</th><th>Total</th><th>Sync</th><th>Re-Print</th>
+            </tr>
+          </thead>
+          <tbody id="dashBody"></tbody>
         </table>
       </div>
     </div>
-  </div>
 
-  <div id="tab-settings" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Store Profiles &amp; Independent Settings</h2>
-        <p class="sub">Customize store name, address, GSTIN, Drug License &amp; invoice prefix separately for each department.</p>
-        <div class="mode-pills">
-          <button class="mode-pill active" id="setMode-pharmacy" onclick="loadSettingsForm('pharmacy')">Pharmacy</button>
-          <button class="mode-pill" id="setMode-clinic" onclick="loadSettingsForm('clinic')">Clinic</button>
-          <button class="mode-pill" id="setMode-agency" onclick="loadSettingsForm('agency')">Agency (GST)</button>
+    <!-- TAB 3: OWNER INVENTORY & BARCODE MASTER (ADD HERE -> AUTO DETECT ON SCAN) -->
+    <div class="panel scroll-panel" id="tab-inventory">
+      <div class="card" style="margin-bottom:9px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <strong>📦 Owner Medicine / Product Add (Scan-Ready Immediately)</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-blue btn-sm" onclick="openCameraModal('inventory')">📷 Scan Strip Barcode</button>
+            <button class="btn btn-ghost btn-sm" onclick="autoGenInvCode()">✨ Auto-Generate Code</button>
+          </div>
         </div>
-        <div class="form-row">
-          <div><label class="field-label">Business / Store Name</label><input type="text" id="setStoreName"></div>
-          <div><label class="field-label">Phone Number</label><input type="text" id="setPhone"></div>
+        <div style="display:grid;grid-template-columns:1.1fr 1.8fr .8fr .75fr .65fr .65fr 1fr auto;gap:6px;align-items:end">
+          <div class="field"><label>Barcode / Strip Code *</label><input id="invCode" placeholder="Scan or type code"></div>
+          <div class="field"><label>Medicine / Test / Product Name *</label><input id="invName" placeholder="e.g. Augmentin 625 Duo"></div>
+          <div class="field"><label>Dept</label><select id="invDept"><option value="pharmacy">Pharmacy</option><option value="clinic">Clinic</option><option value="agency">Agency</option></select></div>
+          <div class="field"><label>Rate (₹) *</label><input type="number" id="invRate" placeholder="220"></div>
+          <div class="field"><label>GST %</label><input type="number" id="invGst" value="12"></div>
+          <div class="field"><label>Stock</label><input type="number" id="invStock" value="50"></div>
+          <div class="field"><label>Batch / Exp</label><input id="invBatch" placeholder="B26 / 12/2027"></div>
+          <button class="btn btn-teal" onclick="saveInventoryItem()">+ Save & Activate</button>
         </div>
-        <div style="margin-bottom:12px;"><label class="field-label">Address / Header Line</label><input type="text" id="setAddress"></div>
-        <div class="form-row-3">
-          <div><label class="field-label">GSTIN</label><input type="text" id="setGstin"></div>
-          <div><label class="field-label">Drug License / Reg No.</label><input type="text" id="setDl"></div>
-          <div><label class="field-label">Invoice Prefix</label><input type="text" id="setPrefix"></div>
+      </div>
+      <div class="card" style="flex:1;min-height:0">
+        <div class="toolbar">
+          <strong>Active Medicine & Product Barcodes (Instant Scan Detection)</strong>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="invFilter" placeholder="Filter medicine or code..." style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px" oninput="renderInventory()">
+            <button class="btn btn-dark btn-sm" onclick="printAllBarcodes()">🖨️ Print Barcode Labels</button>
+          </div>
         </div>
-        <div class="form-row">
-          <div><label class="field-label">Receipt Footer Note</label><input type="text" id="setFooter"></div>
-          <div><label class="field-label">Default Printer Paper</label><select id="setPaper"><option value="58">58mm Thermal</option><option value="80">80mm Thermal</option><option value="a5">A5 Half Page</option><option value="a4">A4 Full GST</option></select></div>
+        <div class="cart-wrap">
+          <table>
+            <thead><tr><th>Barcode</th><th>Medicine / Product</th><th>Dept</th><th>Batch / Exp</th><th>Rate</th><th>GST</th><th>Stock</th><th>Label</th><th>Actions</th></tr></thead>
+            <tbody id="invBody"></tbody>
+          </table>
         </div>
-        <button class="btn btn-primary" onclick="saveDepartmentSettings()">💾 Save Department Settings</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAST CUSTOMERS & LEADS CRM -->
+    <div class="panel" id="tab-customers">
+      <div class="grid-2" style="height:100%;overflow:hidden">
+        <div class="card" style="height:100%;overflow:hidden">
+          <div class="toolbar">
+            <strong>👥 Past Customers (Walk-in & Online Tracked)</strong>
+            <input type="text" id="custSearch" placeholder="Search name or phone..." style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;width:180px" oninput="renderCustomers()">
+          </div>
+          <div class="cart-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Source</th><th>Visits</th><th>Total Spend</th><th>Action</th></tr></thead>
+              <tbody id="custBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="height:100%;overflow:hidden">
+          <strong style="margin-bottom:7px">🎯 Leads & Refill Reminders</strong>
+          <div style="display:grid;grid-template-columns:1fr .9fr .9fr 1fr auto;gap:5px;margin-bottom:7px;flex-shrink:0">
+            <input id="leadName" placeholder="Name" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px">
+            <input id="leadPhone" placeholder="Phone" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px">
+            <select id="leadSource" style="padding:5px 6px;border:1px solid #cbd5e1;border-radius:7px">
+              <option value="Online">🌐 Online</option>
+              <option value="Walk-in">🚶 Walk-in</option>
+              <option value="WhatsApp">💬 WhatsApp</option>
+            </select>
+            <input id="leadNote" placeholder="Medicine / Note" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px">
+            <button class="btn btn-teal btn-sm" onclick="addLead()">+ Add</button>
+          </div>
+          <div class="cart-wrap">
+            <table>
+              <thead><tr><th>Name & Phone</th><th>Source</th><th>Note</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="leadsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: STORE, PRINTER & GOOGLE SHEETS SETTINGS -->
+    <div class="panel scroll-panel" id="tab-settings">
+      <div class="grid-2" style="margin-bottom:10px">
+        <div class="card">
+          <strong style="margin-bottom:7px">🖨️ Direct Printer & Device Controls</strong>
+          <div class="field" style="margin-bottom:7px">
+            <label>Selected Printer (Desktop Auto-Silent / Web Fast Print)</label>
+            <div style="display:flex;gap:6px">
+              <select id="setPrinter" style="flex:1"></select>
+              <button class="btn btn-ghost btn-sm" onclick="refreshPrinters()">🔄 Refresh</button>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:7px;font-weight:700;margin-bottom:7px;cursor:pointer">
+            <input type="checkbox" id="setSilentPrint" checked>
+            Instant Silent Print (Zero dialog on Desktop `.exe`, Zero redirect on Web)
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-teal btn-sm" onclick="saveSettings()">Save Settings</button>
+            <button class="btn btn-blue btn-sm" onclick="openDevicesModal()">📡 View Connected Devices</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="margin-bottom:7px">☁️ Single Google Sheet (4 Filter-Ready Tabs)</strong>
+          <div class="field" style="margin-bottom:7px">
+            <label>Google Apps Script Web App URL</label>
+            <input id="setSheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-teal btn-sm" onclick="saveSettings()">Save URL</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyAppsScript()">📋 Copy 4-Tab Apps Script</button>
+            <button class="btn btn-ghost btn-sm" onclick="backupJSON()">⬇️ Backup</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer">⬆️ Restore<input type="file" accept=".json" style="display:none" onchange="restoreJSON(this)"></label>
+          </div>
+        </div>
       </div>
 
       <div class="card">
-        <h2>Single Google Sheet — Separate Tabs Auto-Sync</h2>
-        <p class="sub">All data syncs into ONE Google Sheet with 3 separate filter-ready tabs: <strong>Pharmacy_Bills</strong>, <strong>Clinic_Bills</strong>, and <strong>Agency_Bills</strong>.</p>
-        <div style="margin-bottom:12px;"><label class="field-label">Google Apps Script Web App URL</label><input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-          <button class="btn btn-primary" onclick="saveSheetUrl()">Save &amp; Test Sync</button>
-          <button class="btn btn-dark" onclick="copyAppsScript()">📋 Copy Multi-Tab Apps Script</button>
-        </div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
-        <h3 style="margin:0 0 6px;font-size:15px;">Local Backup &amp; Windows Desktop EXE</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="exportBackupJSON()">⬇ Download Backup (.json)</button>
-          <label class="btn btn-outline" style="margin:0;">⬆ Restore Backup (.json)<input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)"></label>
-          <a class="btn btn-dark" href="https://github.com/VeeraNithin/MedBill-Pro-Desktop/archive/refs/heads/main.zip" style="text-decoration:none;">💻 Windows .EXE Source ZIP</a>
+        <strong style="margin-bottom:7px">🏥 Department Store Names, GSTIN & Invoice Prefixes (Customizable)</strong>
+        <div class="grid-3" id="deptSettingsGrid"></div>
+        <div style="margin-top:9px">
+          <button class="btn btn-teal" onclick="saveSettings()">💾 Save All Store Settings</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<!-- HIDDEN PRE-MOUNTED PRINT IFRAME (ZERO LAG, ZERO TAB REDIRECT) -->
+<iframe id="printFrame" style="position:fixed;width:0;height:0;border:0;visibility:hidden"></iframe>
+
+<!-- MODAL 1: MANUAL ITEM ENTRY -->
+<div class="modal-bg" id="manualModal">
+  <div class="modal" style="max-width:450px">
+    <div class="modal-head">
+      <h3>✍️ Add Manual Item to Bill</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('manualModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="field">
+        <label>Medicine / Test / Service Name *</label>
+        <input id="manName" placeholder="e.g. Custom Strip / Dressing / Injection" onkeydown="if(event.key==='Enter')submitManualItem()">
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Qty *</label><input type="number" id="manQty" value="1" min="1"></div>
+        <div class="field"><label>Rate (₹) *</label><input type="number" id="manRate" placeholder="120" step="0.01" onkeydown="if(event.key==='Enter')submitManualItem()"></div>
+        <div class="field">
+          <label>GST %</label>
+          <select id="manGst">
+            <option value="0">0%</option><option value="5">5%</option><option value="12" selected>12%</option><option value="18">18%</option><option value="28">28%</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Batch / Expiry (Optional)</label>
+        <input id="manBatch" placeholder="e.g. B26 / 10/2027">
+      </div>
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="manSaveInv">
+        Also save to Owner Inventory (auto-detects on future scans)
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:4px">
+        <button class="btn btn-ghost" onclick="closeModal('manualModal')">Cancel</button>
+        <button class="btn btn-teal" onclick="submitManualItem()">+ Add to Bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: LIVE CAMERA BARCODE SCANNER -->
+<div class="modal-bg" id="cameraModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <h3 id="camModalTitle">📷 Live Camera Barcode Scanner</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeCameraModal()">✕</button>
+    </div>
+    <div class="cam-wrap">
+      <video id="camVideo" playsinline muted></video>
+      <div class="cam-laser"></div>
+    </div>
+    <div id="camStatus" style="font-size:12px;color:#334155;margin-bottom:8px;padding:7px 9px;background:#f1f5f9;border-radius:7px">Starting camera...</div>
+    <div style="display:flex;gap:7px;justify-content:space-between;align-items:center">
+      <label class="btn btn-blue btn-sm" style="cursor:pointer">
+        📸 Snap Barcode Photo
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanPhotoFile(this)">
+      </label>
+      <button class="btn btn-ghost btn-sm" onclick="closeCameraModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: CONNECTED DEVICES MONITOR -->
+<div class="modal-bg" id="devicesModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📡 Connected Devices (Scanner, Camera & Printer)</h3>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="refreshDevicesPanel()">🔄 Refresh</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('devicesModal')">✕</button>
+      </div>
+    </div>
+
+    <div class="dev-box" id="mobileQrBox" style="display:none;background:#f0fdfa;border-color:#99f6e4">
+      <h4>📱 Mobile Wi-Fi Scanner (Desktop App Paired)</h4>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="mobileQrWrap" style="width:120px;height:120px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;display:grid;place-items:center;flex-shrink:0"></div>
+        <div style="font-size:12px;line-height:1.45">
+          <div>Scan QR with phone on same Wi-Fi or open:</div>
+          <div style="margin:4px 0"><code id="mobileUrlTxt" style="background:#fff;padding:3px 7px;border-radius:5px;border:1px solid #5eead4;font-weight:800"></code></div>
+          <div id="connectedMobilesList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dev-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h4 style="margin:0">🔫 USB / Bluetooth Barcode Scanners</h4>
+        <button class="btn btn-ghost btn-sm" onclick="pairUsbDevice()">+ Pair USB Device</button>
+      </div>
+      <div id="usbScannersList"></div>
+    </div>
+
+    <div class="dev-box">
+      <h4>📷 Connected Cameras (Phone / Laptop Webcam)</h4>
+      <div id="camerasList"></div>
+    </div>
+
+    <div class="dev-box">
+      <h4>🖨️ Connected Printers</h4>
+      <div id="printersList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./medbill-sw.js').catch(() => {});
-}
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('installPwaBtn').style.display = 'inline-block';
-});
-async function installPwa() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('installPwaBtn').style.display = 'none';
-}
-
-const KEYS = { ITEMS: 'medbill_items_v2', BILLS: 'medbill_bills_v2', QUEUE: 'medbill_sync_queue_v2', SETTINGS: 'medbill_settings_v2', SHEET_URL: 'medbill_sheet_url_v2' };
-const DEFAULT_SETTINGS = {
-  pharmacy: { name: 'Sri Sai Medical & Pharmacy', address: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-4412', prefix: 'PHM', footer: 'Get well soon! Medicines once sold cannot be returned.', paper: '58' },
-  clinic: { name: 'Sri Sai Multi-Speciality Clinic', address: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '', dl: 'REG-APMC-88210', prefix: 'CLN', footer: 'Thank you for visiting. Bring this receipt for follow-up.', paper: '80' },
-  agency: { name: 'Sri Sai Pharma Distributors (Agency)', address: 'Pharma Complex, Kakinada, AP - 533001', phone: '+91 98480 99887', gstin: '37AABCS1429B1Z9', dl: 'DL-AP/KKD/20B-WH901', prefix: 'AGN', footer: 'Subject to Kakinada Jurisdiction. E.&O.E.', paper: 'a4' }
+const STORAGE_KEYS = {
+  inv: 'medbill_v14_inv',
+  bills: 'medbill_v14_bills',
+  leads: 'medbill_v14_leads',
+  cfg: 'medbill_v14_cfg'
 };
-const DEFAULT_ITEMS = [
-  { code: 'MED1001', name: 'Dolo 650mg (15 Tabs)', dept: 'pharmacy', rate: 34, gst: 12, batch: 'DL26A / 11/2027' },
-  { code: 'MED1002', name: 'Augmentin 625 Duo (10s)', dept: 'pharmacy', rate: 223, gst: 12, batch: 'AG26C / 09/2027' },
-  { code: 'MED1003', name: 'Pan-D Capsules (15s)', dept: 'pharmacy', rate: 199, gst: 12, batch: 'PD26B / 08/2027' },
-  { code: 'CLN201', name: 'General Physician Consultation', dept: 'clinic', rate: 300, gst: 0, batch: 'OPD' },
-  { code: 'CLN202', name: 'Complete Blood Count (CBC)', dept: 'clinic', rate: 350, gst: 0, batch: 'LAB' },
-  { code: 'AGN301', name: 'Paracetamol 500mg Box (10x10)', dept: 'agency', rate: 420, gst: 12, batch: 'WH26X / 12/2027' }
+
+const DEFAULT_CFG = {
+  printerName: '',
+  silentPrint: true,
+  sheetUrl: '',
+  paper: '58mm',
+  depts: {
+    pharmacy: { name: 'Sri Sai Medical & Pharmacy', addr: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-4412', prefix: 'PHM', footer: 'Get well soon! Medicines once sold cannot be returned.' },
+    clinic: { name: 'Sri Sai Health & Diagnostic Clinic', addr: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12346', gstin: '37AABCS1429B1Z5', dl: 'REG-AP/KKD/CLN-882', prefix: 'CLN', footer: 'Thank you for visiting. Bring this receipt for follow-up.' },
+    agency: { name: 'Sri Sai Medical Distributors (Wholesale)', addr: 'Industrial Estate, Kakinada, AP - 533003', phone: '+91 98480 12347', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-9901', prefix: 'AGN', footer: 'Subject to Kakinada jurisdiction. E.&O.E.' }
+  }
+};
+
+const DEFAULT_INV = [
+  { code: 'MED1001', name: 'Dolo 650mg (15 Tabs)', dept: 'pharmacy', rate: 34, gst: 12, stock: 120, batch: 'DL26A / 11/2027' },
+  { code: 'MED1002', name: 'Azithral 500mg (5 Tabs)', dept: 'pharmacy', rate: 118, gst: 12, stock: 64, batch: 'AZ26C / 09/2027' },
+  { code: 'MED1003', name: 'Pan-D Capsule (15 Caps)', dept: 'pharmacy', rate: 199, gst: 12, stock: 45, batch: 'PD26B / 02/2028' },
+  { code: 'MED1004', name: 'Becosules Z (20 Caps)', dept: 'pharmacy', rate: 55, gst: 12, stock: 8, batch: 'BC26D / 06/2027' },
+  { code: 'CLN201', name: 'General Physician Consultation', dept: 'clinic', rate: 300, gst: 0, stock: 999, batch: 'OPD' },
+  { code: 'CLN202', name: 'Complete Blood Count (CBC)', dept: 'clinic', rate: 450, gst: 0, stock: 999, batch: 'LAB' },
+  { code: 'CLN203', name: 'HbA1c + Fasting Sugar Panel', dept: 'clinic', rate: 650, gst: 0, stock: 999, batch: 'LAB' },
+  { code: 'AGN301', name: 'Paracetamol 500mg Box (10x15)', dept: 'agency', rate: 260, gst: 12, stock: 40, batch: 'WH26A / 12/2027' },
+  { code: 'AGN302', name: 'Surgical Gloves Box (100 pcs)', dept: 'agency', rate: 420, gst: 12, stock: 25, batch: 'SG26F / 08/2028' }
 ];
 
-let items = JSON.parse(localStorage.getItem(KEYS.ITEMS) || 'null') || DEFAULT_ITEMS;
-let bills = JSON.parse(localStorage.getItem(KEYS.BILLS) || '[]');
-let syncQueue = JSON.parse(localStorage.getItem(KEYS.QUEUE) || '[]');
-let settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || 'null') || DEFAULT_SETTINGS;
-let sheetUrl = localStorage.getItem(KEYS.SHEET_URL) || '';
-let currentMode = 'pharmacy', currentPaper = settings.pharmacy.paper || '58', cart = [], editingSettingsDept = 'pharmacy', activeDashDept = 'pharmacy';
-let activeInvoiceNo = generateInvoiceNo('pharmacy');
+let cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CFG));
+let inventory = JSON.parse(localStorage.getItem(STORAGE_KEYS.inv) || 'null') || JSON.parse(JSON.stringify(DEFAULT_INV));
+let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.bills) || '[]');
+let leads = JSON.parse(localStorage.getItem(STORAGE_KEYS.leads) || '[]');
 
-function saveAll() { localStorage.setItem(KEYS.ITEMS, JSON.stringify(items)); localStorage.setItem(KEYS.BILLS, JSON.stringify(bills)); localStorage.setItem(KEYS.QUEUE, JSON.stringify(syncQueue)); localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); }
-function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); }
-function generateInvoiceNo(mode) { const prefix = (settings[mode] && settings[mode].prefix) || 'INV'; return `${prefix}-${String(bills.filter(b => b.dept === mode).length + 1).padStart(4, '0')}`; }
+let currentDept = 'pharmacy';
+let dashDept = 'all';
+let cart = [];
+let camTarget = 'billing';
+let camStream = null;
+let camTimer = null;
+let lastScannedCode = '';
+let lastScannedAt = 0;
+let pairedUsbNames = [];
 
-function switchTab(tab) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
-  if (tab === 'dashboard') renderDashboard();
-  if (tab === 'inventory') renderInventory();
-  if (tab === 'settings') { loadSettingsForm(editingSettingsDept); document.getElementById('sheetUrlInput').value = sheetUrl; }
-}
-function setMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll('#modePills .mode-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  activeInvoiceNo = generateInvoiceNo(mode);
-  if (settings[mode] && settings[mode].paper) setPaperSize(settings[mode].paper);
-  renderQuickAdd(); renderReceipt();
-}
-function setPaperSize(size) {
-  currentPaper = size;
-  document.querySelectorAll('#paperBtns .paper-btn').forEach(b => b.classList.toggle('active', b.dataset.size === size));
-  document.getElementById('receiptPrintArea').className = 'receipt-sheet size-' + size;
-  const rules = { '58': '@page { size: 58mm auto; margin: 2mm; }', '80': '@page { size: 80mm auto; margin: 3mm; }', 'a5': '@page { size: A5 portrait; margin: 8mm; }', 'a4': '@page { size: A4 portrait; margin: 12mm; }' };
-  document.getElementById('dynamicPageStyle').textContent = rules[size] || '';
-  renderReceipt();
-}
-function renderQuickAdd() {
-  const sel = document.getElementById('quickAddSelect');
-  sel.innerHTML = '<option value="">+ Select item...</option>';
-  items.forEach(it => { const o = document.createElement('option'); o.value = it.code; o.textContent = `[${it.code}] ${it.name} — ₹${it.rate} (${it.dept.toUpperCase()})`; sel.appendChild(o); });
-}
-function addItemToCart(item) { const ex = cart.find(c => c.code === item.code); if (ex) ex.qty += 1; else cart.push({ ...item, qty: 1 }); renderCart(); renderReceipt(); }
-function addByBarcode() {
-  const inp = document.getElementById('barcodeInput'); const code = inp.value.trim().toUpperCase(); if (!code) return;
-  const found = items.find(i => i.code.toUpperCase() === code);
-  if (found) { addItemToCart(found); inp.value = ''; showToast(`Added: ${found.name}`); } else showToast(`Barcode "${code}" not found!`);
-  inp.focus();
-}
-function quickAddItem(code) { const f = items.find(i => i.code === code); if (f) addItemToCart(f); }
-function updateQty(idx, val) { cart[idx].qty = Math.max(1, parseInt(val || '1', 10)); renderCart(); renderReceipt(); }
-function removeCartItem(idx) { cart.splice(idx, 1); renderCart(); renderReceipt(); }
-function clearCart() { cart = []; activeInvoiceNo = generateInvoiceNo(currentMode); renderCart(); renderReceipt(); }
-function calcTotals() { let sub = 0, gst = 0; cart.forEach(c => { const lt = c.rate * c.qty, base = lt / (1 + c.gst / 100); sub += base; gst += (lt - base); }); return { subtotal: sub, gstTotal: gst, grand: sub + gst }; }
-function renderCart() {
-  const tb = document.getElementById('cartBody');
-  tb.innerHTML = !cart.length ? '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Scan a barcode or select an item above.</td></tr>'
-    : cart.map((c, idx) => `<tr><td><strong>${c.name}</strong><div style="font-size:11px;color:var(--muted);">${c.code}</div></td><td>${c.batch || '-'}</td><td><input type="number" class="qty-input" value="${c.qty}" min="1" onchange="updateQty(${idx},this.value)"></td><td>₹${Number(c.rate).toFixed(2)}</td><td>${c.gst}%</td><td><strong>₹${(c.rate * c.qty).toFixed(2)}</strong></td><td><button class="btn btn-danger-soft" onclick="removeCartItem(${idx})">✕</button></td></tr>`).join('');
-  document.getElementById('grandTotalText').textContent = '₹' + calcTotals().grand.toFixed(2);
-}
-function renderReceipt(billOverride) {
-  const mode = billOverride ? billOverride.dept : currentMode, s = settings[mode] || DEFAULT_SETTINGS.pharmacy;
-  const inv = billOverride ? billOverride.invNo : activeInvoiceNo, dt = billOverride ? billOverride.dateStr : new Date().toLocaleString('en-IN');
-  const cname = billOverride ? billOverride.customer : (document.getElementById('custName').value || 'Walk-in Customer');
-  const cphone = billOverride ? billOverride.phone : (document.getElementById('custPhone').value || '');
-  const list = billOverride ? billOverride.items : cart;
-  let grand = 0, gstAmt = 0; list.forEach(c => { const lt = c.rate * c.qty; grand += lt; gstAmt += lt - (lt / (1 + c.gst / 100)); });
-  const rows = list.length ? list.map(c => `<tr><td>${c.name}</td><td class="rc-right">${c.qty}</td><td class="rc-right">${Number(c.rate).toFixed(0)}</td><td class="rc-right">${(c.rate * c.qty).toFixed(2)}</td></tr>`).join('') : '<tr><td colspan="4" class="rc-center" style="padding:10px;color:#64748b;">No items yet</td></tr>';
-  document.getElementById('receiptPrintArea').innerHTML = `<div class="rc-center"><div style="font-weight:800;font-size:1.15em;">${s.name}</div><div>${s.address}</div><div>Ph: ${s.phone}</div>${s.gstin ? `<div>GSTIN: ${s.gstin}</div>` : ''}${s.dl ? `<div>DL/Reg: ${s.dl}</div>` : ''}</div><hr class="rc-hr"><div style="display:flex;justify-content:space-between;"><span>Inv: <strong>${inv}</strong></span><span>${mode.toUpperCase()}</span></div><div>Date: ${dt}</div><div>Customer: ${cname} ${cphone ? '(' + cphone + ')' : ''}</div><hr class="rc-hr"><table class="rc-table"><thead><tr><th>Item</th><th class="rc-right">Qty</th><th class="rc-right">Rate</th><th class="rc-right">Amt</th></tr></thead><tbody>${rows}</tbody></table><hr class="rc-hr"><div style="display:flex;justify-content:space-between;"><span>Taxable:</span><span>₹${(grand - gstAmt).toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;"><span>GST:</span><span>₹${gstAmt.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.15em;margin-top:4px;"><span>TOTAL:</span><span>₹${grand.toFixed(2)}</span></div><hr class="rc-hr"><div class="rc-center" style="font-size:0.9em;">${s.footer}</div>`;
-}
-function saveAndPrintBill() {
-  if (!cart.length) { showToast('Add at least 1 item!'); return; }
-  const t = calcTotals();
-  const bill = { invNo: activeInvoiceNo, dateStr: new Date().toLocaleString('en-IN'), isoDate: new Date().toISOString(), dept: currentMode, storeName: settings[currentMode].name, customer: document.getElementById('custName').value.trim() || 'Walk-in Customer', phone: document.getElementById('custPhone').value.trim(), items: JSON.parse(JSON.stringify(cart)), itemCount: cart.reduce((a, b) => a + b.qty, 0), grandTotal: Number(t.grand.toFixed(2)), gstTotal: Number(t.gstTotal.toFixed(2)), synced: false };
-  bills.unshift(bill); syncQueue.push(bill); saveAll(); updateStatusPill(); renderReceipt(bill);
-  showToast(`Saved offline: ${bill.invNo} (₹${bill.grandTotal})`);
-  setTimeout(() => { printReceiptNow(); cart = []; activeInvoiceNo = generateInvoiceNo(currentMode); renderCart(); if (navigator.onLine && sheetUrl) syncPendingQueue(false); }, 150);
-}
-function printReceiptNow() { document.body.classList.remove('printing-barcodes'); document.body.classList.add('printing-receipt'); window.print(); }
-function deptBadge(dept) { return dept === 'pharmacy' ? '<span class="badge b-phm">Pharmacy</span>' : (dept === 'clinic' ? '<span class="badge b-cln">Clinic</span>' : '<span class="badge b-agn">Agency</span>'); }
-function addInventoryItem(gen) {
-  const name = document.getElementById('newItemName').value.trim(), dept = document.getElementById('newItemDept').value;
-  let code = document.getElementById('newItemCode').value.trim().toUpperCase();
-  const rate = parseFloat(document.getElementById('newItemRate').value || '0'), gst = parseFloat(document.getElementById('newItemGst').value || '0');
-  const batch = document.getElementById('newItemBatch').value.trim() || 'STD', qty = Math.max(1, parseInt(document.getElementById('newItemStickerQty').value || '6', 10));
-  if (!name) { showToast('Enter item name!'); return; }
-  if (!code) code = (dept === 'pharmacy' ? 'MED' : (dept === 'clinic' ? 'CLN' : 'AGN')) + (1000 + items.length + 1);
-  const idx = items.findIndex(i => i.code === code), obj = { code, name, dept, rate, gst, batch };
-  if (idx >= 0) items[idx] = obj; else items.unshift(obj);
-  saveAll(); renderInventory(); renderQuickAdd();
-  if (gen) generateBarcodeSheet(obj, qty);
-  document.getElementById('newItemName').value = ''; document.getElementById('newItemCode').value = ''; showToast(`Saved ${name} (${code})`);
-}
-function renderInventory() {
-  document.getElementById('inventoryBody').innerHTML = items.map(it => `<tr><td><strong>${it.code}</strong></td><td>${it.name}<div style="font-size:11px;color:var(--muted);">${it.batch}</div></td><td>${deptBadge(it.dept)}</td><td>₹${it.rate}</td><td>${it.gst}%</td><td><div style="display:flex;gap:4px;"><input type="number" id="qty-${it.code}" value="6" min="1" max="100" class="qty-input"><button class="btn btn-outline" style="padding:5px 8px;font-size:11.5px;" onclick="generateBarcodeByCode('${it.code}')">Barcodes</button></div></td></tr>`).join('');
-}
-function generateBarcodeByCode(code) { const it = items.find(i => i.code === code), qty = Math.max(1, parseInt(document.getElementById('qty-' + code)?.value || '6', 10)); if (it) generateBarcodeSheet(it, qty); }
-function generateBarcodeSheet(item, qty) {
-  const area = document.getElementById('barcodePrintArea'); area.innerHTML = '';
-  for (let i = 0; i < qty; i++) {
-    const d = document.createElement('div'); d.className = 'bc-label';
-    d.innerHTML = `<div class="bc-name">${item.name}</div><div class="bc-meta">MRP: ₹${item.rate} • ${item.batch}</div><svg id="bc-svg-${i}"></svg>`;
-    area.appendChild(d);
-    if (window.JsBarcode) JsBarcode(`#bc-svg-${i}`, item.code, { format: 'CODE128', width: 1.5, height: 38, fontSize: 11, margin: 2 });
+function persist() {
+  localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(cfg));
+  localStorage.setItem(STORAGE_KEYS.inv, JSON.stringify(inventory));
+  localStorage.setItem(STORAGE_KEYS.bills, JSON.stringify(bills));
+  localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(leads));
+  if (window.medbillDesktop && window.medbillDesktop.syncInventoryToMobile) {
+    window.medbillDesktop.syncInventoryToMobile(inventory);
   }
 }
-function printBarcodesNow() { if (!document.getElementById('barcodePrintArea').children.length) { showToast('Generate barcodes first!'); return; } document.body.classList.remove('printing-receipt'); document.body.classList.add('printing-barcodes'); window.print(); }
 
-function setDashDept(dept) {
-  activeDashDept = dept;
-  document.querySelectorAll('#dashTabs .dash-tab').forEach(b => { b.className = 'dash-tab'; if (b.dataset.dept === dept) b.classList.add('active-' + dept); });
-  const titles = { pharmacy: { h: 'Pharmacy Bills — Sheet Tab: Pharmacy_Bills', l: 'Pharmacy Sales (Filtered)' }, clinic: { h: 'Clinic Bills — Sheet Tab: Clinic_Bills', l: 'Clinic Sales (Filtered)' }, agency: { h: 'Agency (GST) Bills — Sheet Tab: Agency_Bills', l: 'Agency Sales (Filtered)' }, all: { h: 'All Departments Combined — Single Sheet (3 Tabs)', l: 'Combined Sales (Filtered)' } };
-  document.getElementById('dashTitle').textContent = titles[dept].h;
-  document.getElementById('kpiSalesLabel').textContent = titles[dept].l;
-  renderDashboard();
+function toast(msg, ms = 2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, ms);
 }
-function toggleCustomDates() { document.getElementById('customDateRow').style.display = document.getElementById('filterDateRange').value === 'custom' ? 'grid' : 'none'; }
-function resetFilters() { document.getElementById('filterSearch').value = ''; document.getElementById('filterDateRange').value = 'all'; document.getElementById('filterSync').value = 'all'; document.getElementById('filterSort').value = 'newest'; document.getElementById('filterFromDate').value = ''; document.getElementById('filterToDate').value = ''; toggleCustomDates(); renderDashboard(); }
-function getFilteredBills() {
-  const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase(), range = document.getElementById('filterDateRange')?.value || 'all', syncF = document.getElementById('filterSync')?.value || 'all', sortBy = document.getElementById('filterSort')?.value || 'newest', fromD = document.getElementById('filterFromDate')?.value, toD = document.getElementById('filterToDate')?.value;
-  const now = new Date(), todayStr = now.toISOString().slice(0, 10);
-  let list = bills.map((b, i) => ({ ...b, _origIdx: i }));
-  if (activeDashDept !== 'all') list = list.filter(b => b.dept === activeDashDept);
-  if (syncF === 'synced') list = list.filter(b => b.synced);
-  if (syncF === 'pending') list = list.filter(b => !b.synced);
-  if (range !== 'all') {
-    list = list.filter(b => {
-      const d = new Date(b.isoDate || Date.now()), dStr = d.toISOString().slice(0, 10);
-      if (range === 'today') return dStr === todayStr;
-      if (range === '7d') return (now - d) <= 7 * 86400000;
-      if (range === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-      if (range === 'custom') return (!fromD || dStr >= fromD) && (!toD || dStr <= toD);
-      return true;
+
+function playBeep(freq = 1100) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 85);
+  } catch (e) {}
+}
+
+function openTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'inventory') renderInventory();
+  if (name === 'customers') renderCustomers();
+  if (name === 'settings') renderSettingsForm();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function setDept(d) {
+  currentDept = d;
+  ['pharmacy','clinic','agency'].forEach(k => document.getElementById('dept-' + k).classList.toggle('active', k === d));
+  document.getElementById('topBrandName').textContent = cfg.depts[d].name;
+  populateQuickSelect();
+  renderPreview();
+}
+
+function setPaper(p) {
+  cfg.paper = p;
+  persist();
+  ['58mm','80mm','A5','A4'].forEach(k => document.getElementById('paper-' + k).classList.toggle('active', k === p));
+  const rp = document.getElementById('receiptPreview');
+  rp.className = 'receipt-paper ' + (p === '58mm' ? 'p58' : p === '80mm' ? 'p80' : p === 'A5' ? 'pa5' : 'pa4');
+  renderPreview();
+}
+
+function populateQuickSelect() {
+  const sel = document.getElementById('quickSelect');
+  const sorted = [...inventory].sort((a, b) => (a.dept === currentDept ? -1 : 1) - (b.dept === currentDept ? -1 : 1));
+  sel.innerHTML = '<option value="">+ Select medicine / test...</option>' + sorted.map(i =>
+    `<option value="${i.code}">[${i.code}] ${i.name} — ₹${i.rate} (Stk:${i.stock})</option>`
+  ).join('');
+}
+
+function addItemToCart(item, sourceLabel = '') {
+  const existing = cart.find(c => c.code === item.code && c.name === item.name && c.rate === item.rate);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({
+      code: item.code || 'MANUAL',
+      name: item.name,
+      batch: item.batch || '-',
+      qty: Number(item.qty) || 1,
+      rate: Number(item.rate) || 0,
+      gst: Number(item.gst) || 0
     });
   }
-  if (q) list = list.filter(b => (b.invNo || '').toLowerCase().includes(q) || (b.customer || '').toLowerCase().includes(q) || (b.phone || '').toLowerCase().includes(q) || (b.items || []).map(i => i.name).join(' ').toLowerCase().includes(q));
-  list.sort((a, b) => sortBy === 'oldest' ? new Date(a.isoDate) - new Date(b.isoDate) : sortBy === 'amt_desc' ? b.grandTotal - a.grandTotal : sortBy === 'amt_asc' ? a.grandTotal - b.grandTotal : sortBy === 'cust_asc' ? (a.customer || '').localeCompare(b.customer || '') : new Date(b.isoDate) - new Date(a.isoDate));
-  return list;
+  playBeep();
+  renderCart();
+  if (sourceLabel) toast(`${sourceLabel}: ${item.name}`);
 }
+
+function addByBarcode(rawCode, sourceLabel = '') {
+  const inp = document.getElementById('barcodeInput');
+  const code = String(rawCode !== undefined ? rawCode : inp.value).trim();
+  if (!code) return;
+  if (rawCode === undefined) inp.value = '';
+
+  const found = inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
+  if (found) {
+    addItemToCart(found, sourceLabel || '✅ Detected');
+  } else {
+    playBeep(420);
+    toast(`Barcode "${code}" not found — add it in Owner Inventory or click "+ Manual Item (F3)"`, 3200);
+  }
+}
+
+function quickAddItem(code) {
+  if (!code) return;
+  const found = inventory.find(i => i.code === code);
+  if (found) addItemToCart(found);
+}
+
+/* MANUAL CUSTOM ITEM MODAL */
+function openManualModal() {
+  document.getElementById('manName').value = '';
+  document.getElementById('manQty').value = '1';
+  document.getElementById('manRate').value = '';
+  document.getElementById('manGst').value = currentDept === 'clinic' ? '0' : '12';
+  document.getElementById('manBatch').value = '';
+  document.getElementById('manSaveInv').checked = false;
+  openModal('manualModal');
+  setTimeout(() => document.getElementById('manName').focus(), 50);
+}
+
+function submitManualItem() {
+  const name = document.getElementById('manName').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('manQty').value, 10) || 1);
+  const rate = parseFloat(document.getElementById('manRate').value);
+  const gst = parseFloat(document.getElementById('manGst').value) || 0;
+  const batch = document.getElementById('manBatch').value.trim() || 'MANUAL';
+  const saveInv = document.getElementById('manSaveInv').checked;
+
+  if (!name || isNaN(rate) || rate < 0) {
+    toast('Enter valid Item Name and Rate (₹)');
+    return;
+  }
+
+  let code = 'MAN-' + Date.now().toString().slice(-4);
+  if (saveInv) {
+    const pref = currentDept === 'clinic' ? 'CLN' : currentDept === 'agency' ? 'AGN' : 'MED';
+    code = pref + (1000 + inventory.length + 1);
+    inventory.unshift({ code, name, dept: currentDept, rate, gst, stock: 50, batch });
+    persist();
+    populateQuickSelect();
+  }
+
+  addItemToCart({ code, name, batch, qty, rate, gst }, saveInv ? 'Saved & Added' : 'Manual Item');
+  closeModal('manualModal');
+}
+
+function calcTotals() {
+  let sub = 0, gstAmt = 0;
+  cart.forEach(c => {
+    const line = c.qty * c.rate;
+    const tax = c.gst > 0 ? line - (line / (1 + c.gst / 100)) : 0;
+    sub += (line - tax);
+    gstAmt += tax;
+  });
+  const gross = sub + gstAmt;
+  const discPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('discPct').value) || 0));
+  const discAmt = gross * (discPct / 100);
+  const grand = Math.max(0, gross - discAmt);
+  return { sub, gstAmt, discPct, discAmt, grand };
+}
+
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  if (!cart.length) {
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:22px">Scan barcode (USB / Bluetooth / Camera), pick from Inventory, or click <strong>+ Manual Item (F3)</strong></td></tr>';
+  } else {
+    body.innerHTML = cart.map((c, idx) => `
+      <tr>
+        <td><strong>${c.name}</strong><div style="font-size:10px;color:#64748b">${c.code}</div></td>
+        <td style="font-size:11px;color:#475569">${c.batch}</td>
+        <td><input class="qty-inp" type="number" min="1" value="${c.qty}" onchange="updateQty(${idx},this.value)"></td>
+        <td>₹${c.rate.toFixed(2)}</td>
+        <td>${c.gst}%</td>
+        <td><strong>₹${(c.qty * c.rate).toFixed(2)}</strong></td>
+        <td><button class="btn btn-red btn-sm" onclick="removeCart(${idx})">✕</button></td>
+      </tr>
+    `).join('');
+  }
+  const t = calcTotals();
+  document.getElementById('grandTotal').textContent = '₹' + t.grand.toFixed(2);
+  document.getElementById('totalMeta').textContent = `${cart.reduce((s, c) => s + c.qty, 0)} qty • Taxable ₹${t.sub.toFixed(2)} • GST ₹${t.gstAmt.toFixed(2)}${t.discAmt > 0 ? ' • Disc -₹' + t.discAmt.toFixed(2) : ''}`;
+  updateChange();
+  renderPreview();
+}
+
+function updateQty(idx, val) { cart[idx].qty = Math.max(1, parseInt(val, 10) || 1); renderCart(); }
+function removeCart(idx) { cart.splice(idx, 1); renderCart(); }
+function clearCart() {
+  cart = [];
+  document.getElementById('discPct').value = '0';
+  document.getElementById('cashGiven').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('custName').value = 'Walk-in Customer';
+  document.getElementById('orderSource').value = 'Walk-in';
+  document.getElementById('returningBadge').innerHTML = '';
+  renderCart();
+}
+
+function updateChange() {
+  const t = calcTotals();
+  const given = parseFloat(document.getElementById('cashGiven').value) || 0;
+  document.getElementById('changeReturn').value = '₹' + (given > 0 ? Math.max(0, given - t.grand) : 0).toFixed(2);
+}
+
+function onPhoneInput() {
+  const ph = document.getElementById('custPhone').value.replace(/\D/g, '');
+  const badge = document.getElementById('returningBadge');
+  if (ph.length < 6) { badge.innerHTML = ''; renderPreview(); return; }
+  const matches = bills.filter(b => (b.phone || '').replace(/\D/g, '').endsWith(ph.slice(-10)));
+  if (matches.length) {
+    document.getElementById('custName').value = matches[0].customer;
+    badge.innerHTML = `<span class="returning-tag">${matches.length} visits</span>`;
+  } else {
+    badge.innerHTML = '';
+  }
+  renderPreview();
+}
+
+function nextInvNo(dept) {
+  const pref = cfg.depts[dept].prefix || 'INV';
+  const count = bills.filter(b => b.dept === dept).length + 1;
+  return `${pref}-${String(count).padStart(4, '0')}`;
+}
+
+function buildReceiptHtml(bill, paper, fullDoc = false) {
+  const d = cfg.depts[bill.dept] || cfg.depts.pharmacy;
+  const isThermal = paper === '58mm' || paper === '80mm';
+  const rows = bill.items.map(i => isThermal
+    ? `<tr><td>${i.name.slice(0, paper === '58mm' ? 16 : 24)}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">${(i.qty * i.rate).toFixed(2)}</td></tr>`
+    : `<tr><td>${i.name}</td><td>${i.batch || '-'}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">₹${i.rate.toFixed(2)}</td><td style="text-align:center">${i.gst}%</td><td style="text-align:right">₹${(i.qty * i.rate).toFixed(2)}</td></tr>`
+  ).join('');
+
+  const body = `
+    <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:5px;margin-bottom:5px">
+      <div style="font-weight:900;font-size:${isThermal ? '12.5px' : '15px'}">${d.name}</div>
+      <div>${d.addr}</div>
+      <div>Ph: ${d.phone} | GSTIN: ${d.gstin}</div>
+      <div>DL/Reg: ${d.dl}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+      <span><strong>Inv:</strong> ${bill.invNo}</span>
+      <span><strong>${bill.dept.toUpperCase()}</strong></span>
+    </div>
+    <div style="margin-bottom:5px">
+      <div>Date: ${bill.dateStr}</div>
+      <div>Customer: ${bill.customer}${bill.phone ? ' (' + bill.phone + ')' : ''}</div>
+      <div>Source: ${bill.source || 'Walk-in'} | Pay: ${bill.payMode || 'Cash'}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;border-top:1px dashed #000;border-bottom:1px dashed #000;margin-bottom:5px;font-size:${isThermal ? '10.5px' : '11.5px'}">
+      <thead>
+        <tr style="border-bottom:1px dashed #000">
+          ${isThermal
+            ? '<th style="text-align:left;padding:3px 0">ITEM</th><th>QTY</th><th style="text-align:right">AMT</th>'
+            : '<th style="text-align:left;padding:4px 2px">ITEM</th><th>BATCH</th><th>QTY</th><th style="text-align:right">RATE</th><th>GST</th><th style="text-align:right">TOTAL</th>'}
+        </tr>
+      </thead>
+      <tbody>${rows || '<tr><td colspan="6" style="text-align:center;padding:8px;color:#666">No items added yet</td></tr>'}</tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between"><span>Taxable Amt:</span><span>₹${bill.sub.toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>GST Included:</span><span>₹${bill.gstAmt.toFixed(2)}</span></div>
+    ${bill.discAmt > 0 ? `<div style="display:flex;justify-content:space-between"><span>Discount (${bill.discPct}%):</span><span>-₹${bill.discAmt.toFixed(2)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;font-weight:900;font-size:${isThermal ? '13px' : '15px'};border-top:1px dashed #000;margin-top:4px;padding-top:4px">
+      <span>TOTAL:</span><span>₹${bill.total.toFixed(2)}</span>
+    </div>
+    <div style="text-align:center;margin-top:7px;font-size:10px;border-top:1px dashed #000;padding-top:5px">${d.footer}</div>
+  `;
+
+  if (!fullDoc) return body;
+  const pageW = paper === '58mm' ? '58mm' : paper === '80mm' ? '80mm' : paper === 'A5' ? '148mm' : '210mm';
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    @page{size:${pageW} auto;margin:2mm}
+    body{margin:0;padding:2mm;font-family:${isThermal ? "'Courier New',monospace" : "'Segoe UI',sans-serif"};font-size:${isThermal ? '11px' : '12px'};color:#000}
+  </style></head><body>${body}</body></html>`;
+}
+
+function renderPreview() {
+  const t = calcTotals();
+  document.getElementById('receiptPreview').innerHTML = buildReceiptHtml({
+    invNo: nextInvNo(currentDept),
+    dept: currentDept,
+    dateStr: new Date().toLocaleString('en-IN'),
+    customer: document.getElementById('custName').value.trim() || 'Walk-in Customer',
+    phone: document.getElementById('custPhone').value.trim(),
+    source: document.getElementById('orderSource').value,
+    payMode: document.getElementById('payMode').value,
+    items: cart,
+    sub: t.sub, gstAmt: t.gstAmt, discPct: t.discPct, discAmt: t.discAmt, total: t.grand
+  }, cfg.paper, false);
+}
+
+/* ZERO-LAG, ZERO-REDIRECT INSTANT PRINT */
+async function triggerDirectPrint(bill) {
+  const html = buildReceiptHtml(bill, cfg.paper, true);
+  if (window.medbillDesktop && window.medbillDesktop.silentPrint) {
+    const res = await window.medbillDesktop.silentPrint({
+      html,
+      deviceName: cfg.printerName || '',
+      silent: cfg.silentPrint !== false
+    });
+    toast(res && res.ok ? `🖨️ Printed ${bill.invNo} directly!` : `Print issue: ${(res && res.error) || 'Check printer'}`);
+    return;
+  }
+  // Web mode: Pre-mounted hidden iframe -> instant print command, ZERO new tab redirect, ZERO lag
+  const frame = document.getElementById('printFrame');
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  requestAnimationFrame(() => {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  });
+}
+
+async function saveAndPrintBill() {
+  if (!cart.length) { toast('Add at least 1 item to generate bill'); return; }
+  const t = calcTotals();
+  const bill = {
+    invNo: nextInvNo(currentDept),
+    dept: currentDept,
+    ts: Date.now(),
+    dateStr: new Date().toLocaleString('en-IN'),
+    customer: document.getElementById('custName').value.trim() || 'Walk-in Customer',
+    phone: document.getElementById('custPhone').value.trim(),
+    source: document.getElementById('orderSource').value || 'Walk-in',
+    payMode: document.getElementById('payMode').value,
+    items: JSON.parse(JSON.stringify(cart)),
+    sub: t.sub, gstAmt: t.gstAmt, discPct: t.discPct, discAmt: t.discAmt, total: t.grand,
+    synced: false
+  };
+
+  bill.items.forEach(ci => {
+    const invItem = inventory.find(i => i.code === ci.code);
+    if (invItem && invItem.stock < 900) invItem.stock = Math.max(0, invItem.stock - ci.qty);
+  });
+
+  bills.unshift(bill);
+  persist();
+  updateSyncPill();
+  populateQuickSelect();
+
+  triggerDirectPrint(bill);
+  clearCart();
+
+  if (navigator.onLine && cfg.sheetUrl) syncAllPending(true);
+}
+
+/* DASHBOARDS */
+function setDashDept(d) {
+  dashDept = d;
+  ['all','pharmacy','clinic','agency'].forEach(k => document.getElementById('dash-' + k).classList.toggle('active', k === d));
+  renderDashboard();
+}
+
 function renderDashboard() {
-  const filtered = getFilteredBills(), todayStr = new Date().toISOString().slice(0, 10), deptBills = activeDashDept === 'all' ? bills : bills.filter(b => b.dept === activeDashDept);
-  document.getElementById('kpiSales').textContent = '₹' + filtered.reduce((s, b) => s + Number(b.grandTotal || 0), 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  document.getElementById('kpiToday').textContent = '₹' + deptBills.filter(b => (b.isoDate || '').slice(0, 10) === todayStr).reduce((s, b) => s + Number(b.grandTotal || 0), 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  document.getElementById('kpiGst').textContent = '₹' + filtered.reduce((s, b) => s + Number(b.gstTotal || 0), 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  document.getElementById('kpiSynced').textContent = deptBills.filter(b => b.synced).length;
-  document.getElementById('kpiPending').textContent = deptBills.filter(b => !b.synced).length;
-  document.getElementById('billsBody').innerHTML = !filtered.length ? '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No matching bills.</td></tr>'
-    : filtered.map(b => `<tr><td><strong>${b.invNo}</strong></td><td>${b.dateStr}</td><td>${deptBadge(b.dept)}</td><td>${b.customer}<div style="font-size:11px;color:var(--muted);">${b.phone || ''}</div></td><td>${b.itemCount}</td><td>₹${Number(b.gstTotal || 0).toFixed(2)}</td><td><strong>₹${Number(b.grandTotal).toFixed(2)}</strong></td><td>${b.synced ? '<span class="badge b-ok">✓ Synced</span>' : '<span class="badge b-warn">⏳ Offline Pending</span>'}</td><td><button class="btn btn-outline" style="padding:5px 9px;font-size:11.5px;" onclick="reprintBill(${b._origIdx})">Re-Print</button></td></tr>`).join('');
+  const q = (document.getElementById('dashSearch').value || '').trim().toLowerCase();
+  const srcF = document.getElementById('dashSourceFilter').value;
+  const sf = document.getElementById('dashSyncFilter').value;
+  const sort = document.getElementById('dashSort').value;
+
+  let list = bills.filter(b => {
+    if (dashDept !== 'all' && b.dept !== dashDept) return false;
+    if (srcF !== 'all' && (b.source || 'Walk-in') !== srcF) return false;
+    if (sf === 'pending' && b.synced) return false;
+    if (sf === 'synced' && !b.synced) return false;
+    if (q && !(`${b.invNo} ${b.customer} ${b.phone}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (sort === 'oldest') list.sort((a, b) => a.ts - b.ts);
+  else if (sort === 'high') list.sort((a, b) => b.total - a.total);
+  else if (sort === 'low') list.sort((a, b) => a.total - b.total);
+  else list.sort((a, b) => b.ts - a.ts);
+
+  const rev = list.reduce((s, b) => s + b.total, 0);
+  const onlineCnt = list.filter(b => b.source === 'Online' || b.source === 'WhatsApp').length;
+  const walkinCnt = list.length - onlineCnt;
+  const pend = list.filter(b => !b.synced).length;
+
+  document.getElementById('dashKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-lbl">Bills (Walk-in / Online)</div><div class="kpi-val">${walkinCnt} / ${onlineCnt}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Revenue</div><div class="kpi-val" style="color:var(--teal)">₹${rev.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Avg Bill Value</div><div class="kpi-val" style="color:var(--blue)">₹${list.length ? (rev/list.length).toFixed(0) : 0}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Pending Sheet Sync</div><div class="kpi-val" style="color:${pend ? 'var(--amber)' : 'var(--green)'}">${pend}</div></div>
+  `;
+
+  document.getElementById('dashBody').innerHTML = list.length ? list.map(b => `
+    <tr>
+      <td><strong>${b.invNo}</strong></td>
+      <td style="font-size:11px;color:#475569">${b.dateStr}</td>
+      <td><span class="badge b-blue">${b.dept}</span></td>
+      <td><strong>${b.customer}</strong><div style="font-size:10.5px;color:#64748b">${b.phone || '-'}</div></td>
+      <td><span class="badge ${(b.source||'Walk-in')==='Walk-in' ? 'b-ok' : 'b-purple'}">${b.source || 'Walk-in'}</span></td>
+      <td>${b.payMode || 'Cash'}</td>
+      <td><strong>₹${b.total.toFixed(2)}</strong></td>
+      <td>${b.synced ? '<span class="badge b-ok">Synced</span>' : '<span class="badge b-warn">Offline</span>'}</td>
+      <td><button class="btn btn-dark btn-sm" onclick="reprintByInv('${b.invNo}')">⚡ Print</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:22px">No bills yet for this filter.</td></tr>';
 }
-function reprintBill(idx) { const b = bills[idx]; if (!b) return; switchTab('billing'); currentMode = b.dept; document.querySelectorAll('#modePills .mode-pill').forEach(p => p.classList.toggle('active', p.dataset.mode === b.dept)); renderReceipt(b); setTimeout(printReceiptNow, 150); }
-function updateStatusPill() {
-  const pill = document.getElementById('netStatusPill'), pending = syncQueue.length;
-  pill.innerHTML = !navigator.onLine ? `<span class="dot dot-off"></span> Offline • ${pending} Pending` : !sheetUrl ? `<span class="dot dot-warn"></span> Local Offline • ${pending} Saved` : pending > 0 ? `<span class="dot dot-warn"></span> Online • ${pending} Pending` : `<span class="dot dot-ok"></span> Online • All Synced`;
+
+function reprintByInv(invNo) {
+  const b = bills.find(x => x.invNo === invNo);
+  if (b) triggerDirectPrint(b);
 }
-async function syncPendingQueue(manual) {
-  updateStatusPill();
-  if (!syncQueue.length) { if (manual) showToast('All bills synced!'); return; }
-  if (!navigator.onLine) { if (manual) showToast('Offline — will auto-sync on reconnect.'); return; }
-  if (!sheetUrl) { if (manual) showToast('Add Google Sheets Web App URL in Tab 4 first.'); return; }
-  try {
-    const batch = [...syncQueue];
-    await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncBatch', bills: batch }) });
-    const done = new Set(batch.map(b => b.invNo));
-    bills.forEach(b => { if (done.has(b.invNo)) b.synced = true; });
-    syncQueue = syncQueue.filter(b => !done.has(b.invNo));
-    saveAll(); updateStatusPill(); renderDashboard();
-    showToast(`✓ Synced ${batch.length} bill(s) to separate Sheet tabs!`);
-  } catch { if (manual) showToast('Sync retry scheduled.'); }
-}
-function loadSettingsForm(dept) {
-  editingSettingsDept = dept;
-  ['pharmacy', 'clinic', 'agency'].forEach(d => document.getElementById('setMode-' + d).classList.toggle('active', d === dept));
-  const s = settings[dept];
-  document.getElementById('setStoreName').value = s.name || ''; document.getElementById('setAddress').value = s.address || ''; document.getElementById('setPhone').value = s.phone || ''; document.getElementById('setGstin').value = s.gstin || ''; document.getElementById('setDl').value = s.dl || ''; document.getElementById('setPrefix').value = s.prefix || ''; document.getElementById('setFooter').value = s.footer || ''; document.getElementById('setPaper').value = s.paper || '58';
-}
-function saveDepartmentSettings() {
-  settings[editingSettingsDept] = { name: document.getElementById('setStoreName').value.trim(), address: document.getElementById('setAddress').value.trim(), phone: document.getElementById('setPhone').value.trim(), gstin: document.getElementById('setGstin').value.trim(), dl: document.getElementById('setDl').value.trim(), prefix: document.getElementById('setPrefix').value.trim() || 'INV', footer: document.getElementById('setFooter').value.trim(), paper: document.getElementById('setPaper').value };
-  saveAll(); if (editingSettingsDept === currentMode) { activeInvoiceNo = generateInvoiceNo(currentMode); setPaperSize(settings[currentMode].paper); }
-  showToast(`${editingSettingsDept.toUpperCase()} settings saved!`);
-}
-function saveSheetUrl() { sheetUrl = document.getElementById('sheetUrlInput').value.trim(); localStorage.setItem(KEYS.SHEET_URL, sheetUrl); updateStatusPill(); showToast('Sheet URL saved!'); if (sheetUrl && navigator.onLine && syncQueue.length) syncPendingQueue(true); }
-function copyAppsScript() {
-  const script = `function doPost(e) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var data = JSON.parse(e.postData.contents);\n  var incoming = data.action === "syncBatch" ? data.bills : [data];\n  var tabMap = { pharmacy: { name: "Pharmacy_Bills", color: "#0f766e" }, clinic: { name: "Clinic_Bills", color: "#1d4ed8" }, agency: { name: "Agency_Bills", color: "#7c3aed" } };\n  function getOrCreateTab(deptKey) {\n    var cfg = tabMap[deptKey] || { name: "Other_Bills", color: "#334155" };\n    var sheet = ss.getSheetByName(cfg.name);\n    if (!sheet) {\n      sheet = ss.insertSheet(cfg.name);\n      sheet.setTabColor(cfg.color);\n      var headers = ["Invoice No","ISO Date","Date & Time","Store Name","Customer","Phone","Items Summary","Item Qty","GST (INR)","Grand Total (INR)"];\n      sheet.appendRow(headers);\n      sheet.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground(cfg.color).setFontColor("#ffffff");\n      sheet.setFrozenRows(1);\n      sheet.getRange(1,1,1,headers.length).createFilter();\n    }\n    return sheet;\n  }\n  var cache = {};\n  incoming.forEach(function(b) {\n    var dept = (b.dept || "pharmacy").toLowerCase();\n    if (!cache[dept]) {\n      var sh = getOrCreateTab(dept);\n      var lr = sh.getLastRow();\n      cache[dept] = { sheet: sh, set: new Set(lr > 1 ? sh.getRange(2,1,lr-1,1).getValues().flat() : []) };\n    }\n    if (!cache[dept].set.has(b.invNo)) {\n      var sum = (b.items || []).map(function(i){ return i.name + " x" + i.qty; }).join(", ");\n      cache[dept].sheet.appendRow([b.invNo, (b.isoDate || "").slice(0,10), b.dateStr, b.storeName, b.customer, b.phone, sum, b.itemCount||0, b.gstTotal||0, b.grandTotal||0]);\n      cache[dept].set.add(b.invNo);\n    }\n  });\n  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);\n}`;
-  navigator.clipboard.writeText(script).then(() => showToast('Multi-Tab Filter-Ready Apps Script copied!'));
-}
+
 function exportBillsCSV() {
-  const list = getFilteredBills(), h = 'Invoice,Date,Department,Customer,Phone,Items,GST,GrandTotal,Synced\n';
-  const rows = list.map(b => `"${b.invNo}","${b.dateStr}","${b.dept}","${b.customer}","${b.phone}",${b.itemCount},${b.gstTotal},${b.grandTotal},${b.synced}`).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h + rows], { type: 'text/csv' })); a.download = `MedBill-${activeDashDept}.csv`; a.click();
+  const rows = [['Invoice','Date','Dept','Customer','Phone','Source','Payment','Total','Synced']];
+  bills.forEach(b => rows.push([b.invNo, `"${b.dateStr}"`, b.dept, `"${b.customer}"`, b.phone, b.source || 'Walk-in', b.payMode, b.total.toFixed(2), b.synced ? 'Yes' : 'No']));
+  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `MedBill-Export-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
 }
-function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ items, bills, syncQueue, settings, sheetUrl }, null, 2)], { type: 'application/json' })); a.download = 'MedBill-Backup.json'; a.click(); }
-function importBackupJSON(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.items) items = d.items; if (d.bills) bills = d.bills; if (d.syncQueue) syncQueue = d.syncQueue; if (d.settings) settings = d.settings; saveAll(); renderQuickAdd(); renderCart(); renderReceipt(); renderInventory(); renderDashboard(); updateStatusPill(); showToast('Backup restored!'); } catch { showToast('Invalid file.'); } }; r.readAsText(f); }
 
-window.addEventListener('online', () => { updateStatusPill(); syncPendingQueue(false); });
-window.addEventListener('offline', updateStatusPill);
-setInterval(() => { if (navigator.onLine && sheetUrl && syncQueue.length) syncPendingQueue(false); }, 30000);
+/* OWNER INVENTORY (ADD MEDICINE -> AUTO DETECT ON SCAN) */
+function autoGenInvCode() {
+  const d = document.getElementById('invDept').value;
+  const pref = d === 'clinic' ? 'CLN' : d === 'agency' ? 'AGN' : 'MED';
+  document.getElementById('invCode').value = pref + (1000 + inventory.length + 1);
+}
 
-renderQuickAdd(); setMode('pharmacy'); renderCart(); renderInventory(); generateBarcodeSheet(items[0], 6); updateStatusPill();
+function saveInventoryItem() {
+  const code = document.getElementById('invCode').value.trim();
+  const name = document.getElementById('invName').value.trim();
+  const dept = document.getElementById('invDept').value;
+  const rate = parseFloat(document.getElementById('invRate').value) || 0;
+  const gst = parseFloat(document.getElementById('invGst').value) || 0;
+  const stock = parseInt(document.getElementById('invStock').value, 10) || 0;
+  const batch = document.getElementById('invBatch').value.trim() || '-';
+  if (!code || !name) { toast('Enter Barcode and Medicine/Product Name'); return; }
+  const idx = inventory.findIndex(i => i.code.toLowerCase() === code.toLowerCase());
+  const obj = { code, name, dept, rate, gst, stock, batch };
+  if (idx >= 0) inventory[idx] = obj; else inventory.unshift(obj);
+  persist();
+  populateQuickSelect();
+  renderInventory();
+  ['invCode','invName','invRate','invBatch'].forEach(id => document.getElementById(id).value = '');
+  playBeep(1250);
+  toast(`✅ "${name}" (${code}) saved! Scanning this barcode will now auto-detect it!`);
+}
+
+function renderInventory() {
+  const q = (document.getElementById('invFilter').value || '').trim().toLowerCase();
+  const list = inventory.filter(i => !q || `${i.code} ${i.name} ${i.dept}`.toLowerCase().includes(q));
+  document.getElementById('invBody').innerHTML = list.map((i, idx) => `
+    <tr>
+      <td><strong>${i.code}</strong></td>
+      <td>${i.name}</td>
+      <td><span class="badge b-blue">${i.dept}</span></td>
+      <td>${i.batch}</td>
+      <td>₹${i.rate}</td>
+      <td>${i.gst}%</td>
+      <td>${i.stock <= 10 ? `<span class="badge b-red">Low: ${i.stock}</span>` : `<span class="badge b-ok">${i.stock}</span>`}</td>
+      <td><svg id="bc-${idx}"></svg></td>
+      <td>
+        <button class="btn btn-teal btn-sm" onclick="addItemToCart(inventory.find(x=>x.code==='${i.code}'),'Added');openTab('billing')">+ Bill</button>
+        <button class="btn btn-red btn-sm" onclick="deleteInv('${i.code}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+
+  if (window.JsBarcode) {
+    list.forEach((i, idx) => {
+      try { JsBarcode('#bc-' + idx, i.code, { width: 1.15, height: 22, fontSize: 9.5, margin: 0 }); } catch (e) {}
+    });
+  }
+}
+
+function deleteInv(code) {
+  inventory = inventory.filter(i => i.code !== code);
+  persist();
+  populateQuickSelect();
+  renderInventory();
+}
+
+function printAllBarcodes() {
+  const labels = inventory.slice(0, 30).map(i => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    try { JsBarcode(svg, i.code, { width: 1.35, height: 32, fontSize: 10.5, margin: 2 }); } catch (e) {}
+    return `<div style="border:1px dashed #94a3b8;padding:6px;text-align:center;border-radius:4px">
+      <div style="font-size:10px;font-weight:700">${i.name.slice(0,22)}</div>
+      ${svg.outerHTML}
+      <div style="font-size:11px;font-weight:800">₹${i.rate}</div>
+    </div>`;
+  }).join('');
+  const html = `<!DOCTYPE html><html><body style="font-family:sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px">${labels}</body></html>`;
+  const frame = document.getElementById('printFrame');
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  requestAnimationFrame(() => { frame.contentWindow.focus(); frame.contentWindow.print(); });
+}
+
+/* CUSTOMERS & LEADS */
+function renderCustomers() {
+  const q = (document.getElementById('custSearch').value || '').trim().toLowerCase();
+  const map = new Map();
+  bills.forEach(b => {
+    const key = (b.phone || b.customer || 'Walk-in').trim();
+    if (!map.has(key)) map.set(key, { name: b.customer, phone: b.phone, source: b.source || 'Walk-in', visits: 0, spend: 0, lastInv: b.invNo });
+    const c = map.get(key);
+    c.visits += 1;
+    c.spend += b.total;
+  });
+  const list = [...map.values()].filter(c => !q || `${c.name} ${c.phone}`.toLowerCase().includes(q));
+  document.getElementById('custBody').innerHTML = list.length ? list.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong><div style="font-size:10.5px;color:#64748b">${c.phone || 'No phone'}</div></td>
+      <td><span class="badge ${c.source==='Walk-in'?'b-ok':'b-purple'}">${c.source}</span></td>
+      <td><span class="badge b-blue">${c.visits}</span></td>
+      <td><strong>₹${c.spend.toFixed(2)}</strong></td>
+      <td>
+        <button class="btn btn-teal btn-sm" onclick="loadCustomerToCounter('${c.name.replace(/'/g,"\\'")}','${(c.phone||'').replace(/'/g,"\\'")}','${c.source}')">Bill</button>
+        <button class="btn btn-dark btn-sm" onclick="reprintByInv('${c.lastInv}')">⚡</button>
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:22px">Past customers appear automatically after billing.</td></tr>';
+
+  document.getElementById('leadsBody').innerHTML = leads.length ? leads.map((l, idx) => `
+    <tr>
+      <td><strong>${l.name}</strong><div style="font-size:10.5px;color:#64748b">${l.phone || '-'}</div></td>
+      <td><span class="badge ${l.source==='Walk-in'?'b-ok':'b-purple'}">${l.source || 'Online'}</span></td>
+      <td style="font-size:11.5px">${l.note || '-'}</td>
+      <td>
+        <select onchange="leads[${idx}].status=this.value;persist()" style="padding:3px;border-radius:5px;border:1px solid #cbd5e1;font-size:11px">
+          ${['New','Follow-up','Converted'].map(s => `<option ${l.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <button class="btn btn-teal btn-sm" onclick="loadCustomerToCounter('${l.name.replace(/'/g,"\\'")}','${(l.phone||'').replace(/'/g,"\\'")}','${l.source||'Online'}')">Bill</button>
+        <button class="btn btn-red btn-sm" onclick="leads.splice(${idx},1);persist();renderCustomers()">✕</button>
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:22px">Add online enquiries or medicine refill reminders above.</td></tr>';
+}
+
+function addLead() {
+  const name = document.getElementById('leadName').value.trim();
+  const phone = document.getElementById('leadPhone').value.trim();
+  const source = document.getElementById('leadSource').value;
+  const note = document.getElementById('leadNote').value.trim();
+  if (!name) { toast('Enter customer/lead name'); return; }
+  leads.unshift({ id: 'LD-' + Date.now(), name, phone, source, note, status: 'New', dateStr: new Date().toLocaleDateString('en-IN') });
+  persist();
+  ['leadName','leadPhone','leadNote'].forEach(id => document.getElementById(id).value = '');
+  renderCustomers();
+  toast('Lead saved!');
+}
+
+function loadCustomerToCounter(name, phone, source = 'Walk-in') {
+  document.getElementById('custName').value = name;
+  document.getElementById('custPhone').value = phone;
+  document.getElementById('orderSource').value = source;
+  onPhoneInput();
+  openTab('billing');
+  document.getElementById('barcodeInput').focus();
+}
+
+/* LIVE CAMERA BARCODE SCANNER (WORKS ON HTTPS WEB & MOBILE) */
+async function openCameraModal(target = 'billing') {
+  camTarget = target;
+  document.getElementById('camModalTitle').textContent = target === 'inventory'
+    ? '📷 Scan Medicine Strip Barcode to Register'
+    : '📷 Live Camera Barcode Scanner';
+  openModal('cameraModal');
+  const st = document.getElementById('camStatus');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    st.textContent = 'Camera requires HTTPS or permission. Use "Snap Barcode Photo" below.';
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = document.getElementById('camVideo');
+    v.srcObject = camStream;
+    await v.play();
+    const track = camStream.getVideoTracks()[0];
+    document.getElementById('pillCamera').classList.add('ok');
+    document.getElementById('pillCameraTxt').textContent = '📷 ' + (track && track.label ? track.label.slice(0, 14) : 'Camera Live');
+
+    if ('BarcodeDetector' in window) {
+      st.textContent = 'Point camera at any medicine barcode...';
+      const detector = new BarcodeDetector({ formats: ['code_128','ean_13','ean_8','qr_code','code_39','upc_a'] });
+      camTimer = setInterval(async () => {
+        try {
+          const codes = await detector.detect(v);
+          if (codes && codes.length) handleCameraScannedCode(codes[0].rawValue);
+        } catch (e) {}
+      }, 300);
+    } else {
+      st.textContent = 'Camera live! Your browser lacks native BarcodeDetector — use "Snap Barcode Photo" or USB/BT scanner.';
+    }
+  } catch (e) {
+    st.textContent = 'Camera access denied/unavailable. Use "Snap Barcode Photo" or USB/BT scanner.';
+  }
+}
+
+function handleCameraScannedCode(code) {
+  const clean = String(code || '').trim();
+  const now = Date.now();
+  if (!clean || (clean === lastScannedCode && now - lastScannedAt < 1600)) return;
+  lastScannedCode = clean;
+  lastScannedAt = now;
+  playBeep(1180);
+  if (camTarget === 'inventory') {
+    document.getElementById('invCode').value = clean;
+    toast(`📷 Captured Strip Barcode: ${clean}`);
+    closeCameraModal();
+    document.getElementById('invName').focus();
+  } else {
+    addByBarcode(clean, '📷 Camera');
+  }
+}
+
+function closeCameraModal() {
+  if (camTimer) clearInterval(camTimer);
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  closeModal('cameraModal');
+}
+
+async function scanPhotoFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (!('BarcodeDetector' in window)) {
+    toast('Browser does not support photo barcode decode — type code or use Chrome/Edge.');
+    return;
+  }
+  try {
+    const bmp = await createImageBitmap(file);
+    const detector = new BarcodeDetector({ formats: ['code_128','ean_13','ean_8','qr_code','code_39','upc_a'] });
+    const codes = await detector.detect(bmp);
+    if (codes && codes.length) handleCameraScannedCode(codes[0].rawValue);
+    else toast('No barcode found in photo — try closer focus.');
+  } catch (e) { toast('Could not decode photo'); }
+}
+
+/* CONNECTED DEVICES MONITOR */
+async function openDevicesModal() {
+  openModal('devicesModal');
+  await refreshDevicesPanel();
+}
+
+async function pairUsbDevice() {
+  if (!navigator.usb) {
+    toast('WebUSB requires Chrome/Edge. Standard USB/BT barcode guns already work automatically!');
+    return;
+  }
+  try {
+    const dev = await navigator.usb.requestDevice({ filters: [] });
+    if (dev) {
+      const label = dev.productName || dev.manufacturerName || 'USB POS Device';
+      if (!pairedUsbNames.includes(label)) pairedUsbNames.push(label);
+      toast(`Connected USB Device: ${label}`);
+      refreshDevicesPanel();
+    }
+  } catch (e) {}
+}
+
+async function refreshDevicesPanel() {
+  // Desktop Electron devices if running inside .exe
+  let desktopDevs = null;
+  if (window.medbillDesktop && window.medbillDesktop.getDevices) {
+    desktopDevs = await window.medbillDesktop.getDevices();
+    const mInfo = await window.medbillDesktop.getMobileScannerInfo();
+    if (mInfo && mInfo.url) {
+      document.getElementById('mobileQrBox').style.display = 'block';
+      document.getElementById('mobileUrlTxt').textContent = mInfo.url;
+      if (mInfo.qrDataUrl) document.getElementById('mobileQrWrap').innerHTML = `<img src="${mInfo.qrDataUrl}" style="width:116px;height:116px">`;
+      renderConnectedMobiles(desktopDevs.mobiles || []);
+    }
+  }
+
+  // USB/BT Scanners
+  const scEl = document.getElementById('usbScannersList');
+  const hwList = [];
+  if (desktopDevs && desktopDevs.scanners) desktopDevs.scanners.forEach(s => hwList.push({ name: s.name, badge: s.type }));
+  pairedUsbNames.forEach(n => hwList.push({ name: n, badge: 'USB Paired' }));
+  if (navigator.usb && navigator.usb.getDevices) {
+    try {
+      const udevs = await navigator.usb.getDevices();
+      udevs.forEach(u => hwList.push({ name: u.productName || 'USB Device', badge: 'USB' }));
+    } catch (e) {}
+  }
+  scEl.innerHTML = hwList.length
+    ? hwList.map(s => `<div class="dev-item"><span>🔫 <strong>${s.name}</strong></span><span class="badge b-ok">${s.badge}</span></div>`).join('')
+    : '<div class="dev-item"><span>Standard USB / Bluetooth HID Scanners auto-detect on scan</span><span class="badge b-ok">Auto-Ready</span></div>';
+
+  // Cameras
+  const camEl = document.getElementById('camerasList');
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const cams = devs.filter(d => d.kind === 'videoinput');
+      camEl.innerHTML = cams.length
+        ? cams.map((c, idx) => `<div class="dev-item"><span>📷 <strong>${c.label || 'Camera ' + (idx + 1)}</strong></span><span class="badge b-ok">Detected</span></div>`).join('')
+        : '<div class="dev-item">No camera detected on this device.</div>';
+      if (cams.length) {
+        document.getElementById('pillCamera').classList.add('ok');
+      }
+    } catch (e) { camEl.innerHTML = '<div class="dev-item">Camera permission required to list devices.</div>'; }
+  } else {
+    camEl.innerHTML = '<div class="dev-item">Camera API unavailable.</div>';
+  }
+
+  // Printers
+  const prEl = document.getElementById('printersList');
+  if (desktopDevs && desktopDevs.printers && desktopDevs.printers.length) {
+    prEl.innerHTML = desktopDevs.printers.map(p => `<div class="dev-item"><span>🖨️ <strong>${p.displayName}</strong>${p.isDefault ? ' (Default)' : ''}</span><span class="badge b-ok">Connected</span></div>`).join('');
+  } else {
+    prEl.innerHTML = `<div class="dev-item"><span>🖨️ <strong>System Default Thermal / Laser Printer</strong> (${cfg.paper})</span><span class="badge b-ok">Direct Fast Print</span></div>`;
+  }
+}
+
+function renderConnectedMobiles(list) {
+  const el = document.getElementById('connectedMobilesList');
+  if (!el) return;
+  el.innerHTML = list && list.length
+    ? list.map(m => `<div class="dev-item"><span>🟢 <strong>${m.name}</strong> (${m.ip})</span><span class="badge b-ok">Live</span></div>`).join('')
+    : '<div style="font-size:11px;color:#0f766e">No phone paired yet.</div>';
+}
+
+/* SETTINGS */
+async function refreshPrinters() {
+  const sel = document.getElementById('setPrinter');
+  let printers = [];
+  if (window.medbillDesktop && window.medbillDesktop.getPrinters) {
+    printers = await window.medbillDesktop.getPrinters();
+  }
+  sel.innerHTML = '<option value="">System Default Printer</option>' + printers.map(p =>
+    `<option value="${p.name}" ${cfg.printerName === p.name ? 'selected' : ''}>${p.displayName || p.name}${p.isDefault ? ' (Default)' : ''}</option>`
+  ).join('');
+  const label = cfg.printerName || (printers.find(p => p.isDefault)?.displayName) || 'Instant Print Ready';
+  document.getElementById('pillPrinterTxt').textContent = '🖨️ ' + label.slice(0, 18);
+  document.getElementById('activeDeviceShort').textContent = label.slice(0, 24);
+}
+
+function renderSettingsForm() {
+  refreshPrinters();
+  document.getElementById('setSilentPrint').checked = cfg.silentPrint !== false;
+  document.getElementById('setSheetUrl').value = cfg.sheetUrl || '';
+  document.getElementById('deptSettingsGrid').innerHTML = ['pharmacy','clinic','agency'].map(k => {
+    const d = cfg.depts[k];
+    return `<div style="border:1px solid var(--line);border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:5px">
+      <strong style="text-transform:uppercase;color:var(--teal)">${k}</strong>
+      <div class="field"><label>Store / Clinic Name</label><input id="s_${k}_name" value="${d.name}"></div>
+      <div class="field"><label>Address</label><input id="s_${k}_addr" value="${d.addr}"></div>
+      <div class="field"><label>Phone</label><input id="s_${k}_phone" value="${d.phone}"></div>
+      <div class="field"><label>GSTIN</label><input id="s_${k}_gstin" value="${d.gstin}"></div>
+      <div class="field"><label>Drug License / Reg No.</label><input id="s_${k}_dl" value="${d.dl}"></div>
+      <div class="field"><label>Invoice Prefix</label><input id="s_${k}_prefix" value="${d.prefix}"></div>
+    </div>`;
+  }).join('');
+}
+
+function saveSettings() {
+  cfg.printerName = document.getElementById('setPrinter').value;
+  cfg.silentPrint = document.getElementById('setSilentPrint').checked;
+  cfg.sheetUrl = document.getElementById('setSheetUrl').value.trim();
+  ['pharmacy','clinic','agency'].forEach(k => {
+    const el = document.getElementById(`s_${k}_name`);
+    if (!el) return;
+    cfg.depts[k].name = el.value.trim() || cfg.depts[k].name;
+    cfg.depts[k].addr = document.getElementById(`s_${k}_addr`).value.trim();
+    cfg.depts[k].phone = document.getElementById(`s_${k}_phone`).value.trim();
+    cfg.depts[k].gstin = document.getElementById(`s_${k}_gstin`).value.trim();
+    cfg.depts[k].dl = document.getElementById(`s_${k}_dl`).value.trim();
+    cfg.depts[k].prefix = document.getElementById(`s_${k}_prefix`).value.trim() || k.slice(0,3).toUpperCase();
+  });
+  persist();
+  refreshPrinters();
+  setDept(currentDept);
+  toast('Settings saved!');
+}
+
+/* GOOGLE SHEETS 4-TAB SYNC */
+function updateSyncPill() {
+  const pend = bills.filter(b => !b.synced).length;
+  const pill = document.getElementById('pillSync');
+  const txt = document.getElementById('pillSyncTxt');
+  if (!navigator.onLine) {
+    pill.className = 'pill warn';
+    txt.textContent = `Offline (${pend} queued)`;
+  } else if (pend > 0) {
+    pill.className = 'pill warn';
+    txt.textContent = `☁️ Sync ${pend} Pending`;
+  } else {
+    pill.className = 'pill ok';
+    txt.textContent = '☁️ Synced';
+  }
+}
+
+async function syncAllPending(silent = false) {
+  const pending = bills.filter(b => !b.synced);
+  if (!cfg.sheetUrl) { if (!silent) toast('Add Google Apps Script URL in Tab 5 Settings.'); return; }
+  if (!pending.length) { if (!silent) toast('All bills already synced!'); return; }
+  if (!navigator.onLine) { if (!silent) toast('Offline — bills saved locally & will auto-sync on reconnect.'); return; }
+  try {
+    await fetch(cfg.sheetUrl, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bills: pending, leads })
+    });
+    pending.forEach(b => { b.synced = true; });
+    persist();
+    updateSyncPill();
+    renderDashboard();
+    if (!silent) toast(`☁️ Synced ${pending.length} bills to Google Sheets!`);
+  } catch (e) { if (!silent) toast('Sync failed: ' + e.message); }
+}
+
+function copyAppsScript() {
+  const code = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents || '{}');
+  var map = { pharmacy: 'Pharmacy_Bills', clinic: 'Clinic_Bills', agency: 'Agency_Bills' };
+  (payload.bills || []).forEach(function(b) {
+    var tab = map[b.dept] || 'Pharmacy_Bills';
+    var sh = ss.getSheetByName(tab) || ss.insertSheet(tab);
+    if (sh.getLastRow() === 0) sh.appendRow(['Invoice','Date','Customer','Phone','Order_Source','Payment','Items','Subtotal','GST','Discount','Total']);
+    var existing = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 1).getValues().flat();
+    if (existing.indexOf(b.invNo) === -1) {
+      sh.appendRow([b.invNo, b.dateStr, b.customer, b.phone, b.source || 'Walk-in', b.payMode, (b.items||[]).map(function(i){return i.name+' x'+i.qty;}).join('; '), b.sub, b.gstAmt, b.discAmt, b.total]);
+    }
+  });
+  if ((payload.leads || []).length) {
+    var lsh = ss.getSheetByName('Customers_Leads') || ss.insertSheet('Customers_Leads');
+    if (lsh.getLastRow() === 0) lsh.appendRow(['ID','Date','Name','Phone','Order_Source','Note','Status']);
+    var lex = lsh.getRange(1, 1, Math.max(1, lsh.getLastRow()), 1).getValues().flat();
+    payload.leads.forEach(function(l) {
+      if (lex.indexOf(l.id) === -1) lsh.appendRow([l.id, l.dateStr, l.name, l.phone, l.source || 'Online', l.note, l.status]);
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+  navigator.clipboard.writeText(code);
+  toast('4-Tab Google Apps Script (with Walk-in/Online column) copied!');
+}
+
+function backupJSON() {
+  const blob = new Blob([JSON.stringify({ cfg, inventory, bills, leads }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `MedBill-Backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+}
+
+function restoreJSON(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.cfg) cfg = d.cfg; if (d.inventory) inventory = d.inventory;
+      if (d.bills) bills = d.bills; if (d.leads) leads = d.leads;
+      persist(); location.reload();
+    } catch (e) { toast('Invalid backup JSON'); }
+  };
+  r.readAsText(f);
+}
+
+/* GLOBAL USB / BLUETOOTH HID SCANNER DETECTOR + SHORTCUTS */
+let scanBuf = '', scanLastTs = 0;
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1') { e.preventDefault(); openTab('billing'); document.getElementById('barcodeInput').focus(); return; }
+  if (e.key === 'F2') { e.preventDefault(); saveAndPrintBill(); return; }
+  if (e.key === 'F3') { e.preventDefault(); openTab('billing'); openManualModal(); return; }
+  if (e.key === 'F4') { e.preventDefault(); clearCart(); return; }
+  if (e.key === 'Escape') { closeModal('manualModal'); closeModal('devicesModal'); closeCameraModal(); return; }
+
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
+
+  const now = Date.now();
+  if (now - scanLastTs > 75) scanBuf = '';
+  scanLastTs = now;
+
+  if (e.key === 'Enter' && scanBuf.length >= 4) {
+    e.preventDefault();
+    const scanned = scanBuf; scanBuf = '';
+    const pill = document.getElementById('pillScanner');
+    document.getElementById('pillScannerTxt').textContent = '🔫 USB/BT Active';
+    pill.classList.add('flash');
+    setTimeout(() => pill.classList.remove('flash'), 900);
+    openTab('billing');
+    addByBarcode(scanned, '🔫 USB/BT Scanner');
+  } else if (e.key.length === 1) {
+    scanBuf += e.key;
+  }
+});
+
+window.addEventListener('online', () => { updateSyncPill(); if (cfg.sheetUrl) syncAllPending(true); });
+window.addEventListener('offline', updateSyncPill);
+
+/* BOOTSTRAP */
+(function init() {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('medbill-sw.js').catch(() => {});
+  }
+  setPaper(cfg.paper || '58mm');
+  setDept('pharmacy');
+  renderCart();
+  updateSyncPill();
+  refreshPrinters();
+  persist();
+
+  if (window.medbillDesktop) {
+    window.medbillDesktop.onMobileScan(data => {
+      if (!data || !data.code) return;
+      openTab('billing');
+      addByBarcode(data.code, `📱 ${data.deviceName || 'Mobile'}`);
+    });
+    window.medbillDesktop.onMobileDevicesChanged(list => renderConnectedMobiles(list || []));
+  }
+})();
 </script>
 </body>
 </html>
