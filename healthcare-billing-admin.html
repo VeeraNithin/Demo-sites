@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedBill Pro — Owner Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<style>
+  :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--teal:#0d9488;--blue:#2563eb;--red:#dc2626;--amber:#d97706;--green:#16a34a}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--bg);color:var(--ink);font-size:13px;min-height:100vh}
+  .topbar{background:#0f172a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:9px}
+  .brand span{background:#0d9488;padding:3px 9px;border-radius:999px;font-size:11px}
+  .tabs{background:#fff;border-bottom:1px solid var(--line);padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:none;background:transparent;padding:8px 14px;border-radius:8px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+  .tab.active{background:#0f172a;color:#fff}
+  .wrap{max-width:1280px;margin:16px auto;padding:0 16px}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .kpi-lbl{font-size:11px;color:var(--muted);font-weight:700}
+  .kpi-val{font-size:22px;font-weight:900;margin-top:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .dept-btns{display:flex;gap:5px;flex-wrap:wrap}
+  .dept-btn{border:1px solid var(--line);background:#f8fafc;padding:6px 12px;border-radius:7px;font-weight:700;cursor:pointer}
+  .dept-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+  table{width:100%;border-collapse:collapse}
+  th{background:#f8fafc;color:var(--muted);font-size:11px;text-transform:uppercase;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid #f1f5f9;font-size:12.5px;vertical-align:middle}
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .field input,.field select{width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px}
+  .btn{border:none;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .btn-teal{background:var(--teal);color:#fff}.btn-dark{background:#0f172a;color:#fff}.btn-blue{background:var(--blue);color:#fff}
+  .btn-ghost{background:#fff;border:1px solid #cbd5e1;color:#334155}.btn-red{background:#fee2e2;color:#b91c1c}
+  .btn-sm{padding:4px 8px;font-size:11.5px}
+  .badge{padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;display:inline-block}
+  .b-ok{background:#dcfce7;color:#166534}.b-warn{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}
+  .b-blue{background:#dbeafe;color:#1e40af}.b-purple{background:#f3e8ff;color:#6b21a8}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:10px 15px;border-radius:9px;font-weight:700;display:none;z-index:99}
+  @media(max-width:900px){.kpi-row,.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">🏥 MedBill Pro <span>Owner Admin Dashboard</span></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="healthcare-billing.html" target="_blank" class="btn btn-teal btn-sm" style="text-decoration:none">⚡ Open Cashier POS Counter</a>
+      <button class="btn btn-ghost btn-sm" onclick="syncAll()">☁️ Sync to Google Sheet</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-t="sales" onclick="openTab('sales')">📊 1. Dept Sales Dashboards</button>
+    <button class="tab" data-t="inventory" onclick="openTab('inventory')">📦 2. Medicine & Barcode Master</button>
+    <button class="tab" data-t="customers" onclick="openTab('customers')">👥 3. Customers & Leads</button>
+    <button class="tab" data-t="settings" onclick="openTab('settings')">⚙️ 4. Store Names & Sheet Sync</button>
+  </div>
+
+  <div class="wrap">
+    <!-- TAB 1: SALES -->
+    <div class="panel active" id="p-sales">
+      <div class="toolbar">
+        <div class="dept-btns">
+          <button class="dept-btn active" id="d-all" onclick="setDash('all')">All Combined</button>
+          <button class="dept-btn" id="d-pharmacy" onclick="setDash('pharmacy')">💊 Pharmacy</button>
+          <button class="dept-btn" id="d-clinic" onclick="setDash('clinic')">🩺 Clinic</button>
+          <button class="dept-btn" id="d-agency" onclick="setDash('agency')">📦 Agency GST</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="qSearch" placeholder="Search invoice, customer..." style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px" oninput="renderSales()">
+          <select id="qSrc" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px" onchange="renderSales()">
+            <option value="all">All (Walk-in & Online)</option><option value="Walk-in">🚶 Walk-in</option><option value="Online">🌐 Online</option><option value="WhatsApp">💬 WhatsApp</option>
+          </select>
+          <select id="qSort" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px" onchange="renderSales()">
+            <option value="new">Newest First</option><option value="old">Oldest First</option><option value="high">Highest Amount</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+        </div>
+      </div>
+      <div class="kpi-row" id="kpis"></div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Invoice</th><th>Date</th><th>Dept</th><th>Customer & Phone</th><th>Source</th><th>Pay</th><th>Total</th><th>Sync</th></tr></thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: OWNER MEDICINE INVENTORY -->
+    <div class="panel" id="p-inventory">
+      <div class="card">
+        <div class="toolbar">
+          <strong>Add Medicine / Product (Instantly Active on Cashier Scanner!)</strong>
+          <button class="btn btn-ghost btn-sm" onclick="autoCode()">✨ Auto-Generate Barcode</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.8fr .8fr .8fr .7fr .7fr 1fr auto;gap:8px;align-items:end">
+          <div class="field"><label>Barcode / Strip Code *</label><input id="iCode" placeholder="Scan or type code"></div>
+          <div class="field"><label>Medicine / Product Name *</label><input id="iName" placeholder="e.g. Augmentin 625 Duo"></div>
+          <div class="field"><label>Dept</label><select id="iDept"><option value="pharmacy">Pharmacy</option><option value="clinic">Clinic</option><option value="agency">Agency</option></select></div>
+          <div class="field"><label>Rate (₹) *</label><input type="number" id="iRate" placeholder="220"></div>
+          <div class="field"><label>GST %</label><input type="number" id="iGst" value="12"></div>
+          <div class="field"><label>Stock</label><input type="number" id="iStock" value="50"></div>
+          <div class="field"><label>Batch</label><input id="iBatch" placeholder="B26"></div>
+          <button class="btn btn-teal" onclick="saveInv()">+ Save & Activate</button>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="toolbar">
+          <strong>Active Barcodes & Stock Master</strong>
+          <input id="iFilter" placeholder="Filter medicine..." style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px" oninput="renderInv()">
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Batch</th><th>Rate</th><th>GST</th><th>Stock</th><th>Barcode</th><th>Delete</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: CUSTOMERS & LEADS -->
+    <div class="panel" id="p-customers">
+      <div class="grid-2">
+        <div class="card">
+          <strong style="display:block;margin-bottom:8px">👥 Past Customers (Walk-in & Online)</strong>
+          <table><thead><tr><th>Customer</th><th>Source</th><th>Visits</th><th>Total Spend</th></tr></thead><tbody id="custBody"></tbody></table>
+        </div>
+        <div class="card">
+          <strong style="display:block;margin-bottom:8px">🎯 Online Leads & Refill Reminders</strong>
+          <div style="display:grid;grid-template-columns:1fr .9fr .9fr 1fr auto;gap:6px;margin-bottom:10px">
+            <input id="lName" placeholder="Name" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px">
+            <input id="lPhone" placeholder="Phone" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px">
+            <select id="lSrc" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px"><option>Online</option><option>Walk-in</option><option>WhatsApp</option></select>
+            <input id="lNote" placeholder="Note / Refill" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px">
+            <button class="btn btn-teal btn-sm" onclick="addLead()">+ Add</button>
+          </div>
+          <table><thead><tr><th>Name</th><th>Source</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody id="leadsBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SETTINGS -->
+    <div class="panel" id="p-settings">
+      <div class="card">
+        <strong style="display:block;margin-bottom:8px">☁️ Single Google Sheet Sync (4 Separate Tabs: Pharmacy_Bills, Clinic_Bills, Agency_Bills, Customers_Leads)</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="sUrl" placeholder="Paste Google Apps Script Web App URL..." style="flex:1;min-width:260px;padding:8px;border:1px solid #cbd5e1;border-radius:7px">
+          <button class="btn btn-teal" onclick="saveCfg()">Save URL</button>
+          <button class="btn btn-ghost" onclick="copyScript()">📋 Copy 4-Tab Apps Script</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong style="display:block;margin-bottom:10px">🏥 Customize Pharmacy, Clinic & Agency Store Names & GSTIN</strong>
+        <div class="grid-3" id="deptGrid"></div>
+        <div style="margin-top:10px"><button class="btn btn-teal" onclick="saveCfg()">💾 Save Store Settings</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const KEYS = { inv: 'medbill_shared_inv', bills: 'medbill_shared_bills', leads: 'medbill_shared_leads', cfg: 'medbill_shared_cfg' };
+const DEFAULT_CFG = {
+  paper: '58mm', sheetUrl: '',
+  depts: {
+    pharmacy: { name: 'Sri Sai Medical & Pharmacy', addr: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-4412', prefix: 'PHM', footer: 'Get well soon! Medicines once sold cannot be returned.' },
+    clinic: { name: 'Sri Sai Health & Diagnostic Clinic', addr: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12346', gstin: '37AABCS1429B1Z5', dl: 'REG-AP/KKD/CLN-882', prefix: 'CLN', footer: 'Thank you for visiting.' },
+    agency: { name: 'Sri Sai Medical Distributors', addr: 'Industrial Estate, Kakinada, AP - 533003', phone: '+91 98480 12347', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-9901', prefix: 'AGN', footer: 'Subject to Kakinada jurisdiction. E.&O.E.' }
+  }
+};
+const DEFAULT_INV = [
+  { code: 'MED1001', name: 'Dolo 650mg (15 Tabs)', dept: 'pharmacy', rate: 34, gst: 12, stock: 120, batch: 'DL26A' },
+  { code: 'MED1002', name: 'Azithral 500mg (5 Tabs)', dept: 'pharmacy', rate: 118, gst: 12, stock: 64, batch: 'AZ26C' },
+  { code: 'MED1003', name: 'Pan-D Capsule (15 Caps)', dept: 'pharmacy', rate: 199, gst: 12, stock: 45, batch: 'PD26B' },
+  { code: 'MED1004', name: 'Becosules Z (20 Caps)', dept: 'pharmacy', rate: 55, gst: 12, stock: 8, batch: 'BC26D' },
+  { code: 'CLN201', name: 'General Physician Consultation', dept: 'clinic', rate: 300, gst: 0, stock: 999, batch: 'OPD' },
+  { code: 'CLN202', name: 'Complete Blood Count (CBC)', dept: 'clinic', rate: 450, gst: 0, stock: 999, batch: 'LAB' },
+  { code: 'CLN203', name: 'HbA1c + Sugar Panel', dept: 'clinic', rate: 650, gst: 0, stock: 999, batch: 'LAB' },
+  { code: 'AGN301', name: 'Paracetamol 500mg Box (10x15)', dept: 'agency', rate: 260, gst: 12, stock: 40, batch: 'WH26A' },
+  { code: 'AGN302', name: 'Surgical Gloves Box (100 pcs)', dept: 'agency', rate: 420, gst: 12, stock: 25, batch: 'SG26F' }
+];
+const DEFAULT_LEADS = [
+  { id: 'LD-101', name: 'Padma Kumari', phone: '9848244556', source: 'Online', note: 'Monthly BP & Thyroid Refill', status: 'Follow-up' },
+  { id: 'LD-102', name: 'Kiran Kumar', phone: '9121055667', source: 'WhatsApp', note: 'Uploaded Rx — Vitamins + Lab', status: 'New' }
+];
+
+let cfg, inventory, bills, leads, dashDept = 'all';
+function load() {
+  cfg = JSON.parse(localStorage.getItem(KEYS.cfg) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CFG));
+  inventory = JSON.parse(localStorage.getItem(KEYS.inv) || 'null') || JSON.parse(JSON.stringify(DEFAULT_INV));
+  bills = JSON.parse(localStorage.getItem(KEYS.bills) || '[]');
+  leads = JSON.parse(localStorage.getItem(KEYS.leads) || 'null') || JSON.parse(JSON.stringify(DEFAULT_LEADS));
+}
+function save() {
+  localStorage.setItem(KEYS.cfg, JSON.stringify(cfg));
+  localStorage.setItem(KEYS.inv, JSON.stringify(inventory));
+  localStorage.setItem(KEYS.bills, JSON.stringify(bills));
+  localStorage.setItem(KEYS.leads, JSON.stringify(leads));
+}
+window.addEventListener('storage', () => { load(); renderSales(); renderInv(); renderCust(); });
+function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => e.style.display = 'none', 2500); }
+function openTab(t) { document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + t)); if (t === 'sales') renderSales(); if (t === 'inventory') renderInv(); if (t === 'customers') renderCust(); if (t === 'settings') renderCfg(); }
+
+function setDash(d) { dashDept = d; ['all','pharmacy','clinic','agency'].forEach(k => document.getElementById('d-' + k).classList.toggle('active', k === d)); renderSales(); }
+function renderSales() {
+  const q = (document.getElementById('qSearch').value || '').toLowerCase(), src = document.getElementById('qSrc').value, sort = document.getElementById('qSort').value;
+  let list = bills.filter(b => (dashDept === 'all' || b.dept === dashDept) && (src === 'all' || (b.source || 'Walk-in') === src) && (!q || `${b.invNo} ${b.customer} ${b.phone}`.toLowerCase().includes(q)));
+  if (sort === 'old') list.sort((a,b) => a.ts - b.ts); else if (sort === 'high') list.sort((a,b) => b.total - a.total); else list.sort((a,b) => b.ts - a.ts);
+  const rev = list.reduce((s,b) => s + b.total, 0), onl = list.filter(b => b.source === 'Online' || b.source === 'WhatsApp').length, wlk = list.length - onl, pend = list.filter(b => !b.synced).length;
+  document.getElementById('kpis').innerHTML = `<div class="kpi"><div class="kpi-lbl">Walk-in / Online Bills</div><div class="kpi-val">${wlk} / ${onl}</div></div><div class="kpi"><div class="kpi-lbl">Total Revenue</div><div class="kpi-val" style="color:var(--teal)">₹${rev.toFixed(2)}</div></div><div class="kpi"><div class="kpi-lbl">Total Invoices</div><div class="kpi-val" style="color:var(--blue)">${list.length}</div></div><div class="kpi"><div class="kpi-lbl">Pending Sheet Sync</div><div class="kpi-val" style="color:${pend?'var(--amber)':'var(--green)'}">${pend}</div></div>`;
+  document.getElementById('salesBody').innerHTML = list.length ? list.map(b => `<tr><td><strong>${b.invNo}</strong></td><td>${b.dateStr}</td><td><span class="badge b-blue">${b.dept}</span></td><td><strong>${b.customer}</strong><div style="font-size:11px;color:#64748b">${b.phone||'-'}</div></td><td><span class="badge ${(b.source||'Walk-in')==='Walk-in'?'b-ok':'b-purple'}">${b.source||'Walk-in'}</span></td><td>${b.payMode}</td><td><strong>₹${b.total.toFixed(2)}</strong></td><td>${b.synced?'<span class="badge b-ok">Synced</span>':'<span class="badge b-warn">Offline</span>'}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:24px">No bills yet — open Cashier POS Counter to create a bill.</td></tr>';
+}
+function exportCSV() {
+  const r = [['Invoice','Date','Dept','Customer','Phone','Source','Pay','Total']];
+  bills.forEach(b => r.push([b.invNo, `"${b.dateStr}"`, b.dept, `"${b.customer}"`, b.phone, b.source||'Walk-in', b.payMode, b.total.toFixed(2)]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.map(x=>x.join(',')).join('\n')], {type:'text/csv'})); a.download = 'MedBill-Sales.csv'; a.click();
+}
+
+function autoCode() { const d = document.getElementById('iDept').value; document.getElementById('iCode').value = (d==='clinic'?'CLN':d==='agency'?'AGN':'MED') + (1000 + inventory.length + 1); }
+function saveInv() {
+  const code = document.getElementById('iCode').value.trim(), name = document.getElementById('iName').value.trim(), dept = document.getElementById('iDept').value, rate = parseFloat(document.getElementById('iRate').value) || 0, gst = parseFloat(document.getElementById('iGst').value) || 0, stock = parseInt(document.getElementById('iStock').value, 10) || 0, batch = document.getElementById('iBatch').value.trim() || '-';
+  if (!code || !name) { toast('Enter Barcode & Medicine Name'); return; }
+  const idx = inventory.findIndex(i => i.code.toLowerCase() === code.toLowerCase());
+  const obj = { code, name, dept, rate, gst, stock, batch };
+  if (idx >= 0) inventory[idx] = obj; else inventory.unshift(obj);
+  save(); renderInv();
+  ['iCode','iName','iRate','iBatch'].forEach(id => document.getElementById(id).value = '');
+  toast(`✅ "${name}" (${code}) saved! Cashier scanner will now detect it instantly!`);
+}
+function renderInv() {
+  const q = (document.getElementById('iFilter').value || '').toLowerCase(), list = inventory.filter(i => !q || `${i.code} ${i.name}`.toLowerCase().includes(q));
+  document.getElementById('invBody').innerHTML = list.map((i, idx) => `<tr><td><strong>${i.code}</strong></td><td>${i.name}</td><td><span class="badge b-blue">${i.dept}</span></td><td>${i.batch}</td><td>₹${i.rate}</td><td>${i.gst}%</td><td>${i.stock<=10?`<span class="badge b-red">Low: ${i.stock}</span>`:`<span class="badge b-ok">${i.stock}</span>`}</td><td><svg id="bc-${idx}"></svg></td><td><button class="btn btn-red btn-sm" onclick="inventory=inventory.filter(x=>x.code!=='${i.code}');save();renderInv()">✕</button></td></tr>`).join('');
+  if (window.JsBarcode) list.forEach((i, idx) => { try { JsBarcode('#bc-' + idx, i.code, { width: 1.15, height: 22, fontSize: 9.5, margin: 0 }); } catch (e) {} });
+}
+
+function renderCust() {
+  const map = new Map();
+  bills.forEach(b => { const k = (b.phone || b.customer || 'Walk-in').trim(); if (!map.has(k)) map.set(k, { name: b.customer, phone: b.phone, source: b.source||'Walk-in', visits: 0, spend: 0 }); const c = map.get(k); c.visits++; c.spend += b.total; });
+  document.getElementById('custBody').innerHTML = [...map.values()].map(c => `<tr><td><strong>${c.name}</strong><div style="font-size:11px;color:#64748b">${c.phone||'-'}</div></td><td><span class="badge ${c.source==='Walk-in'?'b-ok':'b-purple'}">${c.source}</span></td><td>${c.visits}</td><td><strong>₹${c.spend.toFixed(2)}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px">No customers yet.</td></tr>';
+  document.getElementById('leadsBody').innerHTML = leads.map((l, i) => `<tr><td><strong>${l.name}</strong><div style="font-size:11px;color:#64748b">${l.phone||'-'}</div></td><td><span class="badge b-purple">${l.source}</span></td><td>${l.note}</td><td><select onchange="leads[${i}].status=this.value;save()">${['New','Follow-up','Converted'].map(s=>`<option ${l.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn btn-red btn-sm" onclick="leads.splice(${i},1);save();renderCust()">✕</button></td></tr>`).join('');
+}
+function addLead() {
+  const name = document.getElementById('lName').value.trim(); if (!name) return;
+  leads.unshift({ id: 'LD-' + Date.now(), name, phone: document.getElementById('lPhone').value.trim(), source: document.getElementById('lSrc').value, note: document.getElementById('lNote').value.trim(), status: 'New' });
+  save(); ['lName','lPhone','lNote'].forEach(id => document.getElementById(id).value = ''); renderCust(); toast('Lead saved!');
+}
+
+function renderCfg() {
+  document.getElementById('sUrl').value = cfg.sheetUrl || '';
+  document.getElementById('deptGrid').innerHTML = ['pharmacy','clinic','agency'].map(k => {
+    const d = cfg.depts[k];
+    return `<div style="border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:6px"><strong style="text-transform:uppercase;color:var(--teal)">${k}</strong><div class="field"><label>Store Name</label><input id="c_${k}_n" value="${d.name}"></div><div class="field"><label>Address</label><input id="c_${k}_a" value="${d.addr}"></div><div class="field"><label>Phone</label><input id="c_${k}_p" value="${d.phone}"></div><div class="field"><label>GSTIN</label><input id="c_${k}_g" value="${d.gstin}"></div><div class="field"><label>Prefix</label><input id="c_${k}_x" value="${d.prefix}"></div></div>`;
+  }).join('');
+}
+function saveCfg() {
+  cfg.sheetUrl = document.getElementById('sUrl').value.trim();
+  ['pharmacy','clinic','agency'].forEach(k => {
+    const n = document.getElementById(`c_${k}_n`); if (!n) return;
+    cfg.depts[k].name = n.value.trim() || cfg.depts[k].name;
+    cfg.depts[k].addr = document.getElementById(`c_${k}_a`).value.trim();
+    cfg.depts[k].phone = document.getElementById(`c_${k}_p`).value.trim();
+    cfg.depts[k].gstin = document.getElementById(`c_${k}_g`).value.trim();
+    cfg.depts[k].prefix = document.getElementById(`c_${k}_x`).value.trim();
+  });
+  save(); toast('Store & Sync Settings saved! Cashier screen updated automatically.');
+}
+async function syncAll() {
+  const pend = bills.filter(b => !b.synced);
+  if (!cfg.sheetUrl) { toast('Paste Google Apps Script URL in Tab 4 first'); return; }
+  if (!pend.length) { toast('All bills already synced!'); return; }
+  await fetch(cfg.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bills: pend, leads }) });
+  pend.forEach(b => b.synced = true); save(); renderSales(); toast(`☁️ Synced ${pend.length} bills!`);
+}
+function copyScript() {
+  const code = `function doPost(e){var ss=SpreadsheetApp.getActiveSpreadsheet();var p=JSON.parse(e.postData.contents||'{}');var map={pharmacy:'Pharmacy_Bills',clinic:'Clinic_Bills',agency:'Agency_Bills'};(p.bills||[]).forEach(function(b){var tab=map[b.dept]||'Pharmacy_Bills';var sh=ss.getSheetByName(tab)||ss.insertSheet(tab);if(sh.getLastRow()===0)sh.appendRow(['Invoice','Date','Customer','Phone','Order_Source','Payment','Items','Subtotal','GST','Discount','Total']);var ex=sh.getRange(1,1,Math.max(1,sh.getLastRow()),1).getValues().flat();if(ex.indexOf(b.invNo)===-1)sh.appendRow([b.invNo,b.dateStr,b.customer,b.phone,b.source||'Walk-in',b.payMode,(b.items||[]).map(function(i){return i.name+' x'+i.qty;}).join('; '),b.sub,b.gstAmt,b.discAmt,b.total]);});return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
+  navigator.clipboard.writeText(code); toast('4-Tab Google Apps Script copied!');
+}
+
+load(); save(); renderSales();
+</script>
+</body>
+</html>
