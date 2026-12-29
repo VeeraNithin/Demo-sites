@@ -1,0 +1,9 @@
+{
+  "name": "MedBill Pro — 3-in-1 Offline Billing Software",
+  "short_name": "MedBill Pro",
+  "start_url": "./healthcare-billing.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "description": "Offline-First 3-in-1 Healthcare Billing Software (Pharmacy, Clinic, Agency GST) with Barcode Printing & Auto Google Sheets Multi-Tab Sync."
+}
