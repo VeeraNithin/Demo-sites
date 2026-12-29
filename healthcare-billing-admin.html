@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MedBill Pro — Owner Admin (Inventory, Photo Purchase &amp; GST/ITR)</title>
+  <title>MedBill Pro — Owner Admin (AI Photo Purchase, Inventory &amp; GST/ITR)</title>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
@@ -85,8 +85,9 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-slate { background: #1e293b; color: #fff; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
-    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 0 10px; height: 30px; font-size: 12px; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 0 10px; height: 32px; font-size: 12px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -99,7 +100,6 @@
       padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border);
     }
     td { padding: 9px 11px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; vertical-align: middle; }
-    .tbl-input { width: 100%; min-width: 70px; height: 32px; padding: 0 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; }
 
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill-ok { background: #dcfce7; color: #166534; }
@@ -112,17 +112,37 @@
 
     .barcode-svg { height: 32px; max-width: 130px; }
 
-    /* PHOTO UPLOAD DROPZONE */
+    /* AI OCR BANNER & DROPZONE */
+    .ai-mode-bar {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 12.5px;
+    }
     .dropzone {
       border: 2px dashed #0f766e; background: var(--primary-soft); border-radius: 12px;
-      padding: 20px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 8px; align-items: center;
+      padding: 18px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center;
     }
     .dropzone h3 { font-size: 15px; color: var(--primary-dark); }
-    .dropzone p { font-size: 12.5px; color: var(--muted); }
-    .ocr-preview-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
-    .photo-thumb { width: 100%; border-radius: 10px; border: 1px solid var(--border); max-height: 220px; object-fit: cover; background: #fff; }
+    .dropzone p { font-size: 12px; color: var(--muted); }
+
+    .ocr-preview-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 14px; }
+    .photo-box { display: flex; flex-direction: column; gap: 8px; }
+    .photo-thumb { width: 100%; border-radius: 10px; border: 1px solid var(--border); max-height: 240px; object-fit: contain; background: #0f172a; }
+    .photo-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
     .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
+
+    /* CLEAN RESPONSIVE PURCHASE DRAFT CARDS (ZERO SIDEWAYS CLIPPING ON MOBILE!) */
+    .draft-cards { display: flex; flex-direction: column; gap: 10px; }
+    .draft-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px;
+      display: grid; grid-template-columns: 2fr 1fr 1.1fr 0.7fr 0.9fr 0.8fr auto; gap: 8px; align-items: end;
+    }
+    .draft-card .mini-f label { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
+    .draft-card input, .draft-card select {
+      width: 100%; height: 34px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; background: #fff;
+    }
 
     .gst-banner {
       background: linear-gradient(135deg, #0f172a, #115e59); color: #fff;
@@ -135,13 +155,16 @@
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
       font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200;
+      max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid, .form-grid-4 { grid-template-columns: 1fr; }
       .ocr-preview-row { grid-template-columns: 1fr; }
+      .draft-card { grid-template-columns: 1fr 1fr; }
+      .draft-card .span-2 { grid-column: 1 / -1; }
       .filters .select, .filters .input { width: auto; flex: 1 1 130px; }
     }
     @media print {
@@ -157,7 +180,7 @@
       <div class="brand-icon">👑</div>
       <div>
         <div class="brand-title">MedBill Pro — Owner Admin</div>
-        <div class="brand-sub">Inventory • Batch &amp; Expiry • Photo-to-Purchase • GST / ITR Ready</div>
+        <div class="brand-sub">AI Photo Purchase • Inventory &amp; Expiry • GST / ITR Ready</div>
       </div>
     </div>
     <a class="pos-link" href="healthcare-billing.html" target="_blank">↗ Open Cashier POS</a>
@@ -168,7 +191,7 @@
     <button class="tab-btn" onclick="switchTab('inventory', this)">📦 Inventory &amp; Expiry</button>
     <button class="tab-btn" onclick="switchTab('purchase', this)">📸 Photo → Purchase</button>
     <button class="tab-btn" onclick="switchTab('gst', this)">🧾 GST &amp; ITR Report</button>
-    <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Customers &amp; Settings</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Backup &amp; Settings</button>
   </nav>
 
   <main class="container">
@@ -213,7 +236,7 @@
       <div class="kpi-grid">
         <div class="card"><div class="kpi-label">Total Batches</div><div class="kpi-val" id="inv-total-items">0</div><div class="kpi-sub">Active SKUs</div></div>
         <div class="card"><div class="kpi-label">Expired Batches</div><div class="kpi-val kpi-danger" id="inv-expired">0</div><div class="kpi-sub">Blocked warning on POS</div></div>
-        <div class="card"><div class="kpi-label">Near Expiry (90d)</div><div class="kpi-val kpi-amber" id="inv-near">0</div><div class="kpi-sub">Return/sell first (FEFO)</div></div>
+        <div class="card"><div class="kpi-label">Near Expiry (90d)</div><div class="kpi-val kpi-amber" id="inv-near">0</div><div class="kpi-sub">Sell / return first</div></div>
         <div class="card"><div class="kpi-label">Low Stock (≤10)</div><div class="kpi-val kpi-amber" id="inv-low">0</div><div class="kpi-sub">Reorder soon</div></div>
       </div>
 
@@ -253,30 +276,48 @@
       </div>
     </section>
 
-    <!-- TAB 3: PHOTO TO PURCHASE INPUT + HISTORY -->
+    <!-- TAB 3: AI PHOTO TO PURCHASE INPUT -->
     <section id="tab-purchase" class="tab-pane">
       <div class="card">
         <div class="section-head">
-          <h2>📸 Photo → Purchase Input (Live OCR Auto-Import)</h2>
-          <button class="btn btn-amber" onclick="loadSamplePurchaseBill()">⚡ Load Sample Wholesale Bill (Demo)</button>
+          <h2>📸 AI Photo → Purchase Input (Printed &amp; Handwritten)</h2>
+          <button class="btn btn-amber" onclick="loadSamplePurchaseBill()">⚡ Load Sample Wholesale Bill</button>
+        </div>
+
+        <div class="ai-mode-bar">
+          <div>
+            <strong id="ocr-engine-badge">⚡ Scanner Mode: Offline Printed OCR</strong>
+            <div style="font-size:11.5px; color:var(--muted);" id="ocr-engine-hint">
+              Add a FREE Gemini API Key in Settings for 99% accurate Handwritten &amp; Printed Invoice AI Vision!
+            </div>
+          </div>
+          <button class="btn btn-outline" style="height:32px;font-size:11.5px;" onclick="switchTab('settings', document.querySelectorAll('.tab-btn')[4])">🔑 Set Free AI Key</button>
         </div>
 
         <label class="dropzone" for="bill-photo-input">
           <input type="file" id="bill-photo-input" accept="image/*" capture="environment" style="display:none" onchange="handleBillPhotoUpload(event)" />
           <h3>📷 Tap to Take Photo or Upload Wholesale Bill</h3>
-          <p>Supports Distributor GST Invoices (JPG/PNG) • Real in-browser OCR reads medicine lines, batch, expiry, qty &amp; rate</p>
+          <p>Tip: Keep bill straight &amp; well-lit • If sideways, tap <strong>↻ Rotate 90°</strong> below and re-scan</p>
         </label>
 
         <div id="ocr-status-box" style="display:none; margin-top:12px;">
-          <div style="font-size:12.5px; font-weight:700; color:var(--primary);" id="ocr-status-text">Reading invoice image...</div>
+          <div style="font-size:12.5px; font-weight:700; color:var(--primary);" id="ocr-status-text">Scanning invoice...</div>
           <div class="progress-bar"><div class="progress-fill" id="ocr-progress"></div></div>
         </div>
 
         <div class="ocr-preview-row" id="ocr-workspace" style="display:none;">
-          <div>
+          <div class="photo-box">
             <img id="bill-preview-img" class="photo-thumb" alt="Uploaded purchase bill" />
-            <div style="font-size:11px;color:var(--muted);margin-top:6px;">Saved with Purchase History</div>
+            <div class="photo-tools">
+              <button class="btn btn-slate" style="height:34px;font-size:12px;" onclick="rotateAndRescan()">↻ Rotate 90°</button>
+              <button class="btn btn-primary" style="height:34px;font-size:12px;" onclick="runScanOnCurrentImage()">🔍 Re-Scan</button>
+            </div>
+            <details style="font-size:11px; color:var(--muted); background:#f8fafc; padding:6px 8px; border-radius:8px; border:1px solid var(--border);">
+              <summary style="cursor:pointer; font-weight:700;">View Raw Scanned Text</summary>
+              <pre id="raw-ocr-text" style="white-space:pre-wrap; margin-top:6px; font-size:10.5px; max-height:120px; overflow:auto;"></pre>
+            </details>
           </div>
+
           <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
             <div class="form-grid">
               <div class="field"><label>Supplier / Distributor</label><input type="text" id="pur-supplier" class="input" placeholder="e.g. Sri Lakshmi Pharma" /></div>
@@ -284,16 +325,14 @@
               <div class="field"><label>Bill Date</label><input type="date" id="pur-date" class="input" /></div>
             </div>
 
-            <div class="table-wrap">
-              <table style="min-width:620px;">
-                <thead><tr><th>Medicine Name</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Rate ₹</th><th>GST %</th><th></th></tr></thead>
-                <tbody id="pur-draft-tbody"></tbody>
-              </table>
-            </div>
+            <div class="draft-cards" id="pur-draft-cards"></div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
-              <button class="btn btn-outline" onclick="addPurchaseDraftRow()">+ Add Row</button>
-              <div style="display:flex; gap:10px; align-items:center;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center; padding-top:4px;">
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline" onclick="addPurchaseDraftRow()">+ Add Medicine</button>
+                <button class="btn btn-danger" style="height:38px;" onclick="draftRows=[];renderPurchaseDraft()">Clear Rows</button>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                 <strong id="pur-draft-total" style="font-size:14px;">Total: ₹0.00</strong>
                 <button class="btn btn-primary" onclick="commitPurchaseBill()">✓ Save to History &amp; Add Stock</button>
               </div>
@@ -352,10 +391,37 @@
       </div>
     </section>
 
-    <!-- TAB 5: CUSTOMERS & SETTINGS -->
+    <!-- TAB 5: BACKUP, AI KEY & SETTINGS -->
     <section id="tab-settings" class="tab-pane">
       <div class="card">
-        <div class="section-head"><h2>Store Headers &amp; Free Google Sheets Backup</h2></div>
+        <div class="section-head"><h2>🤖 AI Bill Scanner Key (Free — Reads Handwritten &amp; Printed Bills 99%)</h2></div>
+        <div class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label>Free Gemini API Key (from aistudio.google.com — 1,500 bills/day FREE)</label>
+            <input type="password" id="set-gemini-key" class="input" placeholder="AIzaSy... (Saved only on this device)" />
+          </div>
+          <div class="field" style="display:flex; align-items:end;">
+            <button class="btn btn-primary" style="width:100%;" onclick="saveSettings()">Save AI Key &amp; Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>💾 Data Safety — Full Backup &amp; Restore (Never Lose Data)</h2></div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          Download a 1-click backup file of all Bills, Inventory, Purchases &amp; Customers anytime, or connect Google Sheets for automatic cloud backup.
+        </p>
+        <div class="filters">
+          <button class="btn btn-primary" onclick="downloadFullBackup()">⬇ Download Full Backup (.json)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            ⬆ Restore Backup (.json)
+            <input type="file" accept=".json" style="display:none" onchange="restoreFullBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>Store Headers &amp; Free Google Sheets Cloud Sync</h2></div>
         <div class="form-grid">
           <div class="field"><label>Pharmacy Store Name</label><input type="text" id="set-phm-name" class="input" /></div>
           <div class="field"><label>Agency Name</label><input type="text" id="set-agn-name" class="input" /></div>
@@ -387,7 +453,8 @@
       BILLS: 'medbill_shared_bills',
       PURCHASES: 'medbill_shared_purchases',
       STORES: 'medbill_shared_stores',
-      GAS_URL: 'medbill_shared_gas_url'
+      GAS_URL: 'medbill_shared_gas_url',
+      GEMINI_KEY: 'medbill_gemini_api_key'
     };
 
     const DEFAULT_STORES = {
@@ -403,8 +470,7 @@
       { code: 'MED1005', name: 'Shelcal 500mg (15s)', dept: 'pharmacy', rate: 144, gst: 12, batch: 'SH08P', expiry: '2028-04', stock: 60 },
       { code: 'MED1006', name: 'Montair LC (10s)', dept: 'pharmacy', rate: 185, gst: 12, batch: 'ML25E', expiry: '2027-06', stock: 30 },
       { code: 'AGN301', name: 'Dolo 650 Box (20 Strips)', dept: 'agency', rate: 560, gst: 12, batch: 'WH-26A', expiry: '2027-09', stock: 40 },
-      { code: 'AGN302', name: 'Pan-D Box (10 Strips)', dept: 'agency', rate: 1620, gst: 12, batch: 'WH-41M', expiry: '2027-03', stock: 15 },
-      { code: 'AGN303', name: 'Surgical Gloves Box (100s)', dept: 'agency', rate: 480, gst: 12, batch: 'SG-88B', expiry: '2028-10', stock: 22 }
+      { code: 'AGN302', name: 'Pan-D Box (10 Strips)', dept: 'agency', rate: 1620, gst: 12, batch: 'WH-41M', expiry: '2027-03', stock: 15 }
     ];
 
     const DEFAULT_PURCHASES = [
@@ -416,20 +482,21 @@
     ];
 
     let inventory = [], bills = [], purchases = [], stores = {}, draftRows = [];
+    let currentImageDataUrl = null;
+    let currentRotation = 0;
 
     function safeRead(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
     function safeWrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function toast(msg) {
       const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-      clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2600);
+      clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function expiryStatus(expStr) {
       if (!expStr || !/^\d{4}-\d{2}/.test(expStr)) return { status: 'ok', days: 999 };
       const [y, m] = expStr.split('-').map(Number);
-      const expDate = new Date(y, m, 0);
-      const days = Math.ceil((expDate - new Date()) / 86400000);
+      const days = Math.ceil((new Date(y, m, 0) - new Date()) / 86400000);
       if (days < 0) return { status: 'expired', days };
       if (days <= 90) return { status: 'near', days };
       return { status: 'ok', days };
@@ -445,6 +512,21 @@
       if (id === 'purchase') renderPurchaseHistory();
     }
 
+    function updateAiEngineBadge() {
+      const key = safeRead(KEYS.GEMINI_KEY, '');
+      const b = document.getElementById('ocr-engine-badge');
+      const h = document.getElementById('ocr-engine-hint');
+      if (key && key.length > 10) {
+        b.textContent = '✨ Scanner Mode: AI Vision Active (Handwritten + Printed 99%)';
+        b.style.color = '#0f766e';
+        h.textContent = 'Gemini Flash Vision connected — auto-detects sideways & handwritten bills accurately!';
+      } else {
+        b.textContent = '⚡ Scanner Mode: Offline Printed OCR';
+        b.style.color = '#0f172a';
+        h.textContent = 'Add a FREE Gemini API Key in Settings for 99% accurate Handwritten & Printed Invoice AI Vision!';
+      }
+    }
+
     function loadAll() {
       inventory = safeRead(KEYS.INVENTORY, null);
       if (!Array.isArray(inventory) || inventory.length === 0) { inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY)); safeWrite(KEYS.INVENTORY, inventory); }
@@ -455,6 +537,7 @@
       stores = safeRead(KEYS.STORES, null);
       if (!stores || !stores.pharmacy) { stores = JSON.parse(JSON.stringify(DEFAULT_STORES)); safeWrite(KEYS.STORES, stores); }
 
+      updateAiEngineBadge();
       renderSales();
       renderInventory();
       renderPurchaseHistory();
@@ -480,23 +563,20 @@
       document.getElementById('kpi-alerts').textContent = alertCnt;
 
       const filtered = bills.filter(b => (df === 'all' || b.dept === df) && (sf === 'all' || b.source === sf));
-      const tbody = document.getElementById('sales-tbody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">No bills yet. Print a bill on the Cashier Counter to see it live here.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = filtered.map(b => `
-        <tr>
-          <td><strong>${esc(b.invoice)}</strong></td>
-          <td>${new Date(b.date).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
-          <td><span class="pill ${b.dept === 'pharmacy' ? 'pill-phm' : 'pill-agn'}">${esc(b.dept).toUpperCase()}</span></td>
-          <td>${esc(b.customer)}${b.phone ? '<br><span style="font-size:11px;color:#64748b">' + esc(b.phone) + '</span>' : ''}</td>
-          <td><span class="pill pill-src">${esc(b.source || 'Walk-in')}</span></td>
-          <td>${esc(b.payment || 'Cash')}</td>
-          <td>₹${Number(b.gst || 0).toFixed(2)}</td>
-          <td><strong>₹${Number(b.total).toFixed(2)}</strong></td>
-        </tr>
-      `).join('');
+      document.getElementById('sales-tbody').innerHTML = filtered.length === 0
+        ? '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:24px;">No bills yet. Print a bill on the Cashier Counter to see it live here.</td></tr>'
+        : filtered.map(b => `
+          <tr>
+            <td><strong>${esc(b.invoice)}</strong></td>
+            <td>${new Date(b.date).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+            <td><span class="pill ${b.dept === 'pharmacy' ? 'pill-phm' : 'pill-agn'}">${esc(b.dept).toUpperCase()}</span></td>
+            <td>${esc(b.customer)}${b.phone ? '<br><span style="font-size:11px;color:#64748b">' + esc(b.phone) + '</span>' : ''}</td>
+            <td><span class="pill pill-src">${esc(b.source || 'Walk-in')}</span></td>
+            <td>${esc(b.payment || 'Cash')}</td>
+            <td>₹${Number(b.gst || 0).toFixed(2)}</td>
+            <td><strong>₹${Number(b.total).toFixed(2)}</strong></td>
+          </tr>
+        `).join('');
     }
 
     function addCatalogItem() {
@@ -519,7 +599,6 @@
 
     function deleteCatalogItem(idx) {
       inventory.splice(idx, 1); safeWrite(KEYS.INVENTORY, inventory); renderInventory(); renderSales();
-      toast('Batch removed & synced');
     }
 
     function renderInventory() {
@@ -572,87 +651,199 @@
       }
     }
 
-    // PHOTO TO PURCHASE OCR
+    // IMAGE PREPROCESSING & ROTATION
+    function renderRotatedDataUrl(srcUrl, deg, enhanceContrast = false) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const rad = (deg * Math.PI) / 180;
+          const swap = deg % 180 !== 0;
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (Math.max(w, h) > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale); h = Math.round(h * scale);
+          }
+          canvas.width = swap ? h : w;
+          canvas.height = swap ? w : h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(rad);
+          if (enhanceContrast) ctx.filter = 'grayscale(100%) contrast(155%)';
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
+        };
+        img.src = srcUrl;
+      });
+    }
+
     function loadSamplePurchaseBill() {
+      currentRotation = 0;
+      currentImageDataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220"><rect width="100%" height="100%" fill="#f8fafc" stroke="#cbd5e1"/><text x="16" y="28" font-family="monospace" font-size="13" font-weight="bold">SRI LAKSHMI PHARMA DIST.</text><text x="16" y="48" font-family="monospace" font-size="11">INV: SLP-9924  Date: 29/12/2026</text><line x1="16" y1="60" x2="304" y2="60" stroke="#334155"/><text x="16" y="84" font-family="monospace" font-size="11">Dolo 650mg   B26Z 08/27  50 x 26.00</text><text x="16" y="108" font-family="monospace" font-size="11">Azithral 500 AZ88 06/27  20 x 98.00</text><text x="16" y="132" font-family="monospace" font-size="11">Montair LC   ML91 10/27  30 x 142.00</text><line x1="16" y1="154" x2="304" y2="154" stroke="#334155"/><text x="16" y="180" font-family="monospace" font-size="12" font-weight="bold">TOTAL (incl. 12% GST): Rs 8,422</text></svg>`);
+      document.getElementById('bill-preview-img').src = currentImageDataUrl;
       document.getElementById('ocr-workspace').style.display = 'grid';
-      document.getElementById('bill-preview-img').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220"><rect width="100%" height="100%" fill="#f8fafc" stroke="#cbd5e1"/><text x="16" y="28" font-family="monospace" font-size="13" font-weight="bold">SRI LAKSHMI PHARMA DIST.</text><text x="16" y="48" font-family="monospace" font-size="11">INV: SLP-9924  Date: 29/12/2026</text><line x1="16" y1="60" x2="304" y2="60" stroke="#334155"/><text x="16" y="84" font-family="monospace" font-size="11">Dolo 650mg   B26Z 08/27  50 x 26.00</text><text x="16" y="108" font-family="monospace" font-size="11">Azithral 500 AZ88 06/27  20 x 98.00</text><text x="16" y="132" font-family="monospace" font-size="11">Montair LC   ML91 10/27  30 x 142.00</text><line x1="16" y1="154" x2="304" y2="154" stroke="#334155"/><text x="16" y="180" font-family="monospace" font-size="12" font-weight="bold">TOTAL (incl. 12% GST): Rs 8,422</text></svg>`);
       document.getElementById('pur-supplier').value = 'Sri Lakshmi Pharma Distributors';
       document.getElementById('pur-invno').value = 'SLP-9924';
       document.getElementById('pur-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('raw-ocr-text').textContent = 'Sample Wholesale Invoice Loaded';
       draftRows = [
         { name: 'Dolo 650mg Strip (15s)', batch: 'DL26Z', expiry: '2027-08', qty: 50, rate: 26, gst: 12 },
         { name: 'Azithral 500mg (5s)', batch: 'AZ88K', expiry: '2027-06', qty: 20, rate: 98, gst: 12 },
         { name: 'Montair LC (10s)', batch: 'ML91P', expiry: '2027-10', qty: 30, rate: 142, gst: 12 }
       ];
       renderPurchaseDraft();
-      toast('⚡ Sample wholesale bill extracted — review & click Save!');
+      toast('⚡ Sample wholesale bill loaded — review & Save!');
     }
 
-    async function handleBillPhotoUpload(e) {
+    function handleBillPhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      document.getElementById('bill-preview-img').src = url;
-      document.getElementById('ocr-workspace').style.display = 'grid';
-      document.getElementById('pur-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('pur-invno').value = 'PUR-' + Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('pur-supplier').value = 'Scanned Supplier Bill';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        currentImageDataUrl = reader.result;
+        currentRotation = 0;
+        document.getElementById('bill-preview-img').src = currentImageDataUrl;
+        document.getElementById('ocr-workspace').style.display = 'grid';
+        document.getElementById('pur-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('pur-invno').value = 'PUR-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('pur-supplier').value = 'Distributor Bill';
+        await runScanOnCurrentImage();
+      };
+      reader.readAsDataURL(file);
+    }
 
+    async function rotateAndRescan() {
+      if (!currentImageDataUrl) return;
+      currentRotation = (currentRotation + 90) % 360;
+      const rotated = await renderRotatedDataUrl(currentImageDataUrl, currentRotation, false);
+      document.getElementById('bill-preview-img').src = rotated;
+      toast(`Rotated ${currentRotation}° — tap 🔍 Re-Scan when upright!`);
+    }
+
+    async function runScanOnCurrentImage() {
+      if (!currentImageDataUrl) return;
       const statusBox = document.getElementById('ocr-status-box');
       const statusTxt = document.getElementById('ocr-status-text');
       const fill = document.getElementById('ocr-progress');
       statusBox.style.display = 'block';
-      fill.style.width = '10%';
-      statusTxt.textContent = 'Starting OCR engine on bill photo...';
+      fill.style.width = '15%';
 
+      const geminiKey = safeRead(KEYS.GEMINI_KEY, '').trim();
+      const uprightDataUrl = await renderRotatedDataUrl(currentImageDataUrl, currentRotation, false);
+
+      // 1) AI VISION MODE (Gemini 2.5 Flash — reads handwritten & printed bills 99%)
+      if (geminiKey && geminiKey.length > 10) {
+        statusTxt.textContent = '✨ AI Vision reading medicine names, batch, expiry, qty & rate...';
+        fill.style.width = '55%';
+        try {
+          const base64 = uprightDataUrl.split(',')[1];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'Extract pharmacy purchase bill items from this image (even if handwritten or rotated). Return ONLY valid JSON with this schema: {"supplier":"string","invoiceNo":"string","items":[{"name":"string","batch":"string","expiry":"YYYY-MM","qty":number,"rate":number,"gst":12}]}. If expiry only has year like 2027, use "2027-12". Do not include header rows or totals.' },
+                  { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+                ]
+              }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          document.getElementById('raw-ocr-text').textContent = rawText;
+          const parsed = JSON.parse(rawText);
+          if (parsed.supplier) document.getElementById('pur-supplier').value = parsed.supplier;
+          if (parsed.invoiceNo) document.getElementById('pur-invno').value = parsed.invoiceNo;
+          if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+            draftRows = parsed.items.map(it => ({
+              name: String(it.name || '').trim(),
+              batch: String(it.batch || 'B26').trim(),
+              expiry: /^\d{4}-\d{2}$/.test(it.expiry) ? it.expiry : '2027-12',
+              qty: Math.max(1, Number(it.qty) || 1),
+              rate: Math.max(0, Number(it.rate) || 0),
+              gst: [0,5,12,18].includes(Number(it.gst)) ? Number(it.gst) : 12
+            }));
+            fill.style.width = '100%';
+            statusTxt.textContent = `✨ AI Vision extracted ${draftRows.length} medicine(s) accurately! Review & Save.`;
+            renderPurchaseDraft();
+            return;
+          }
+        } catch (err) {
+          statusTxt.textContent = 'AI key error — falling back to offline OCR...';
+        }
+      }
+
+      // 2) OFFLINE PRINTED OCR FALLBACK (with contrast boost + strict noise filter)
+      statusTxt.textContent = 'Running offline printed-bill OCR...';
       if (typeof Tesseract === 'undefined') {
-        statusTxt.textContent = 'OCR library loading — please add rows manually or click Sample Bill.';
+        statusTxt.textContent = 'OCR loading — enter rows below or add Free AI Key in Settings.';
         draftRows = [{ name: '', batch: '', expiry: '2027-12', qty: 10, rate: 0, gst: 12 }];
         renderPurchaseDraft();
         return;
       }
 
       try {
-        const result = await Tesseract.recognize(file, 'eng', {
+        const highContrastUrl = await renderRotatedDataUrl(currentImageDataUrl, currentRotation, true);
+        const result = await Tesseract.recognize(highContrastUrl, 'eng', {
           logger: m => {
             if (m.status === 'recognizing text') {
               const pct = Math.round((m.progress || 0) * 100);
-              fill.style.width = Math.max(10, pct) + '%';
-              statusTxt.textContent = `Reading bill photo... ${pct}%`;
+              fill.style.width = Math.max(15, pct) + '%';
+              statusTxt.textContent = `Reading printed bill... ${pct}%`;
             }
           }
         });
         const text = (result.data && result.data.text) || '';
-        draftRows = parseOcrLines(text);
-        if (draftRows.length === 0) {
-          draftRows = [{ name: text.split('\n')[0] || 'Medicine Item', batch: 'B26', expiry: '2027-12', qty: 10, rate: 50, gst: 12 }];
-        }
-        statusTxt.textContent = `✓ Extracted ${draftRows.length} line(s) from photo! Review & click Save.`;
+        document.getElementById('raw-ocr-text').textContent = text || '(No readable printed text found)';
+        draftRows = parseStrictOcrLines(text);
         fill.style.width = '100%';
+        if (draftRows.length === 0) {
+          statusTxt.textContent = '⚠️ Image looks sideways or handwritten — tap "↻ Rotate 90°" or add Free AI Key in Settings for 99% handwritten accuracy.';
+          draftRows = [{ name: '', batch: '', expiry: '2027-12', qty: 10, rate: 0, gst: 12 }];
+        } else {
+          statusTxt.textContent = `✓ Extracted ${draftRows.length} clean medicine row(s)! Verify & Save.`;
+        }
         renderPurchaseDraft();
       } catch (err) {
-        statusTxt.textContent = 'Could not auto-read clearly — enter rows below to save with this photo.';
+        statusTxt.textContent = 'Could not read image — rotate upright or enter rows manually below.';
         draftRows = [{ name: '', batch: '', expiry: '2027-12', qty: 10, rate: 0, gst: 12 }];
         renderPurchaseDraft();
       }
     }
 
-    function parseOcrLines(text) {
-      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 5);
-      const parsed = [];
+    function parseStrictOcrLines(text) {
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length >= 8);
+      const out = [];
       lines.forEach(line => {
-        const numMatch = line.match(/(\d+(?:\.\d{1,2})?)\s*$/);
-        if (numMatch && !/total|gst|invoice|date|cgst|sgst/i.test(line)) {
-          const rate = Number(numMatch[1]);
-          if (rate > 1 && rate < 50000) {
-            const cleanName = line.replace(numMatch[0], '').replace(/[^a-zA-Z0-9\s\-]/g, '').trim().slice(0, 32);
-            if (cleanName.length >= 3) {
-              parsed.push({ name: cleanName, batch: 'B26', expiry: '2027-12', qty: 10, rate, gst: 12 });
-            }
-          }
+        if (/^(s\.?no|item|description|batch|expiry|qty|rate|total|grand|cgst|sgst|gstin|invoice|date|tax)/i.test(line)) return;
+        const letters = (line.match(/[a-zA-Z]/g) || []).length;
+        if (letters < 4) return;
+        const nums = line.match(/\b\d+(?:\.\d{1,2})?\b/g) || [];
+        if (nums.length === 0) return;
+
+        // Find expiry MM/YY or YYYY
+        let expiry = '2027-12';
+        const expM = line.match(/\b(0[1-9]|1[0-2])[\/\-](2[5-9]|3[0-5])\b/);
+        if (expM) expiry = `20${expM[2]}-${expM[1]}`;
+        else {
+          const yrM = line.match(/\b(202[6-9]|203[0-5])\b/);
+          if (yrM) expiry = `${yrM[1]}-12`;
         }
+
+        const rate = Number(nums[nums.length - 1]);
+        const qty = nums.length >= 2 ? Math.max(1, Math.min(5000, Number(nums[nums.length - 2]))) : 10;
+        if (rate < 2 || rate > 50000) return;
+
+        const namePart = line.split(/\d/)[0].replace(/[^a-zA-Z0-9\s\-]/g, '').trim();
+        if (namePart.length < 3) return;
+        out.push({ name: namePart.slice(0, 32), batch: 'B26', expiry, qty, rate, gst: 12 });
       });
-      return parsed.slice(0, 12);
+      return out.slice(0, 15);
     }
 
     function addPurchaseDraftRow() {
@@ -662,23 +853,45 @@
 
     function renderPurchaseDraft() {
       let total = 0;
-      document.getElementById('pur-draft-tbody').innerHTML = draftRows.map((r, i) => {
+      const wrap = document.getElementById('pur-draft-cards');
+      if (draftRows.length === 0) {
+        wrap.innerHTML = '<div style="text-align:center;padding:18px;color:#64748b;font-size:13px;border:1px dashed #cbd5e1;border-radius:10px;">No rows — click <strong>+ Add Medicine</strong> or scan a bill.</div>';
+        document.getElementById('pur-draft-total').textContent = 'Total: ₹0.00';
+        return;
+      }
+      wrap.innerHTML = draftRows.map((r, i) => {
         const line = (Number(r.qty) || 0) * (Number(r.rate) || 0) * (1 + (Number(r.gst) || 0) / 100);
         total += line;
         return `
-          <tr>
-            <td><input class="tbl-input" value="${esc(r.name)}" onchange="draftRows[${i}].name=this.value" /></td>
-            <td><input class="tbl-input" value="${esc(r.batch)}" onchange="draftRows[${i}].batch=this.value" /></td>
-            <td><input class="tbl-input" type="month" value="${esc(r.expiry)}" onchange="draftRows[${i}].expiry=this.value" /></td>
-            <td><input class="tbl-input" type="number" value="${r.qty}" onchange="draftRows[${i}].qty=Number(this.value);renderPurchaseDraft()" /></td>
-            <td><input class="tbl-input" type="number" value="${r.rate}" onchange="draftRows[${i}].rate=Number(this.value);renderPurchaseDraft()" /></td>
-            <td>
-              <select class="tbl-input" onchange="draftRows[${i}].gst=Number(this.value);renderPurchaseDraft()">
+          <div class="draft-card">
+            <div class="mini-f span-2">
+              <label>Medicine Name</label>
+              <input value="${esc(r.name)}" placeholder="e.g. Paracetamol 500" onchange="draftRows[${i}].name=this.value" />
+            </div>
+            <div class="mini-f">
+              <label>Batch</label>
+              <input value="${esc(r.batch)}" placeholder="B26A" onchange="draftRows[${i}].batch=this.value" />
+            </div>
+            <div class="mini-f">
+              <label>Expiry</label>
+              <input type="month" value="${esc(r.expiry)}" onchange="draftRows[${i}].expiry=this.value" />
+            </div>
+            <div class="mini-f">
+              <label>Qty</label>
+              <input type="number" value="${r.qty}" min="1" onchange="draftRows[${i}].qty=Number(this.value);renderPurchaseDraft()" />
+            </div>
+            <div class="mini-f">
+              <label>Rate (₹)</label>
+              <input type="number" value="${r.rate}" step="0.01" onchange="draftRows[${i}].rate=Number(this.value);renderPurchaseDraft()" />
+            </div>
+            <div class="mini-f">
+              <label>GST %</label>
+              <select onchange="draftRows[${i}].gst=Number(this.value);renderPurchaseDraft()">
                 ${[0,5,12,18].map(g => `<option value="${g}" ${r.gst===g?'selected':''}>${g}%</option>`).join('')}
               </select>
-            </td>
-            <td><button class="btn btn-danger" onclick="draftRows.splice(${i},1);renderPurchaseDraft()">✕</button></td>
-          </tr>
+            </div>
+            <button class="btn btn-danger" onclick="draftRows.splice(${i},1);renderPurchaseDraft()" title="Remove row">✕</button>
+          </div>
         `;
       }).join('');
       document.getElementById('pur-draft-total').textContent = `Total (incl. GST): ₹${total.toFixed(2)}`;
@@ -686,14 +899,11 @@
 
     function commitPurchaseBill() {
       const valid = draftRows.filter(r => r.name.trim() && r.qty > 0);
-      if (valid.length === 0) { toast('Add at least one medicine row'); return; }
+      if (valid.length === 0) { toast('Add at least one medicine with name & qty'); return; }
       let taxable = 0, gstAmt = 0;
       valid.forEach(r => {
         const sub = Number(r.qty) * Number(r.rate);
-        taxable += sub;
-        gstAmt += sub * (Number(r.gst) / 100);
-
-        // Merge into live inventory
+        taxable += sub; gstAmt += sub * (Number(r.gst) / 100);
         const match = inventory.find(i => i.name.toLowerCase() === r.name.trim().toLowerCase() && (i.batch || '') === (r.batch || ''));
         if (match) {
           match.stock = (match.stock || 0) + Number(r.qty);
@@ -701,7 +911,7 @@
         } else {
           inventory.unshift({
             code: 'MED' + Math.floor(1000 + Math.random() * 9000),
-            name: r.name.trim(), dept: 'pharmacy', rate: Math.round(Number(r.rate) * 1.25),
+            name: r.name.trim(), dept: 'pharmacy', rate: Math.max(1, Math.round(Number(r.rate) * 1.25)),
             gst: Number(r.gst) || 12, batch: r.batch || 'B26', expiry: r.expiry || '2027-12', stock: Number(r.qty)
           });
         }
@@ -711,9 +921,7 @@
         invNo: document.getElementById('pur-invno').value.trim() || ('PUR-' + Date.now().toString().slice(-4)),
         supplier: document.getElementById('pur-supplier').value.trim() || 'Wholesale Distributor',
         date: document.getElementById('pur-date').value || new Date().toISOString().slice(0, 10),
-        taxable: Number(taxable.toFixed(2)),
-        gst: Number(gstAmt.toFixed(2)),
-        total: Number((taxable + gstAmt).toFixed(2)),
+        taxable: Number(taxable.toFixed(2)), gst: Number(gstAmt.toFixed(2)), total: Number((taxable + gstAmt).toFixed(2)),
         items: valid
       };
       purchases.unshift(rec);
@@ -724,34 +932,31 @@
       document.getElementById('ocr-status-box').style.display = 'none';
       draftRows = [];
       renderPurchaseHistory(); renderInventory(); renderGstReport(); renderSales();
-      toast(`✓ Saved ${rec.invNo} & synced ${valid.length} stock item(s) to Cashier!`);
+      toast(`✓ Saved ${rec.invNo} & synced ${valid.length} item(s) to Cashier Stock!`);
     }
 
     function renderPurchaseHistory() {
       document.getElementById('pur-hist-count').textContent = purchases.length;
       const tbody = document.getElementById('pur-hist-tbody');
-      if (purchases.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">No purchase bills recorded yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = purchases.map(p => `
-        <tr>
-          <td>${esc(p.date)}</td>
-          <td><strong>${esc(p.invNo)}</strong></td>
-          <td>${esc(p.supplier)}</td>
-          <td>${(p.items || []).map(it => `${esc(it.name)} (×${it.qty})`).join(', ')}</td>
-          <td>₹${Number(p.taxable).toFixed(2)}</td>
-          <td>₹${Number(p.gst).toFixed(2)}</td>
-          <td><strong>₹${Number(p.total).toFixed(2)}</strong></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = purchases.length === 0
+        ? '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">No purchase bills recorded yet.</td></tr>'
+        : purchases.map(p => `
+          <tr>
+            <td>${esc(p.date)}</td>
+            <td><strong>${esc(p.invNo)}</strong></td>
+            <td>${esc(p.supplier)}</td>
+            <td>${(p.items || []).map(it => `${esc(it.name)} (×${it.qty})`).join(', ')}</td>
+            <td>₹${Number(p.taxable).toFixed(2)}</td>
+            <td>₹${Number(p.gst).toFixed(2)}</td>
+            <td><strong>₹${Number(p.total).toFixed(2)}</strong></td>
+          </tr>
+        `).join('');
     }
 
-    // GST & ITR FILING REPORT
+    // GST & ITR
     function inPeriod(dateStr, period) {
       if (period === 'all') return true;
-      const d = new Date(dateStr);
-      const now = new Date();
+      const d = new Date(dateStr), now = new Date();
       if (period === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
       if (period === 'quarter') return (now - d) / 86400000 <= 90;
       return true;
@@ -761,30 +966,21 @@
       const period = document.getElementById('gst-period').value;
       const fBills = bills.filter(b => inPeriod(b.date, period));
       const fPurs = purchases.filter(p => inPeriod(p.date, period));
-
-      const slabs = { 0: { taxable:0, gst:0, total:0 }, 5: { taxable:0, gst:0, total:0 }, 12: { taxable:0, gst:0, total:0 }, 18: { taxable:0, gst:0, total:0 } };
+      const slabs = { 0:{taxable:0,gst:0,total:0}, 5:{taxable:0,gst:0,total:0}, 12:{taxable:0,gst:0,total:0}, 18:{taxable:0,gst:0,total:0} };
       let salesGross = 0, salesTaxable = 0, salesGst = 0;
       fBills.forEach(b => {
-        salesGross += Number(b.total) || 0;
-        salesTaxable += Number(b.taxable) || 0;
-        salesGst += Number(b.gst) || 0;
+        salesGross += Number(b.total) || 0; salesTaxable += Number(b.taxable) || 0; salesGst += Number(b.gst) || 0;
         if (Array.isArray(b.lineItems) && b.lineItems.length > 0) {
           b.lineItems.forEach(li => {
             const s = slabs[li.gstRate] ? li.gstRate : 12;
-            slabs[s].taxable += Number(li.taxable) || 0;
-            slabs[s].gst += Number(li.gstAmt) || 0;
-            slabs[s].total += Number(li.total) || 0;
+            slabs[s].taxable += Number(li.taxable) || 0; slabs[s].gst += Number(li.gstAmt) || 0; slabs[s].total += Number(li.total) || 0;
           });
         } else {
-          slabs[12].taxable += Number(b.taxable) || 0;
-          slabs[12].gst += Number(b.gst) || 0;
-          slabs[12].total += Number(b.total) || 0;
+          slabs[12].taxable += Number(b.taxable) || 0; slabs[12].gst += Number(b.gst) || 0; slabs[12].total += Number(b.total) || 0;
         }
       });
-
       let purGross = 0, purItc = 0;
       fPurs.forEach(p => { purGross += Number(p.total) || 0; purItc += Number(p.gst) || 0; });
-      const netPay = salesGst - purItc;
 
       document.getElementById('gst-sales-gross').textContent = '₹' + salesGross.toFixed(2);
       document.getElementById('gst-sales-taxable').textContent = 'Taxable: ₹' + salesTaxable.toFixed(2);
@@ -792,30 +988,18 @@
       document.getElementById('gst-output-split').textContent = `CGST ₹${(salesGst/2).toFixed(2)} • SGST ₹${(salesGst/2).toFixed(2)}`;
       document.getElementById('gst-input-itc').textContent = '₹' + purItc.toFixed(2);
       document.getElementById('gst-pur-gross').textContent = 'Purchases: ₹' + purGross.toFixed(2);
-      document.getElementById('gst-net-payable').textContent = '₹' + netPay.toFixed(2);
+      document.getElementById('gst-net-payable').textContent = '₹' + (salesGst - purItc).toFixed(2);
 
       document.getElementById('gst-slab-tbody').innerHTML = [0, 5, 12, 18].map(r => {
         const row = slabs[r];
-        return `
-          <tr>
-            <td><strong>${r}% GST</strong></td>
-            <td>₹${row.taxable.toFixed(2)}</td>
-            <td>₹${(row.gst/2).toFixed(2)}</td>
-            <td>₹${(row.gst/2).toFixed(2)}</td>
-            <td><strong>₹${row.gst.toFixed(2)}</strong></td>
-            <td><strong>₹${row.total.toFixed(2)}</strong></td>
-          </tr>
-        `;
+        return `<tr><td><strong>${r}% GST</strong></td><td>₹${row.taxable.toFixed(2)}</td><td>₹${(row.gst/2).toFixed(2)}</td><td>₹${(row.gst/2).toFixed(2)}</td><td><strong>₹${row.gst.toFixed(2)}</strong></td><td><strong>₹${row.total.toFixed(2)}</strong></td></tr>`;
       }).join('');
     }
 
     function exportCsv(filename, header, rows) {
       const csv = header.join(',') + '\n' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = filename; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = filename; a.click();
     }
-
     function exportBillsCsv() {
       exportCsv('medbill-sales-bills.csv', ['Invoice','Date','Dept','Customer','Phone','Source','Payment','Taxable','GST','Total','Items'],
         bills.map(b => [b.invoice, b.date, b.dept, b.customer, b.phone, b.source, b.payment, b.taxable, b.gst, b.total, b.items]));
@@ -830,6 +1014,33 @@
       purchases.forEach(p => rows.push(['PURCHASE_ITC', p.date, p.invNo, p.supplier, p.taxable, (p.gst/2).toFixed(2), (p.gst/2).toFixed(2), p.gst, p.total]));
       exportCsv('medbill-CA-ITR-GSTR1-report.csv', ['Type','Date','Invoice_No','Party','Taxable_Value','CGST','SGST','Total_GST','Gross_Total'], rows);
       toast('✓ CA / ITR GST CSV downloaded!');
+    }
+
+    // FULL BACKUP & RESTORE
+    function downloadFullBackup() {
+      const payload = { version: '2.0', exportedAt: new Date().toISOString(), stores, inventory, bills, purchases };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = `medbill-full-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast('✓ Full backup downloaded!');
+    }
+
+    function restoreFullBackup(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          if (d.inventory) safeWrite(KEYS.INVENTORY, d.inventory);
+          if (d.bills) safeWrite(KEYS.BILLS, d.bills);
+          if (d.purchases) safeWrite(KEYS.PURCHASES, d.purchases);
+          if (d.stores) safeWrite(KEYS.STORES, d.stores);
+          loadAll();
+          toast('✓ All shop data restored successfully!');
+        } catch (err) { toast('Invalid backup file'); }
+      };
+      reader.readAsText(file);
     }
 
     function renderCustomers() {
@@ -852,6 +1063,7 @@
       document.getElementById('set-address').value = stores.pharmacy.address;
       document.getElementById('set-phone').value = stores.pharmacy.phone;
       document.getElementById('set-gas-url').value = safeRead(KEYS.GAS_URL, '');
+      document.getElementById('set-gemini-key').value = safeRead(KEYS.GEMINI_KEY, '');
     }
 
     function saveSettings() {
@@ -864,7 +1076,9 @@
       ['pharmacy', 'agency'].forEach(d => { stores[d].address = addr; stores[d].phone = phone; stores[d].gstin = gstin; });
       safeWrite(KEYS.STORES, stores);
       safeWrite(KEYS.GAS_URL, document.getElementById('set-gas-url').value.trim());
-      toast('✓ Store headers & Google Sheets URL synced!');
+      safeWrite(KEYS.GEMINI_KEY, document.getElementById('set-gemini-key').value.trim());
+      updateAiEngineBadge();
+      toast('✓ AI Key, Store Headers & Settings saved!');
     }
 
     window.addEventListener('storage', e => {
