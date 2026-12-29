@@ -59,8 +59,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+    }
+    .preview-bar a {
+      color: #5EEAD4; font-weight: 700; text-decoration: underline;
     }
     .preview-dot {
       width: 7px; height: 7px; border-radius: 50%;
@@ -116,10 +119,6 @@
       box-shadow: 0 8px 20px rgba(13, 122, 110, 0.25);
     }
     .btn-primary:hover { box-shadow: 0 12px 26px rgba(13, 122, 110, 0.34); transform: translateY(-1px); }
-    .btn-dark {
-      background: var(--teal-950); color: #fff;
-    }
-    .btn-dark:hover { background: var(--teal-900); }
     .btn-outline {
       background: #fff; color: var(--teal-900);
       border: 1.5px solid var(--border);
@@ -434,7 +433,8 @@
   <!-- Preview Bar -->
   <div class="preview-bar">
     <span class="preview-dot"></span>
-    <span><strong>Interactive Live Demo by NGI</strong> — Custom branded with your Clinic, Pharmacy &amp; Lab name, doctors &amp; Google Sheets sync</span>
+    <span><strong>Live Synced Demo by NGI</strong> — Prices &amp; offers update dynamically from the Owner Dashboard</span>
+    <a href="./healthcare-admin.html" target="_blank">Open Owner Dashboard &amp; Billing ↗</a>
   </div>
 
   <!-- Navbar -->
@@ -447,7 +447,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">PranaCare</div>
+          <div class="brand-name" id="liveBrandNav">PranaCare</div>
           <div class="brand-sub">Clinic • Pharmacy • Lab</div>
         </div>
       </a>
@@ -500,7 +500,7 @@
       <div class="hero-card">
         <div class="hero-card-title">
           <span>Quick Patient Services</span>
-          <span class="badge-tag">Open 8 AM – 9 PM</span>
+          <span class="badge-tag" id="liveHoursBadge">Open 8 AM – 9 PM</span>
         </div>
         <div class="quick-list">
           <a href="#booking" class="quick-item" onclick="switchTab('lab')">
@@ -526,7 +526,7 @@
                 <p>Upload prescription • Fast doorstep delivery</p>
               </div>
             </div>
-            <span class="badge-tag badge-amber">Up to 15% Off</span>
+            <span class="badge-tag badge-amber" id="liveMedOfferBadge">Up to 15% Off</span>
           </a>
 
           <a href="#booking" class="quick-item" onclick="switchTab('appointment')">
@@ -584,14 +584,7 @@
               </div>
               <div class="field">
                 <label for="labTest">Selected Test / Package *</label>
-                <select id="labTest" required>
-                  <option value="Full Body Health Checkup (65+ Tests) — ₹1,299">Full Body Health Checkup (65+ Tests) — ₹1,299</option>
-                  <option value="Diabetes Care Panel (HbA1c + FBS) — ₹499">Diabetes Care Panel (HbA1c + FBS) — ₹499</option>
-                  <option value="Thyroid Profile (T3, T4, TSH) — ₹399">Thyroid Profile (T3, T4, TSH) — ₹399</option>
-                  <option value="Lipid &amp; Heart Screening — ₹549">Lipid &amp; Heart Screening — ₹549</option>
-                  <option value="Complete Blood Count (CBC) — ₹249">Complete Blood Count (CBC) — ₹249</option>
-                  <option value="Custom Doctor-Prescribed Tests">Custom Doctor-Prescribed Tests</option>
-                </select>
+                <select id="labTest" required></select>
               </div>
               <div class="field">
                 <label for="labMode">Collection Mode *</label>
@@ -626,40 +619,11 @@
             <div class="confirm-box" id="confirm-lab"></div>
           </form>
 
-          <!-- Side Package Quick Picker -->
+          <!-- Side Package Quick Picker (Dynamically populated from Dashboard / Google Sheets!) -->
           <div class="side-card">
             <h3>Popular Diagnostic Packages</h3>
-            <p style="font-size: 13px; color: var(--ink-500); margin-bottom: 14px;">Tap any package to auto-select it in the booking form.</p>
-            <div class="pkg-list">
-              <div class="pkg-item active" onclick="selectLabPkg(this, 'Full Body Health Checkup (65+ Tests) — ₹1,299')">
-                <div>
-                  <div class="pkg-name">Full Body Health Checkup</div>
-                  <div class="pkg-meta">65+ parameters • Fasting required • Same-day report</div>
-                </div>
-                <div class="pkg-price">₹1,299</div>
-              </div>
-              <div class="pkg-item" onclick="selectLabPkg(this, 'Diabetes Care Panel (HbA1c + FBS) — ₹499')">
-                <div>
-                  <div class="pkg-name">Diabetes Care Panel</div>
-                  <div class="pkg-meta">HbA1c, Fasting Sugar &amp; Urine Routine</div>
-                </div>
-                <div class="pkg-price">₹499</div>
-              </div>
-              <div class="pkg-item" onclick="selectLabPkg(this, 'Thyroid Profile (T3, T4, TSH) — ₹399')">
-                <div>
-                  <div class="pkg-name">Thyroid Profile (T3, T4, TSH)</div>
-                  <div class="pkg-meta">No fasting needed • Reports in 6 hours</div>
-                </div>
-                <div class="pkg-price">₹399</div>
-              </div>
-              <div class="pkg-item" onclick="selectLabPkg(this, 'Lipid &amp; Heart Screening — ₹549')">
-                <div>
-                  <div class="pkg-name">Lipid &amp; Heart Screening</div>
-                  <div class="pkg-meta">Cholesterol, Triglycerides, HDL/LDL ratio</div>
-                </div>
-                <div class="pkg-price">₹549</div>
-              </div>
-            </div>
+            <p style="font-size: 13px; color: var(--ink-500); margin-bottom: 14px;">Prices sync live from the Owner Dashboard. Tap any package to auto-select.</p>
+            <div class="pkg-list" id="livePkgList"></div>
           </div>
         </div>
 
@@ -727,7 +691,7 @@
               </div>
               <div class="pkg-item" style="cursor: default;">
                 <div>
-                  <div class="pkg-name">Up to 15% Off on Monthly Refills</div>
+                  <div class="pkg-name" id="liveMedOfferCard">Up to 15% Off on Monthly Refills</div>
                   <div class="pkg-meta">Special savings on chronic diabetes, BP &amp; cardiac prescriptions</div>
                 </div>
               </div>
@@ -833,62 +797,17 @@
         <p>From booking a lab test or uploading a prescription to getting confirmed care — everything happens smoothly with zero app downloads.</p>
       </div>
       <div class="grid-5">
-        <div class="card">
-          <div class="step-num">01</div>
-          <h4 style="margin-bottom: 6px;">Choose Service</h4>
-          <p style="font-size: 13.5px; color: var(--ink-500);">Pick Lab Test, Medicine Order, or Doctor Appointment.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">02</div>
-          <h4 style="margin-bottom: 6px;">Submit Form</h4>
-          <p style="font-size: 13.5px; color: var(--ink-500);">Fill details in 60 seconds with clear consent &amp; T&amp;C.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">03</div>
-          <h4 style="margin-bottom: 6px;">Instant Log</h4>
-          <p style="font-size: 13.5px; color: var(--ink-500);">Request reaches our clinic &amp; pharmacy desk immediately.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">04</div>
-          <h4 style="margin-bottom: 6px;">Quick Confirm</h4>
-          <p style="font-size: 13.5px; color: var(--ink-500);">Our team confirms slot, sample pickup, or bill on WhatsApp.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">05</div>
-          <h4 style="margin-bottom: 6px;">Care Delivered</h4>
-          <p style="font-size: 13.5px; color: var(--ink-500);">Same-day digital reports, genuine medicines, or priority OPD.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Why Choose Us -->
-  <section class="block" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Integrated Care Ecosystem</span>
-        <h2>Clinic, Pharmacy &amp; Diagnostics Under One Roof</h2>
-        <p>Designed for families who want reliable local care with transparent pricing and zero hassle.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <h3 style="margin-bottom: 8px; color: var(--teal-900);">Certified Diagnostic Lab</h3>
-          <p style="font-size: 14.5px; color: var(--ink-500);">Trained phlebotomists for hygienic home sample collection, accurate reporting, and digital WhatsApp report delivery.</p>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom: 8px; color: var(--teal-900);">Licensed Pharmacy &amp; Agency</h3>
-          <p style="font-size: 14.5px; color: var(--ink-500);">Batch-tracked authentic medicines with proper thermal/A4 GST billing and quick doorstep delivery for families &amp; seniors.</p>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom: 8px; color: var(--teal-900);">Dedicated Patient Support</h3>
-          <p style="font-size: 14.5px; color: var(--ink-500);">Direct call and WhatsApp coordination with real clinic staff — never stuck talking to confusing automated menus.</p>
-        </div>
+        <div class="card"><div class="step-num">01</div><h4 style="margin-bottom: 6px;">Choose Service</h4><p style="font-size: 13.5px; color: var(--ink-500);">Pick Lab Test, Medicine Order, or Doctor Appointment.</p></div>
+        <div class="card"><div class="step-num">02</div><h4 style="margin-bottom: 6px;">Submit Form</h4><p style="font-size: 13.5px; color: var(--ink-500);">Fill details in 60 seconds with clear consent &amp; T&amp;C.</p></div>
+        <div class="card"><div class="step-num">03</div><h4 style="margin-bottom: 6px;">Instant Log</h4><p style="font-size: 13.5px; color: var(--ink-500);">Request reaches our clinic &amp; pharmacy desk immediately.</p></div>
+        <div class="card"><div class="step-num">04</div><h4 style="margin-bottom: 6px;">Quick Confirm</h4><p style="font-size: 13.5px; color: var(--ink-500);">Our team confirms slot, sample pickup, or bill on WhatsApp.</p></div>
+        <div class="card"><div class="step-num">05</div><h4 style="margin-bottom: 6px;">Care Delivered</h4><p style="font-size: 13.5px; color: var(--ink-500);">Same-day digital reports, genuine medicines, or priority OPD.</p></div>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section class="block" id="faq">
+  <section class="block" id="faq" style="background: var(--surface); border-top: 1px solid var(--border);">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Common Questions</span>
@@ -896,21 +815,15 @@
       </div>
       <div class="faq-list">
         <div class="faq-item open">
-          <button class="faq-q" onclick="toggleFaq(this)">
-            <span>How does home sample collection for lab tests work?</span><span>+</span>
-          </button>
+          <button class="faq-q" onclick="toggleFaq(this)"><span>How does home sample collection for lab tests work?</span><span>+</span></button>
           <div class="faq-a">Once you submit the Lab Test form and accept the Terms &amp; Conditions, our lab coordinator confirms your morning/evening slot and sends a trained technician to your home. Digital reports are shared directly on WhatsApp.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" onclick="toggleFaq(this)">
-            <span>Do I need a doctor's prescription to order medicines?</span><span>+</span>
-          </button>
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Do I need a doctor's prescription to order medicines?</span><span>+</span></button>
           <div class="faq-a">Yes, for prescription-only medicines a valid doctor's prescription photo is required. Our licensed pharmacist verifies your prescription and confirms the exact bill amount before dispatch.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" onclick="toggleFaq(this)">
-            <span>How do I confirm my doctor appointment token?</span><span>+</span>
-          </button>
+          <button class="faq-q" onclick="toggleFaq(this)"><span>How do I confirm my doctor appointment token?</span><span>+</span></button>
           <div class="faq-a">Pick your preferred speciality, date, and time slot in the Appointment tab above. You will receive an instant reference ID, and our clinic desk confirms your priority OPD token via call or WhatsApp.</div>
         </div>
       </div>
@@ -921,10 +834,8 @@
   <footer>
     <div class="footer-grid">
       <div>
-        <div class="brand-name" style="color: #fff; font-size: 20px; margin-bottom: 8px;">PranaCare Healthcare</div>
-        <p style="font-size: 14px; color: #A9DDD4; max-width: 300px;">
-          Integrated Clinic, Licensed Pharmacy &amp; Diagnostic Lab serving families with trusted, transparent healthcare.
-        </p>
+        <div class="brand-name" id="liveBrandFooter" style="color: #fff; font-size: 20px; margin-bottom: 8px;">PranaCare Healthcare</div>
+        <p style="font-size: 14px; color: #A9DDD4; max-width: 300px;">Integrated Clinic, Licensed Pharmacy &amp; Diagnostic Lab serving families with trusted, transparent healthcare.</p>
       </div>
       <div>
         <h4>Services</h4>
@@ -940,13 +851,13 @@
       </div>
       <div>
         <h4>Clinic Desk</h4>
-        <a href="#booking">Mon – Sat: 8:00 AM – 9:00 PM</a>
-        <a href="#booking">Phone &amp; WhatsApp Support</a>
+        <a href="#booking" id="livePhoneFooter">+91 98765 43210</a>
+        <a href="./healthcare-admin.html" target="_blank">Owner Admin Dashboard ↗</a>
         <a href="#booking">Andhra Pradesh, India</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 PranaCare Healthcare (Live Preview Demo).</span>
+      <span>© 2026 PranaCare Healthcare (Live Synced Demo).</span>
       <span>Built by <a href="https://nithin-portfolio.ngiai.me" target="_blank" rel="noopener" style="display: inline; color: #5EEAD4; font-weight: 700;">NGI (Nithin Group of Industries)</a></span>
     </div>
   </footer>
@@ -963,12 +874,77 @@
   </div>
 
   <script>
-    // Default date inputs to today
+    const STORAGE_CONFIG = 'pranacare_live_config_v1';
+    const STORAGE_BOOKINGS = 'pranacare_bookings_v1';
+    const STORAGE_GAS = 'pranacare_gas_url_v1';
+
+    const DEFAULT_CONFIG = {
+      brand: 'PranaCare',
+      medOffer: 'Up to 15% Off',
+      hours: 'Open 8 AM – 9 PM',
+      phone: '+91 98765 43210',
+      labPackages: [
+        { name: 'Full Body Health Checkup (65+ Tests)', meta: '65+ parameters • Fasting required • Same-day report', price: 1299 },
+        { name: 'Diabetes Care Panel (HbA1c + FBS)', meta: 'HbA1c, Fasting Sugar & Urine Routine', price: 499 },
+        { name: 'Thyroid Profile (T3, T4, TSH)', meta: 'No fasting needed • Reports in 6 hours', price: 399 },
+        { name: 'Lipid & Heart Screening', meta: 'Cholesterol, Triglycerides, HDL/LDL ratio', price: 549 },
+        { name: 'Complete Blood Count (CBC)', meta: 'Fast 2-hour digital report', price: 249 }
+      ]
+    };
+
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('labDate').value = todayStr;
     document.getElementById('aptDate').value = todayStr;
 
-    // Tab switcher
+    function applyLiveConfig(cfg) {
+      if (!cfg) return;
+      document.getElementById('liveBrandNav').textContent = cfg.brand || 'PranaCare';
+      document.getElementById('liveBrandFooter').textContent = (cfg.brand || 'PranaCare') + ' Healthcare';
+      document.getElementById('liveHoursBadge').textContent = cfg.hours || 'Open 8 AM – 9 PM';
+      document.getElementById('liveMedOfferBadge').textContent = cfg.medOffer || 'Up to 15% Off';
+      document.getElementById('liveMedOfferCard').textContent = (cfg.medOffer || 'Up to 15% Off') + ' on Monthly Refills';
+      document.getElementById('livePhoneFooter').textContent = cfg.phone || '+91 98765 43210';
+
+      const pkgs = cfg.labPackages && cfg.labPackages.length ? cfg.labPackages : DEFAULT_CONFIG.labPackages;
+      const sel = document.getElementById('labTest');
+      sel.innerHTML = pkgs.map(p => `<option value="${p.name} — ₹${p.price}">${p.name} — ₹${p.price}</option>`).join('') +
+        '<option value="Custom Doctor-Prescribed Tests">Custom Doctor-Prescribed Tests</option>';
+
+      const list = document.getElementById('livePkgList');
+      list.innerHTML = pkgs.map((p, idx) => `
+        <div class="pkg-item ${idx===0?'active':''}" onclick="selectLabPkg(this, '${p.name.replace(/'/g,"\\'")} — ₹${p.price}')">
+          <div>
+            <div class="pkg-name">${p.name}</div>
+            <div class="pkg-meta">${p.meta}</div>
+          </div>
+          <div class="pkg-price">₹${p.price}</div>
+        </div>
+      `).join('');
+    }
+
+    async function syncFromCloud() {
+      const localCfg = JSON.parse(localStorage.getItem(STORAGE_CONFIG) || 'null') || DEFAULT_CONFIG;
+      applyLiveConfig(localCfg);
+      const gasUrl = localStorage.getItem(STORAGE_GAS) || '';
+      if (gasUrl) {
+        try {
+          const res = await fetch(gasUrl + '?action=getConfig');
+          const data = await res.json();
+          if (data && data.config) {
+            localStorage.setItem(STORAGE_CONFIG, JSON.stringify(data.config));
+            applyLiveConfig(data.config);
+          }
+        } catch (e) {}
+      }
+    }
+
+    // Real-time update if edited in Owner Dashboard in another tab
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_CONFIG && e.newValue) {
+        applyLiveConfig(JSON.parse(e.newValue));
+      }
+    });
+
     function switchTab(name) {
       ['lab', 'medicine', 'appointment'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('active', t === name);
@@ -976,21 +952,18 @@
       });
     }
 
-    // Lab package quick-select
     function selectLabPkg(el, val) {
       document.querySelectorAll('#panel-lab .pkg-item').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
       document.getElementById('labTest').value = val;
     }
 
-    // Appointment time slot picker
     function pickSlot(btn) {
       document.querySelectorAll('#slotGroup .choice-pill').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       document.getElementById('aptSlot').value = btn.textContent.trim();
     }
 
-    // Prescription image preview
     function previewRx(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1006,30 +979,55 @@
       box.style.display = 'flex';
     }
 
-    // Form submit simulation (hooks directly to Google Apps Script in production)
-    function handleSubmit(e, type) {
+    async function handleSubmit(e, type) {
       e.preventDefault();
       const codePrefix = type === 'lab' ? 'LAB' : type === 'medicine' ? 'MED' : 'APT';
       const ref = `${codePrefix}-2026-${Math.floor(1000 + Math.random() * 9000)}`;
       const box = document.getElementById('confirm-' + type);
+      let booking = { ref, status: 'Pending' };
       let summary = '';
+
       if (type === 'lab') {
-        summary = `<strong>Lab Test Request Confirmed (${ref})</strong><br/>Patient: ${document.getElementById('labName').value} • ${document.getElementById('labTest').value} (${document.getElementById('labMode').value}).<br/><span style="font-size:12.5px;">✓ Terms &amp; Conditions accepted • Logged to Clinic Google Sheet</span>`;
+        booking.type = 'Lab Test';
+        booking.name = document.getElementById('labName').value;
+        booking.phone = document.getElementById('labPhone').value;
+        booking.details = `${document.getElementById('labTest').value} (${document.getElementById('labMode').value}, ${document.getElementById('labDate').value}) [T&C Accepted]`;
+        summary = `<strong>Lab Test Request Confirmed (${ref})</strong><br/>Patient: ${booking.name} • ${booking.details}<br/><span style="font-size:12.5px;">✓ Synced to Owner Dashboard &amp; Google Sheet</span>`;
       } else if (type === 'medicine') {
-        summary = `<strong>Medicine Order Received (${ref})</strong><br/>Customer: ${document.getElementById('medName').value} • ${document.getElementById('medDelivery').value}.<br/><span style="font-size:12.5px;">✓ Pharmacist will verify &amp; confirm bill on WhatsApp • Logged to Pharmacy Google Sheet</span>`;
+        booking.type = 'Medicine Order';
+        booking.name = document.getElementById('medName').value;
+        booking.phone = document.getElementById('medPhone').value;
+        booking.details = `${document.getElementById('medDelivery').value} — ${document.getElementById('medList').value || 'Prescription uploaded'} (${document.getElementById('medArea').value})`;
+        summary = `<strong>Medicine Order Received (${ref})</strong><br/>Customer: ${booking.name} • ${booking.details}<br/><span style="font-size:12.5px;">✓ Synced to Pharmacy Dashboard &amp; Google Sheet</span>`;
       } else {
-        summary = `<strong>Appointment Slot Reserved (${ref})</strong><br/>Patient: ${document.getElementById('aptName').value} • ${document.getElementById('aptDept').value} on ${document.getElementById('aptDate').value} at ${document.getElementById('aptSlot').value}.<br/><span style="font-size:12.5px;">✓ Synced to Clinic OPD Google Sheet</span>`;
+        booking.type = 'Appointment';
+        booking.name = document.getElementById('aptName').value;
+        booking.phone = document.getElementById('aptPhone').value;
+        booking.details = `${document.getElementById('aptDept').value} on ${document.getElementById('aptDate').value} at ${document.getElementById('aptSlot').value}`;
+        summary = `<strong>Appointment Slot Reserved (${ref})</strong><br/>Patient: ${booking.name} • ${booking.details}<br/><span style="font-size:12.5px;">✓ Synced to Clinic OPD Dashboard &amp; Google Sheet</span>`;
       }
+
+      const existing = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '[]');
+      existing.unshift(booking);
+      localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(existing));
+
+      const gasUrl = localStorage.getItem(STORAGE_GAS) || '';
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'saveBooking', booking })
+          });
+        } catch (err) {}
+      }
+
       box.innerHTML = summary;
       box.classList.add('show');
     }
 
-    // FAQ accordion
-    function toggleFaq(btn) {
-      btn.parentElement.classList.toggle('open');
-    }
+    function toggleFaq(btn) { btn.parentElement.classList.toggle('open'); }
 
-    // Legal Modal
     const legalDocs = {
       terms: {
         title: 'Lab Test Terms & Conditions',
@@ -1049,11 +1047,12 @@
       document.getElementById('modalBody').innerHTML = legalDocs[key].body;
       document.getElementById('legalModal').classList.add('open');
     }
-    function closeModal() {
-      document.getElementById('legalModal').classList.remove('open');
-    }
+    function closeModal() { document.getElementById('legalModal').classList.remove('open'); }
 
-    // Subtle 3D Medical Helix + Floating Spheres in Hero (Three.js)
+    // Init live config
+    syncFromCloud();
+
+    // Subtle 3D Medical Helix in Hero
     (function initHero3D() {
       const canvas = document.getElementById('hero-canvas');
       if (!canvas || typeof THREE === 'undefined') return;
@@ -1062,35 +1061,23 @@
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
       camera.position.set(0, 0, 14);
-
       const group = new THREE.Group();
       scene.add(group);
-
-      // Clean double-helix geometric nodes
       const nodeGeo = new THREE.SphereGeometry(0.16, 16, 16);
       const matA = new THREE.MeshStandardMaterial({ color: 0x5eead4, roughness: 0.25, metalness: 0.2 });
       const matB = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3, metalness: 0.25 });
       const rungMat = new THREE.MeshBasicMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.24 });
-
       const count = 26;
       for (let i = 0; i < count; i++) {
         const t = i * 0.42;
         const y = (i - count / 2) * 0.48;
-        const x1 = Math.cos(t) * 2.1;
-        const z1 = Math.sin(t) * 2.1;
-        const x2 = Math.cos(t + Math.PI) * 2.1;
-        const z2 = Math.sin(t + Math.PI) * 2.1;
-
         const s1 = new THREE.Mesh(nodeGeo, matA);
-        s1.position.set(x1, y, z1);
+        s1.position.set(Math.cos(t) * 2.1, y, Math.sin(t) * 2.1);
         group.add(s1);
-
         const s2 = new THREE.Mesh(nodeGeo, matB);
-        s2.position.set(x2, y, z2);
+        s2.position.set(Math.cos(t + Math.PI) * 2.1, y, Math.sin(t + Math.PI) * 2.1);
         group.add(s2);
-
-        const rungGeo = new THREE.CylinderGeometry(0.025, 0.025, 4.2, 8);
-        const rung = new THREE.Mesh(rungGeo, rungMat);
+        const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 4.2, 8), rungMat);
         rung.position.set(0, y, 0);
         rung.rotation.z = Math.PI / 2;
         rung.rotation.y = -t;
@@ -1098,12 +1085,10 @@
       }
       group.position.set(4.2, 0, -2);
       group.rotation.z = 0.28;
-
       const light1 = new THREE.DirectionalLight(0xffffff, 1.3);
       light1.position.set(5, 8, 10);
       scene.add(light1);
       scene.add(new THREE.AmbientLight(0x88f7e8, 0.7));
-
       function resize() {
         const w = canvas.parentElement.clientWidth;
         const h = canvas.parentElement.clientHeight;
@@ -1113,10 +1098,8 @@
       }
       resize();
       window.addEventListener('resize', resize);
-
-      let raf;
       function animate() {
-        raf = requestAnimationFrame(animate);
+        requestAnimationFrame(animate);
         group.rotation.y += 0.0045;
         renderer.render(scene, camera);
       }
