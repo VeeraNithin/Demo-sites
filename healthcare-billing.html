@@ -15,18 +15,14 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-soft: #f0fdfa;
-      --accent: #d97706;
+      --amber: #d97706;
       --danger: #dc2626;
       --nav-bg: #0f172a;
       --radius: 12px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100%;
@@ -58,828 +54,256 @@
       width: 100%;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0;
     }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .dept-switcher {
-      display: flex;
-      background: #1e293b;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 4px;
-      flex-shrink: 0;
+      display: flex; background: #1e293b; padding: 3px; border-radius: 10px; gap: 4px; flex-shrink: 0;
     }
-
     .dept-btn {
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      border: none; background: transparent; color: #cbd5e1; padding: 6px 12px;
+      border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
+    .dept-btn.active { background: var(--primary); color: #fff; }
 
-    .dept-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.35);
-    }
-
-    .top-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
+    .top-pills { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(16, 185, 129, 0.16);
-      color: #a7f3d0;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15); background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+    .pill-sync { background: rgba(59, 130, 246, 0.18); color: #bfdbfe; }
 
-    .pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #34d399;
-      flex-shrink: 0;
-    }
-
-    .pill-sync {
-      background: rgba(59, 130, 246, 0.18);
-      color: #bfdbfe;
-    }
-
-    /* MAIN POS WORKSPACE */
+    /* MAIN WORKSPACE */
     .pos-layout {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
-      gap: 12px;
-      padding: 12px;
+      flex: 1; min-height: 0; width: 100%;
+      display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+      gap: 12px; padding: 12px;
     }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
     }
 
-    /* LEFT POS PANEL */
-    .pos-left {
-      padding: 12px;
-      gap: 10px;
-    }
+    .pos-left { padding: 12px; gap: 10px; }
 
-    /* SCAN & ACTION BAR */
+    /* SCAN BAR */
     .scan-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
-      gap: 8px;
-      align-items: center;
-      position: relative;
-      flex-shrink: 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 8px; align-items: center; position: relative; flex-shrink: 0;
     }
-
-    .scan-input-wrap {
-      position: relative;
-      min-width: 0;
-      width: 100%;
-    }
-
+    .scan-input-wrap { position: relative; min-width: 0; width: 100%; }
     .scan-input {
-      width: 100%;
-      height: 42px;
-      padding: 0 12px 0 36px;
-      border: 2px solid var(--primary);
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink);
-      background: var(--primary-soft);
-      outline: none;
+      width: 100%; height: 42px; padding: 0 12px 0 36px; border: 2px solid var(--primary);
+      border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--ink);
+      background: var(--primary-soft); outline: none;
     }
-
-    .scan-input:focus {
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
-    }
-
-    .scan-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      pointer-events: none;
-    }
+    .scan-input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16); }
+    .scan-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
 
     .suggest-box {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      z-index: 50;
-      max-height: 220px;
-      overflow-y: auto;
-      display: none;
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      z-index: 50; max-height: 240px; overflow-y: auto; display: none;
     }
-
-    .suggest-box.open {
-      display: block;
-    }
-
+    .suggest-box.open { display: block; }
     .suggest-item {
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 13px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 13px;
     }
-
     .suggest-item:last-child { border-bottom: none; }
     .suggest-item:hover { background: var(--primary-soft); }
+    .suggest-meta { font-size: 11px; color: var(--muted); }
 
-    .suggest-meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .tag-exp { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+    .tag-near { background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+    .tag-stk { background: #e2e8f0; color: #334155; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+    .tag-low { background: #ffedd5; color: #c2410c; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
 
     .btn {
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      white-space: nowrap;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      height: 42px; padding: 0 12px; border-radius: 10px; border: none; font-size: 12.5px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 5px; white-space: nowrap;
     }
-
     .btn:active { transform: scale(0.97); }
     .btn-amber { background: #f59e0b; color: #fff; }
     .btn-slate { background: #1e293b; color: #fff; }
     .btn-outline { background: #fff; color: var(--ink); border: 1.5px solid #cbd5e1; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-ghost-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
 
     /* CUSTOMER ROW */
     .cust-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
-      gap: 8px;
-      align-items: center;
-      flex-shrink: 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
+      gap: 8px; align-items: center; flex-shrink: 0;
     }
-
     .field-input, .field-select {
-      width: 100%;
-      min-width: 0;
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--ink);
-      background: #fff;
-      outline: none;
+      width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 13px; color: var(--ink); background: #fff; outline: none;
     }
-
-    .field-input:focus, .field-select:focus {
-      border-color: var(--primary);
-    }
-
-    .source-group {
-      display: flex;
-      background: #f1f5f9;
-      padding: 3px;
-      border-radius: 8px;
-      gap: 3px;
-    }
-
+    .source-group { display: flex; background: #f1f5f9; padding: 3px; border-radius: 8px; gap: 3px; }
     .src-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      border: none; background: transparent; color: var(--muted); padding: 5px 9px;
+      border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-
-    .src-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
+    .src-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
     .visit-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 2px 8px;
-      border-radius: 999px;
-      display: none;
-      margin-top: -4px;
-      align-self: flex-start;
+      font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+      padding: 2px 8px; border-radius: 999px; display: none; margin-top: -4px; align-self: flex-start;
     }
 
-    /* CART TABLE */
+    /* CART */
     .cart-box {
-      flex: 1;
-      min-height: 150px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      background: #fff;
+      flex: 1; min-height: 150px; border: 1px solid var(--border); border-radius: 10px;
+      overflow-y: auto; overflow-x: hidden; background: #fff;
     }
-
-    .cart-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
+    .cart-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .cart-table th {
-      position: sticky;
-      top: 0;
-      background: #f8fafc;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 8px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      z-index: 2;
+      position: sticky; top: 0; background: #f8fafc; color: var(--muted); font-size: 11px;
+      font-weight: 700; text-transform: uppercase; padding: 8px; border-bottom: 1px solid var(--border); text-align: left; z-index: 2;
     }
+    .cart-table td { padding: 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; vertical-align: middle; word-wrap: break-word; }
 
-    .cart-table td {
-      padding: 8px 8px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 13px;
-      vertical-align: middle;
-      word-wrap: break-word;
-    }
-
-    .col-item { width: 42%; }
+    .col-item { width: 43%; }
     .col-qty { width: 22%; text-align: center !important; }
-    .col-rate { width: 14%; text-align: right !important; }
+    .col-rate { width: 13%; text-align: right !important; }
     .col-amt { width: 15%; text-align: right !important; font-weight: 700; }
     .col-del { width: 7%; text-align: center !important; }
 
-    .item-name {
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.25;
-    }
+    .item-name { font-weight: 600; line-height: 1.25; }
+    .item-sub { font-size: 11px; color: var(--muted); }
 
-    .item-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .qty-ctrl {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      overflow: hidden;
-      background: #fff;
-    }
-
-    .qty-btn {
-      width: 24px;
-      height: 26px;
-      border: none;
-      background: #f8fafc;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      color: var(--ink);
-    }
-
-    .qty-val {
-      min-width: 24px;
-      text-align: center;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .del-btn {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 15px;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-
+    .qty-ctrl { display: inline-flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden; }
+    .qty-btn { width: 24px; height: 26px; border: none; background: #f8fafc; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .qty-val { min-width: 24px; text-align: center; font-size: 12.5px; font-weight: 700; }
+    .del-btn { border: none; background: transparent; color: #94a3b8; font-size: 15px; cursor: pointer; }
     .del-btn:hover { color: var(--danger); }
+    .empty-cart { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
 
-    .empty-cart {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    /* CHECKOUT FOOTER */
+    /* CHECKOUT */
     .checkout-bar {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
-
-    .pay-controls {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .mini-label {
-      display: block;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 3px;
-      text-transform: uppercase;
-    }
-
+    .pay-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .mini-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
     .change-box {
-      height: 36px;
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      border-radius: 8px;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      font-weight: 700;
-      font-size: 13px;
+      height: 36px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-weight: 700; font-size: 13px;
     }
-
     .total-action-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 6px;
-      border-top: 1px dashed #cbd5e1;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 6px; border-top: 1px dashed #cbd5e1;
     }
-
-    .grand-wrap {
-      min-width: 0;
-    }
-
-    .grand-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .grand-amt {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-
-    .action-btns {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
+    .grand-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .grand-amt { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .action-btns { display: flex; gap: 8px; align-items: center; }
     .btn-print-big {
-      height: 44px;
-      padding: 0 18px;
-      font-size: 14px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+      height: 44px; padding: 0 18px; font-size: 14px; border-radius: 10px;
+      background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
     }
 
-    /* RIGHT LIVE PREVIEW PANEL */
-    .pos-right {
-      padding: 12px;
-      gap: 10px;
-      background: #f8fafc;
-    }
-
-    .preview-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .preview-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .size-tabs {
-      display: flex;
-      gap: 4px;
-      background: #e2e8f0;
-      padding: 3px;
-      border-radius: 8px;
-    }
-
-    .size-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .size-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    }
-
-    .receipt-stage {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 8px 4px;
-    }
-
+    /* RIGHT PREVIEW */
+    .pos-right { padding: 12px; gap: 10px; background: #f8fafc; }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .preview-title { font-size: 13px; font-weight: 700; }
+    .size-tabs { display: flex; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 8px; }
+    .size-btn { border: none; background: transparent; color: #475569; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .size-btn.active { background: #fff; color: var(--primary); }
+    .receipt-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; padding: 8px 4px; }
     .receipt-paper {
-      width: 100%;
-      max-width: 280px;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-      padding: 14px 12px;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 11.5px;
-      line-height: 1.4;
-      color: #000;
-      border-radius: 4px;
+      width: 100%; max-width: 280px; background: #fff; border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); padding: 14px 12px;
+      font-family: "Courier New", Courier, monospace; font-size: 11.5px; line-height: 1.4; color: #000; border-radius: 4px;
     }
-
     .receipt-paper.size-80 { max-width: 330px; font-size: 12px; }
     .receipt-paper.size-a4 { max-width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; padding: 16px; }
-
     .rc-center { text-align: center; }
     .rc-bold { font-weight: 700; }
     .rc-line { border-top: 1px dashed #334155; margin: 7px 0; }
     .rc-row { display: flex; justify-content: space-between; gap: 6px; }
-
-    .preview-foot {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      flex-shrink: 0;
-    }
+    .preview-foot { font-size: 11px; color: var(--muted); text-align: center; flex-shrink: 0; }
 
     /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-
     .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 90vh;
-      overflow-y: auto;
+      width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
     }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
     .modal-head h3 { font-size: 16px; font-weight: 700; }
-    .close-x {
-      border: none;
-      background: #f1f5f9;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .device-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .badge-ok {
-      background: #dcfce7;
-      color: #166534;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
-    .badge-info {
-      background: #e0f2fe;
-      color: #075985;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
+    .close-x { border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .device-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+    .badge-ok { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .badge-info { background: #e0f2fe; color: #075985; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
 
     .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #0f172a;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 200;
-      max-width: 92vw;
-      text-align: center;
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease;
+      z-index: 200; max-width: 92vw; text-align: center;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* MOBILE & TABLET RESPONSIVE FIX */
     @media (max-width: 960px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-        overflow-x: hidden;
-      }
-
-      .topbar {
-        flex-wrap: wrap;
-        padding: 10px 10px;
-        gap: 8px;
-      }
-
-      .brand {
-        flex: 1 1 auto;
-      }
-
-      .top-pills {
-        flex-shrink: 0;
-      }
-
-      .dept-switcher {
-        order: 3;
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .dept-btn {
-        padding: 8px 6px;
-        font-size: 12px;
-        text-align: center;
-      }
-
-      .pos-layout {
-        grid-template-columns: 1fr;
-        padding: 10px;
-        gap: 12px;
-        height: auto;
-      }
-
-      .panel {
-        overflow: visible;
-      }
-
-      .scan-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .scan-input-wrap {
-        grid-column: 1 / -1;
-      }
-
-      .scan-row .btn {
-        width: 100%;
-        padding: 0 8px;
-        font-size: 12px;
-        height: 38px;
-      }
-
-      .cust-row {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .source-group {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .src-btn {
-        text-align: center;
-        padding: 7px 4px;
-      }
-
-      .cart-box {
-        max-height: 260px;
-      }
-
+      body { height: auto; min-height: 100vh; overflow-y: auto; }
+      .topbar { flex-wrap: wrap; padding: 10px; gap: 8px; }
+      .brand { flex: 1 1 auto; }
+      .dept-switcher { order: 3; width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+      .dept-btn { padding: 8px 6px; text-align: center; }
+      .pos-layout { grid-template-columns: 1fr; padding: 10px; gap: 12px; height: auto; }
+      .panel { overflow: visible; }
+      .scan-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .scan-input-wrap { grid-column: 1 / -1; }
+      .scan-row .btn { width: 100%; padding: 0 8px; font-size: 12px; height: 38px; }
+      .cust-row { grid-template-columns: 1fr 1fr; }
+      .source-group { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .src-btn { text-align: center; padding: 7px 4px; }
+      .cart-box { max-height: 260px; }
       .col-item { width: 40%; }
       .col-qty { width: 24%; }
       .col-rate { display: none; }
       .col-amt { width: 24%; }
       .col-del { width: 12%; }
-
-      .pay-controls {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .total-action-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .grand-wrap {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-      }
-
-      .action-btns {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        width: 100%;
-      }
-
-      .btn-print-big {
-        width: 100%;
-      }
-
-      .receipt-stage {
-        max-height: none;
-        overflow: visible;
-      }
+      .pay-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .total-action-row { flex-direction: column; align-items: stretch; }
+      .grand-wrap { display: flex; justify-content: space-between; align-items: baseline; }
+      .action-btns { display: grid; grid-template-columns: auto 1fr; width: 100%; }
+      .btn-print-big { width: 100%; }
+      .receipt-stage { overflow: visible; }
     }
 
     @media print {
       body * { visibility: hidden; }
       #receipt-paper, #receipt-paper * { visibility: visible; }
-      #receipt-paper {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        max-width: 100% !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
+      #receipt-paper { position: fixed; top: 0; left: 0; width: 100%; max-width: 100% !important; border: none !important; box-shadow: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">+</div>
       <div class="brand-text">
         <div class="brand-title" id="store-title">Sri Sai Medical &amp; Pharmacy</div>
-        <div class="brand-sub" id="store-sub">Fast Cashier POS • Offline Ready</div>
+        <div class="brand-sub" id="store-sub">Fast Cashier POS • Auto Stock Deduct</div>
       </div>
     </div>
 
-    <div class="dept-switcher" role="tablist" aria-label="Department">
-      <button class="dept-btn active" data-dept="pharmacy" onclick="switchDept('pharmacy')">💊 Pharmacy</button>
-      <button class="dept-btn" data-dept="clinic" onclick="switchDept('clinic')">🩺 Clinic</button>
-      <button class="dept-btn" data-dept="agency" onclick="switchDept('agency')">📦 Agency GST</button>
+    <div class="dept-switcher">
+      <button class="dept-btn active" data-dept="pharmacy" onclick="switchDept('pharmacy')">💊 Pharmacy (Retail)</button>
+      <button class="dept-btn" data-dept="agency" onclick="switchDept('agency')">📦 Agency (GST B2B)</button>
     </div>
 
     <div class="top-pills">
@@ -887,36 +311,26 @@
         <span class="pill-dot"></span>
         <span id="device-pill-text">Devices: Ready</span>
       </button>
-      <span class="pill-btn pill-sync" id="sync-pill" title="Live sync with Owner Admin">⚡ Live Sync</span>
+      <span class="pill-btn pill-sync">⚡ Live Sync</span>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
   <main class="pos-layout">
-    <!-- LEFT: BILLING COUNTER -->
     <section class="panel pos-left">
-      <!-- SCAN / SEARCH BAR -->
       <div class="scan-row">
         <div class="scan-input-wrap">
           <span class="scan-icon">🔍</span>
-          <input
-            type="text"
-            id="scan-input"
-            class="scan-input"
-            placeholder="Scan barcode or type medicine name..."
-            autocomplete="off"
-          />
+          <input type="text" id="scan-input" class="scan-input" placeholder="Scan barcode or type medicine name..." autocomplete="off" />
           <div id="suggest-box" class="suggest-box"></div>
         </div>
-        <button class="btn btn-amber" onclick="demoScan()" title="Quick Demo Scan">⚡ Demo Scan</button>
-        <button class="btn btn-slate" onclick="openCameraScanner()" title="Scan with Camera">📷 Scan</button>
-        <button class="btn btn-outline" onclick="openManualModal()" title="Add Manual Item">✍️ Manual</button>
+        <button class="btn btn-amber" onclick="demoScan()">⚡ Demo Scan</button>
+        <button class="btn btn-slate" onclick="openCameraScanner()">📷 Scan</button>
+        <button class="btn btn-outline" onclick="openManualModal()">✍️ Manual</button>
       </div>
 
-      <!-- CUSTOMER BAR -->
       <div class="cust-row">
         <input type="tel" id="cust-phone" class="field-input" placeholder="Customer Phone (auto-fill)" oninput="lookupCustomerByPhone()" />
-        <input type="text" id="cust-name" class="field-input" placeholder="Customer / Patient Name" value="Walk-in Customer" />
+        <input type="text" id="cust-name" class="field-input" placeholder="Customer Name" value="Walk-in Customer" />
         <div class="source-group">
           <button type="button" class="src-btn active" data-src="Walk-in" onclick="setSource('Walk-in')">Walk-in</button>
           <button type="button" class="src-btn" data-src="Online" onclick="setSource('Online')">Online</button>
@@ -925,12 +339,11 @@
       </div>
       <div id="visit-badge" class="visit-badge"></div>
 
-      <!-- CART -->
       <div class="cart-box">
         <table class="cart-table">
           <thead>
             <tr>
-              <th class="col-item">Item</th>
+              <th class="col-item">Item / Batch / Exp</th>
               <th class="col-qty">Qty</th>
               <th class="col-rate">Rate</th>
               <th class="col-amt">Total</th>
@@ -941,7 +354,6 @@
         </table>
       </div>
 
-      <!-- CHECKOUT & PRINT -->
       <div class="checkout-bar">
         <div class="pay-controls">
           <div>
@@ -980,7 +392,6 @@
       </div>
     </section>
 
-    <!-- RIGHT: LIVE RECEIPT PREVIEW -->
     <aside class="panel pos-right">
       <div class="preview-head">
         <div class="preview-title">Live Receipt Preview</div>
@@ -990,18 +401,16 @@
           <button class="size-btn" data-size="a4" onclick="setPaperSize('a4')">A4 GST</button>
         </div>
       </div>
-
       <div class="receipt-stage">
         <div id="receipt-paper" class="receipt-paper"></div>
       </div>
-
       <div class="preview-foot">
-        Press <strong>F2</strong> for instant print • Zero-popup silent print active in Desktop App
+        Press <strong>F2</strong> for instant print • Stock auto-deducts on every bill
       </div>
     </aside>
   </main>
 
-  <!-- MANUAL ITEM MODAL -->
+  <!-- MANUAL MODAL -->
   <div id="manual-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
@@ -1009,8 +418,8 @@
         <button class="close-x" onclick="closeModal('manual-modal')">×</button>
       </div>
       <div>
-        <label class="mini-label">Medicine / Service Name</label>
-        <input type="text" id="man-name" class="field-input" placeholder="e.g. Dolo 650 / BP Check" />
+        <label class="mini-label">Medicine / Item Name</label>
+        <input type="text" id="man-name" class="field-input" placeholder="e.g. Dolo 650 Strip" />
       </div>
       <div class="form-grid-2">
         <div>
@@ -1018,7 +427,7 @@
           <input type="number" id="man-rate" class="field-input" placeholder="50" min="0" step="0.01" />
         </div>
         <div>
-          <label class="mini-label">Quantity</label>
+          <label class="mini-label">Qty</label>
           <input type="number" id="man-qty" class="field-input" value="1" min="1" />
         </div>
       </div>
@@ -1033,15 +442,15 @@
           </select>
         </div>
         <div>
-          <label class="mini-label">Batch / Code (Optional)</label>
-          <input type="text" id="man-code" class="field-input" placeholder="AUTO" />
+          <label class="mini-label">Batch / Expiry</label>
+          <input type="text" id="man-batch" class="field-input" placeholder="e.g. B26A" />
         </div>
       </div>
       <button class="btn btn-primary" style="width:100%" onclick="addManualItem()">Add to Bill</button>
     </div>
   </div>
 
-  <!-- CAMERA SCANNER MODAL -->
+  <!-- CAMERA MODAL -->
   <div id="camera-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
@@ -1050,7 +459,7 @@
       </div>
       <div id="qr-reader" style="width:100%; border-radius:10px; overflow:hidden;"></div>
       <div style="font-size:12px; color:var(--muted); text-align:center;">
-        Point camera at any medicine barcode. Scanned items auto-add to the bill.
+        Point camera at any medicine barcode to auto-add to bill.
       </div>
     </div>
   </div>
@@ -1067,12 +476,12 @@
           <div style="font-weight:700">USB / Bluetooth Barcode Scanner</div>
           <div class="item-sub" id="usb-status-sub">Listening for HID scanner input...</div>
         </div>
-        <span class="badge-ok" id="usb-badge">Ready</span>
+        <span class="badge-ok">Ready</span>
       </div>
       <div class="device-item">
         <div>
           <div style="font-weight:700">Mobile / Webcam Scanner</div>
-          <div class="item-sub">Built-in live barcode reader</div>
+          <div class="item-sub">Built-in live camera reader</div>
         </div>
         <span class="badge-ok">Available</span>
       </div>
@@ -1085,8 +494,8 @@
       </div>
       <div class="device-item">
         <div>
-          <div style="font-weight:700">Owner Admin Live Sync</div>
-          <div class="item-sub" id="catalog-count-sub">0 medicines synced</div>
+          <div style="font-weight:700">Owner Inventory Live Sync</div>
+          <div class="item-sub" id="catalog-count-sub">0 batches synced</div>
         </div>
         <span class="badge-ok">Live</span>
       </div>
@@ -1104,45 +513,20 @@
     };
 
     const DEFAULT_STORES = {
-      pharmacy: {
-        name: 'Sri Sai Medical & Pharmacy',
-        address: 'Main Road, Kakinada, AP - 533001',
-        phone: '+91 98480 12345',
-        gstin: '37AABCS1429B1Z5',
-        dl: 'DL-AP/KKD/20B-4412',
-        prefix: 'PHM'
-      },
-      clinic: {
-        name: 'Sri Sai Multi-Specialty Clinic',
-        address: 'Main Road, Kakinada, AP - 533001',
-        phone: '+91 98480 12345',
-        gstin: '37AABCS1429B1Z5',
-        dl: 'REG-AP/KKD/CLN-882',
-        prefix: 'CLN'
-      },
-      agency: {
-        name: 'Sri Sai Pharma Distributors (Agency)',
-        address: 'Pharma Market, Kakinada, AP - 533001',
-        phone: '+91 98480 12345',
-        gstin: '37AABCS1429B1Z5',
-        dl: 'DL-AP/KKD/20B-9901',
-        prefix: 'AGN'
-      }
+      pharmacy: { name: 'Sri Sai Medical & Pharmacy', address: 'Main Road, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-4412', prefix: 'PHM' },
+      agency: { name: 'Sri Sai Pharma Distributors', address: 'Pharma Market, Kakinada, AP - 533001', phone: '+91 98480 12345', gstin: '37AABCS1429B1Z5', dl: 'DL-AP/KKD/20B-9901', prefix: 'AGN' }
     };
 
     const DEFAULT_INVENTORY = [
-      { code: 'MED1001', name: 'Dolo 650mg Strip (15s)', dept: 'pharmacy', rate: 34, gst: 12, batch: 'DL26A' },
-      { code: 'MED1002', name: 'Azithral 500mg (5s)', dept: 'pharmacy', rate: 132, gst: 12, batch: 'AZ99K' },
-      { code: 'MED1003', name: 'Pan-D Capsule Strip (15s)', dept: 'pharmacy', rate: 199, gst: 12, batch: 'PD41M' },
-      { code: 'MED1004', name: 'Augmentin 625 Duo (10s)', dept: 'pharmacy', rate: 223, gst: 12, batch: 'AG12C' },
-      { code: 'MED1005', name: 'Shelcal 500mg (15s)', dept: 'pharmacy', rate: 144, gst: 12, batch: 'SH08P' },
-      { code: 'CLN201', name: 'General Doctor Consultation', dept: 'clinic', rate: 300, gst: 0, batch: 'OPD' },
-      { code: 'CLN202', name: 'Complete Blood Count (CBC)', dept: 'clinic', rate: 350, gst: 0, batch: 'LAB' },
-      { code: 'CLN203', name: '12-Lead Digital ECG', dept: 'clinic', rate: 250, gst: 0, batch: 'ECG' },
-      { code: 'CLN204', name: 'Blood Sugar (FBS / PPBS)', dept: 'clinic', rate: 120, gst: 0, batch: 'LAB' },
-      { code: 'AGN301', name: 'Dolo 650 Box (20 Strips)', dept: 'agency', rate: 560, gst: 12, batch: 'WH-26A' },
-      { code: 'AGN302', name: 'Pan-D Box (10 Strips)', dept: 'agency', rate: 1620, gst: 12, batch: 'WH-41M' },
-      { code: 'AGN303', name: 'Surgical Gloves Box (100s)', dept: 'agency', rate: 480, gst: 12, batch: 'SG-88B' }
+      { code: 'MED1001', name: 'Dolo 650mg Strip (15s)', dept: 'pharmacy', rate: 34, gst: 12, batch: 'DL26A', expiry: '2027-08', stock: 120 },
+      { code: 'MED1002', name: 'Azithral 500mg (5s)', dept: 'pharmacy', rate: 132, gst: 12, batch: 'AZ99K', expiry: '2027-02', stock: 8 },
+      { code: 'MED1003', name: 'Pan-D Capsule Strip (15s)', dept: 'pharmacy', rate: 199, gst: 12, batch: 'PD41M', expiry: '2027-01', stock: 45 },
+      { code: 'MED1004', name: 'Augmentin 625 Duo (10s)', dept: 'pharmacy', rate: 223, gst: 12, batch: 'AG12C', expiry: '2026-11', stock: 6 },
+      { code: 'MED1005', name: 'Shelcal 500mg (15s)', dept: 'pharmacy', rate: 144, gst: 12, batch: 'SH08P', expiry: '2028-04', stock: 60 },
+      { code: 'MED1006', name: 'Montair LC (10s)', dept: 'pharmacy', rate: 185, gst: 12, batch: 'ML25E', expiry: '2027-06', stock: 30 },
+      { code: 'AGN301', name: 'Dolo 650 Box (20 Strips)', dept: 'agency', rate: 560, gst: 12, batch: 'WH-26A', expiry: '2027-09', stock: 40 },
+      { code: 'AGN302', name: 'Pan-D Box (10 Strips)', dept: 'agency', rate: 1620, gst: 12, batch: 'WH-41M', expiry: '2027-03', stock: 15 },
+      { code: 'AGN303', name: 'Surgical Gloves Box (100s)', dept: 'agency', rate: 480, gst: 12, batch: 'SG-88B', expiry: '2028-10', stock: 22 }
     ];
 
     let currentDept = 'pharmacy';
@@ -1157,19 +541,19 @@
     let lastKeyTime = 0;
     let fastKeyCount = 0;
 
-    function safeRead(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
+    function safeRead(key, fb) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function safeWrite(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function escapeAttr(s) { return String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
-    function safeWrite(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {}
+    function expiryStatus(expStr) {
+      if (!expStr || !/^\d{4}-\d{2}/.test(expStr)) return 'ok';
+      const [y, m] = expStr.split('-').map(Number);
+      const expDate = new Date(y, m, 0);
+      const days = Math.ceil((expDate - new Date()) / 86400000);
+      if (days < 0) return 'expired';
+      if (days <= 90) return 'near';
+      return 'ok';
     }
 
     function loadSharedData() {
@@ -1185,8 +569,7 @@
       }
       bills = safeRead(KEYS.BILLS, []);
       if (!Array.isArray(bills)) bills = [];
-
-      document.getElementById('catalog-count-sub').textContent = inventory.length + ' medicines/items synced';
+      document.getElementById('catalog-count-sub').textContent = inventory.length + ' batches synced';
       updateStoreHeader();
       renderReceipt();
     }
@@ -1196,35 +579,27 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function beep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 1050;
-        gain.gain.value = 0.06;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.08);
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 1050; g.gain.value = 0.06;
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.08);
       } catch (e) {}
     }
 
     function updateStoreHeader() {
       const st = stores[currentDept] || DEFAULT_STORES[currentDept];
       document.getElementById('store-title').textContent = st.name;
-      document.getElementById('store-sub').textContent = `${currentDept.toUpperCase()} Counter • GSTIN: ${st.gstin}`;
+      document.getElementById('store-sub').textContent = `${currentDept.toUpperCase()} • GSTIN: ${st.gstin}`;
     }
 
     function switchDept(dept) {
       currentDept = dept;
-      document.querySelectorAll('.dept-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.dept === dept);
-      });
+      document.querySelectorAll('.dept-btn').forEach(b => b.classList.toggle('active', b.dataset.dept === dept));
       updateStoreHeader();
       renderReceipt();
       document.getElementById('scan-input').focus();
@@ -1232,36 +607,35 @@
 
     function setSource(src) {
       orderSource = src;
-      document.querySelectorAll('.src-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.src === src);
-      });
+      document.querySelectorAll('.src-btn').forEach(b => b.classList.toggle('active', b.dataset.src === src));
       renderReceipt();
     }
 
     function setPaperSize(size) {
       paperSize = size;
-      document.querySelectorAll('.size-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.size === size);
-      });
-      const paper = document.getElementById('receipt-paper');
-      paper.className = 'receipt-paper' + (size === '80' ? ' size-80' : size === 'a4' ? ' size-a4' : '');
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', b.dataset.size === size));
+      document.getElementById('receipt-paper').className = 'receipt-paper' + (size === '80' ? ' size-80' : size === 'a4' ? ' size-a4' : '');
       renderReceipt();
     }
 
     function addToCart(item, qty = 1) {
-      const existing = cart.find(c => c.code === item.code && c.name === item.name);
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        cart.push({
-          code: item.code || 'MAN-' + Date.now().toString().slice(-4),
-          name: item.name,
-          rate: Number(item.rate) || 0,
-          gst: Number(item.gst) || 0,
-          batch: item.batch || '',
-          qty: qty
-        });
+      const expSt = expiryStatus(item.expiry);
+      if (expSt === 'expired') {
+        showToast(`⛔ EXPIRED WARNING: ${item.name} (Exp ${item.expiry})!`);
+      } else if (expSt === 'near') {
+        showToast(`⚠️ Near Expiry: ${item.name} (Exp ${item.expiry})`);
       }
+      const existing = cart.find(c => c.code === item.code && c.batch === (item.batch || ''));
+      if (existing) existing.qty += qty;
+      else cart.push({
+        code: item.code || 'MAN-' + Date.now().toString().slice(-4),
+        name: item.name,
+        rate: Number(item.rate) || 0,
+        gst: Number(item.gst) || 0,
+        batch: item.batch || '',
+        expiry: item.expiry || '',
+        qty
+      });
       beep();
       renderCart();
       recalcTotals();
@@ -1271,22 +645,14 @@
       if (!cart[idx]) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      renderCart();
-      recalcTotals();
+      renderCart(); recalcTotals();
     }
-
-    function removeCartItem(idx) {
-      cart.splice(idx, 1);
-      renderCart();
-      recalcTotals();
-    }
-
+    function removeCartItem(idx) { cart.splice(idx, 1); renderCart(); recalcTotals(); }
     function clearCart() {
       cart = [];
       document.getElementById('disc-pct').value = 0;
       document.getElementById('cash-given').value = '';
-      renderCart();
-      recalcTotals();
+      renderCart(); recalcTotals();
       document.getElementById('scan-input').focus();
     }
 
@@ -1297,12 +663,13 @@
         return;
       }
       tbody.innerHTML = cart.map((item, idx) => {
-        const lineTotal = item.rate * item.qty;
+        const expSt = expiryStatus(item.expiry);
+        const badge = expSt === 'expired' ? `<span class="tag-exp">EXP ${item.expiry}</span>` : expSt === 'near' ? `<span class="tag-near">EXP ${item.expiry}</span>` : '';
         return `
           <tr>
             <td class="col-item">
-              <div class="item-name">${escapeHtml(item.name)}</div>
-              <div class="item-sub">${escapeHtml(item.code)}${item.batch ? ' • ' + escapeHtml(item.batch) : ''} • ₹${item.rate.toFixed(2)}</div>
+              <div class="item-name">${escapeHtml(item.name)}${badge}</div>
+              <div class="item-sub">${escapeHtml(item.batch || item.code)} • GST ${item.gst}% • ₹${item.rate.toFixed(2)}</div>
             </td>
             <td class="col-qty">
               <div class="qty-ctrl">
@@ -1312,22 +679,19 @@
               </div>
             </td>
             <td class="col-rate">₹${item.rate.toFixed(2)}</td>
-            <td class="col-amt">₹${lineTotal.toFixed(2)}</td>
-            <td class="col-del"><button class="del-btn" onclick="removeCartItem(${idx})" title="Remove">✕</button></td>
+            <td class="col-amt">₹${(item.rate * item.qty).toFixed(2)}</td>
+            <td class="col-del"><button class="del-btn" onclick="removeCartItem(${idx})">✕</button></td>
           </tr>
         `;
       }).join('');
     }
 
     function computeNumbers() {
-      let gross = 0;
-      let gstAmt = 0;
+      let gross = 0, gstAmt = 0;
       cart.forEach(item => {
         const line = item.rate * item.qty;
         gross += line;
-        if (item.gst > 0) {
-          gstAmt += line - (line / (1 + item.gst / 100));
-        }
+        if (item.gst > 0) gstAmt += line - (line / (1 + item.gst / 100));
       });
       const discPct = Math.min(100, Math.max(0, Number(document.getElementById('disc-pct').value) || 0));
       const discAmt = gross * (discPct / 100);
@@ -1366,7 +730,7 @@
         ? '<div class="rc-center" style="padding:10px 0;color:#64748b;">No items added yet</div>'
         : cart.map(item => `
             <div class="rc-row">
-              <span style="flex:1;padding-right:6px;">${escapeHtml(item.name)} ×${item.qty}</span>
+              <span style="flex:1;padding-right:6px;">${escapeHtml(item.name)}${item.batch ? ' [' + escapeHtml(item.batch) + ']' : ''} ×${item.qty}</span>
               <span>${(item.rate * item.qty).toFixed(2)}</span>
             </div>
           `).join('');
@@ -1382,49 +746,55 @@
         <div>Customer: ${escapeHtml(custName)}${custPhone ? ' (' + escapeHtml(custPhone) + ')' : ''}</div>
         <div>Source: ${orderSource} | Pay: ${payMode}</div>
         <div class="rc-line"></div>
-        <div class="rc-row rc-bold"><span>ITEM</span><span>AMT (₹)</span></div>
+        <div class="rc-row rc-bold"><span>ITEM [BATCH]</span><span>AMT (₹)</span></div>
         <div class="rc-line"></div>
         ${itemsHtml}
         <div class="rc-line"></div>
         <div class="rc-row"><span>Taxable Amt:</span><span>₹${n.taxable.toFixed(2)}</span></div>
-        <div class="rc-row"><span>GST Included:</span><span>₹${n.gstAmt.toFixed(2)}</span></div>
+        <div class="rc-row"><span>CGST + SGST:</span><span>₹${n.gstAmt.toFixed(2)}</span></div>
         ${n.discAmt > 0 ? `<div class="rc-row"><span>Discount (${n.discPct}%):</span><span>-₹${n.discAmt.toFixed(2)}</span></div>` : ''}
         <div class="rc-row rc-bold" style="font-size:14px;margin-top:4px;"><span>TOTAL:</span><span>₹${n.grand.toFixed(2)}</span></div>
         ${n.cashGiven > 0 ? `<div class="rc-row"><span>Cash: ₹${n.cashGiven.toFixed(2)}</span><span>Change: ₹${n.change.toFixed(2)}</span></div>` : ''}
         <div class="rc-line"></div>
-        <div class="rc-center">Get well soon! Thank you for visiting.</div>
+        <div class="rc-center">Get well soon! Medicines once sold cannot be returned.</div>
       `;
     }
 
     function lookupCustomerByPhone() {
       const phone = document.getElementById('cust-phone').value.replace(/\D/g, '');
       const badge = document.getElementById('visit-badge');
-      if (phone.length < 6) {
-        badge.style.display = 'none';
-        renderReceipt();
-        return;
-      }
+      if (phone.length < 6) { badge.style.display = 'none'; renderReceipt(); return; }
       const matches = bills.filter(b => (b.phone || '').replace(/\D/g, '').endsWith(phone));
       if (matches.length > 0) {
-        const latest = matches[0];
-        if (latest.customer && latest.customer !== 'Walk-in Customer') {
-          document.getElementById('cust-name').value = latest.customer;
+        if (matches[0].customer && matches[0].customer !== 'Walk-in Customer') {
+          document.getElementById('cust-name').value = matches[0].customer;
         }
         badge.textContent = `✓ Returning Customer • ${matches.length} previous bill(s)`;
         badge.style.display = 'inline-block';
-      } else {
-        badge.style.display = 'none';
-      }
+      } else badge.style.display = 'none';
       renderReceipt();
     }
 
     function saveAndPrint() {
-      if (cart.length === 0) {
-        showToast('Add at least one medicine/item first!');
-        return;
-      }
+      if (cart.length === 0) { showToast('Add at least one medicine first!'); return; }
       const n = computeNumbers();
       const invNo = nextInvoiceNo();
+
+      // Auto-deduct inventory stock
+      cart.forEach(ci => {
+        const inv = inventory.find(i => i.code === ci.code);
+        if (inv && typeof inv.stock === 'number') {
+          inv.stock = Math.max(0, inv.stock - ci.qty);
+        }
+      });
+      safeWrite(KEYS.INVENTORY, inventory);
+
+      const lineItems = cart.map(c => {
+        const line = c.rate * c.qty * (1 - n.discPct / 100);
+        const gstAmt = c.gst > 0 ? line - (line / (1 + c.gst / 100)) : 0;
+        return { name: c.name, code: c.code, batch: c.batch, qty: c.qty, gstRate: c.gst, taxable: Number((line - gstAmt).toFixed(2)), gstAmt: Number(gstAmt.toFixed(2)), total: Number(line.toFixed(2)) };
+      });
+
       const billRecord = {
         invoice: invNo,
         date: new Date().toISOString(),
@@ -1437,83 +807,72 @@
         gst: Number(n.gstAmt.toFixed(2)),
         discount: Number(n.discAmt.toFixed(2)),
         total: Number(n.grand.toFixed(2)),
-        items: cart.map(c => `${c.name} x${c.qty}`).join(', ')
+        items: cart.map(c => `${c.name} x${c.qty}`).join(', '),
+        lineItems
       };
 
       bills.unshift(billRecord);
       safeWrite(KEYS.BILLS, bills);
 
-      // Optional Google Sheets background sync if configured in Owner Admin
       const gasUrl = safeRead(KEYS.GAS_URL, '');
       if (gasUrl && typeof gasUrl === 'string' && gasUrl.startsWith('http')) {
-        fetch(gasUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(billRecord)
-        }).catch(() => {});
+        fetch(gasUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(billRecord) }).catch(() => {});
       }
 
-      // Electron native silent print if running inside MedBill Pro Desktop .exe
       if (window.medbillDesktop && typeof window.medbillDesktop.silentPrint === 'function') {
         window.medbillDesktop.silentPrint(document.getElementById('receipt-paper').innerHTML, paperSize);
-        showToast(`⚡ Printed ${invNo} silently (0 popups)!`);
+        showToast(`⚡ Printed ${invNo} silently & stock updated!`);
       } else {
         window.print();
-        showToast(`Saved ${invNo} • Sent to Printer`);
+        showToast(`Saved ${invNo} • Stock deducted automatically`);
       }
-
       clearCart();
     }
 
     function demoScan() {
-      const deptItems = inventory.filter(i => i.dept === currentDept);
-      const pool = deptItems.length > 0 ? deptItems : inventory;
-      const pick = pool[demoIdx % pool.length];
+      const pool = inventory.filter(i => i.dept === currentDept);
+      const list = pool.length > 0 ? pool : inventory;
+      const pick = list[demoIdx % list.length];
       demoIdx++;
       addToCart(pick, 1);
-      showToast(`⚡ Scanned: ${pick.name}`);
     }
 
-    // LIVE SEARCH & BARCODE SCAN INPUT
     const scanInput = document.getElementById('scan-input');
     const suggestBox = document.getElementById('suggest-box');
 
-    function handleSearchQuery(q) {
-      const term = q.trim().toLowerCase();
-      if (!term) {
-        suggestBox.classList.remove('open');
-        return;
-      }
+    scanInput.addEventListener('input', e => {
+      const term = e.target.value.trim().toLowerCase();
+      if (!term) { suggestBox.classList.remove('open'); return; }
       const matches = inventory.filter(i =>
-        i.code.toLowerCase().includes(term) || i.name.toLowerCase().includes(term)
+        i.code.toLowerCase().includes(term) || i.name.toLowerCase().includes(term) || (i.batch || '').toLowerCase().includes(term)
       ).slice(0, 8);
-
       if (matches.length === 0) {
-        suggestBox.innerHTML = `<div class="suggest-item" onclick="openManualModal('${escapeAttr(q.trim())}')"><span>➕ Add "<strong>${escapeHtml(q.trim())}</strong>" manually</span><span class="suggest-meta">Manual</span></div>`;
+        suggestBox.innerHTML = `<div class="suggest-item" onclick="openManualModal('${escapeAttr(e.target.value.trim())}')"><span>➕ Add "<strong>${escapeHtml(e.target.value.trim())}</strong>" manually</span><span class="suggest-meta">Manual</span></div>`;
       } else {
-        suggestBox.innerHTML = matches.map(m => `
-          <div class="suggest-item" onclick="pickSuggestion('${escapeAttr(m.code)}')">
-            <div>
-              <div style="font-weight:700">${escapeHtml(m.name)}</div>
-              <div class="suggest-meta">${escapeHtml(m.code)} • ${m.dept.toUpperCase()} • GST ${m.gst}%</div>
+        suggestBox.innerHTML = matches.map(m => {
+          const expSt = expiryStatus(m.expiry);
+          const eTag = expSt === 'expired' ? `<span class="tag-exp">EXPIRED</span>` : expSt === 'near' ? `<span class="tag-near">EXP ${m.expiry}</span>` : '';
+          const sTag = (m.stock <= 10) ? `<span class="tag-low">Stk: ${m.stock}</span>` : `<span class="tag-stk">Stk: ${m.stock}</span>`;
+          return `
+            <div class="suggest-item" onclick="pickSuggestion('${escapeAttr(m.code)}')">
+              <div>
+                <div style="font-weight:700">${escapeHtml(m.name)}${eTag}${sTag}</div>
+                <div class="suggest-meta">${escapeHtml(m.code)} • Batch ${escapeHtml(m.batch || '-')} • GST ${m.gst}%</div>
+              </div>
+              <div style="font-weight:800;color:var(--primary)">₹${Number(m.rate).toFixed(2)}</div>
             </div>
-            <div style="font-weight:800;color:var(--primary)">₹${Number(m.rate).toFixed(2)}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       suggestBox.classList.add('open');
-    }
+    });
 
     function pickSuggestion(code) {
       const found = inventory.find(i => i.code === code);
       if (found) addToCart(found, 1);
-      scanInput.value = '';
-      suggestBox.classList.remove('open');
-      scanInput.focus();
+      scanInput.value = ''; suggestBox.classList.remove('open'); scanInput.focus();
     }
 
-    scanInput.addEventListener('input', e => handleSearchQuery(e.target.value));
     scanInput.addEventListener('keydown', e => {
       const now = Date.now();
       if (now - lastKeyTime < 45) {
@@ -1522,138 +881,73 @@
           document.getElementById('usb-status-sub').textContent = 'Hardware USB/BT Scanner Active!';
           document.getElementById('device-pill-text').textContent = 'Scanner: Active';
         }
-      } else {
-        fastKeyCount = 0;
-      }
+      } else fastKeyCount = 0;
       lastKeyTime = now;
 
       if (e.key === 'Enter') {
         e.preventDefault();
         const q = scanInput.value.trim();
         if (!q) return;
-        const exact = inventory.find(i => i.code.toLowerCase() === q.toLowerCase())
-          || inventory.find(i => i.name.toLowerCase().includes(q.toLowerCase()));
-        if (exact) {
-          addToCart(exact, 1);
-          scanInput.value = '';
-          suggestBox.classList.remove('open');
-        } else {
-          openManualModal(q);
-        }
+        const exact = inventory.find(i => i.code.toLowerCase() === q.toLowerCase()) || inventory.find(i => i.name.toLowerCase().includes(q.toLowerCase()));
+        if (exact) { addToCart(exact, 1); scanInput.value = ''; suggestBox.classList.remove('open'); }
+        else openManualModal(q);
       }
     });
 
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.scan-input-wrap')) {
-        suggestBox.classList.remove('open');
-      }
-    });
+    document.addEventListener('click', e => { if (!e.target.closest('.scan-input-wrap')) suggestBox.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); saveAndPrint(); } });
 
-    // F2 SHORTCUT
-    document.addEventListener('keydown', e => {
-      if (e.key === 'F2') {
-        e.preventDefault();
-        saveAndPrint();
-      }
-    });
-
-    // MANUAL ITEM MODAL
-    function openManualModal(prefillName = '') {
-      document.getElementById('man-name').value = prefillName;
+    function openManualModal(prefill = '') {
+      document.getElementById('man-name').value = prefill;
       document.getElementById('man-rate').value = '';
       document.getElementById('man-qty').value = 1;
-      document.getElementById('man-code').value = '';
+      document.getElementById('man-batch').value = '';
       document.getElementById('manual-modal').classList.add('open');
-      setTimeout(() => document.getElementById(prefillName ? 'man-rate' : 'man-name').focus(), 50);
     }
-
     function addManualItem() {
       const name = document.getElementById('man-name').value.trim();
       const rate = Number(document.getElementById('man-rate').value);
       const qty = Math.max(1, Number(document.getElementById('man-qty').value) || 1);
       const gst = Number(document.getElementById('man-gst').value) || 0;
-      const code = document.getElementById('man-code').value.trim() || ('MAN-' + Date.now().toString().slice(-4));
-      if (!name || isNaN(rate) || rate < 0) {
-        showToast('Enter item name and valid rate');
-        return;
-      }
-      addToCart({ code, name, rate, gst, batch: 'MANUAL' }, qty);
-      closeModal('manual-modal');
-      scanInput.value = '';
-      suggestBox.classList.remove('open');
-      showToast(`Added: ${name}`);
+      const batch = document.getElementById('man-batch').value.trim() || 'MANUAL';
+      if (!name || isNaN(rate) || rate < 0) { showToast('Enter valid name & rate'); return; }
+      addToCart({ code: 'MAN-' + Date.now().toString().slice(-4), name, rate, gst, batch }, qty);
+      closeModal('manual-modal'); scanInput.value = ''; suggestBox.classList.remove('open');
     }
 
-    // CAMERA SCANNER
     function openCameraScanner() {
       document.getElementById('camera-modal').classList.add('open');
-      if (typeof Html5Qrcode === 'undefined') {
-        showToast('Scanner library still loading — try again in 2 seconds');
-        return;
-      }
+      if (typeof Html5Qrcode === 'undefined') { showToast('Scanner loading — try again'); return; }
       qrScanner = new Html5Qrcode('qr-reader');
-      qrScanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 120 } },
-        decodedText => {
-          const match = inventory.find(i => i.code.toLowerCase() === decodedText.trim().toLowerCase());
-          if (match) {
-            addToCart(match, 1);
-            showToast(`📷 Scanned: ${match.name}`);
-            closeCameraScanner();
-          } else {
-            showToast(`Barcode ${decodedText} not in catalog — add manually`);
-            closeCameraScanner();
-            openManualModal(decodedText);
-          }
-        },
-        () => {}
-      ).catch(() => {
-        showToast('Camera permission needed (or use USB scanner / Demo Scan)');
-      });
+      qrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 120 } },
+        txt => {
+          const m = inventory.find(i => i.code.toLowerCase() === txt.trim().toLowerCase());
+          closeCameraScanner();
+          if (m) addToCart(m, 1); else openManualModal(txt);
+        }, () => {}
+      ).catch(() => showToast('Allow camera permission or use Demo Scan'));
     }
-
     function closeCameraScanner() {
-      if (qrScanner) {
-        qrScanner.stop().then(() => qrScanner.clear()).catch(() => {});
-        qrScanner = null;
-      }
+      if (qrScanner) { qrScanner.stop().then(() => qrScanner.clear()).catch(() => {}); qrScanner = null; }
       closeModal('camera-modal');
     }
+    function openDevicesModal() { document.getElementById('devices-modal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function openDevicesModal() {
-      document.getElementById('devices-modal').classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-    function escapeAttr(s) {
-      return String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    }
-
-    // LIVE STORAGE SYNC WITH OWNER ADMIN
     window.addEventListener('storage', e => {
       if (e.key === KEYS.INVENTORY || e.key === KEYS.STORES || e.key === KEYS.BILLS) {
         loadSharedData();
-        showToast('⚡ Synced latest medicines/settings from Owner Admin');
+        showToast('⚡ Live synced with Owner Admin');
       }
     });
 
-    // DETECT DESKTOP MODE
     if (window.medbillDesktop) {
       document.getElementById('printer-badge').textContent = 'Silent Print ON';
       document.getElementById('printer-badge').className = 'badge-ok';
       document.getElementById('printer-sub').textContent = 'Native Electron silent printing active (0 popups)';
     }
 
-    loadSharedData();
-    renderCart();
-    recalcTotals();
+    loadSharedData(); renderCart(); recalcTotals();
   </script>
 </body>
 </html>
