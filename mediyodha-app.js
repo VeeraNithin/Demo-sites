@@ -89,6 +89,7 @@ try { localStorage.setItem('mediyodha_demo_cart', JSON.stringify(cart)); } catch
 }
 function showToast(msg) {
 const el = document.getElementById('toast');
+if (!el) return;
 el.textContent = msg;
 el.classList.remove('hidden');
 if (toastTimer) clearTimeout(toastTimer);
@@ -96,7 +97,7 @@ toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
 }
 function refreshIcons() {
 if (window.lucide && typeof window.lucide.createIcons === 'function') {
-window.lucide.createIcons();
+try { window.lucide.createIcons(); } catch (e) {}
 }
 }
 // ---------- BILINGUAL TOGGLE (EN / తెలుగు) ----------
@@ -126,8 +127,9 @@ entry.target.classList.add('is-visible');
 obs.unobserve(entry.target);
 }
 });
-}, { threshold: 0.12 });
+}, { threshold: 0.08 });
 items.forEach((el) => obs.observe(el));
+setTimeout(() => items.forEach((el) => el.classList.add('is-visible')), 800);
 }
 function animateCounters() {
 document.querySelectorAll('.stat-counter').forEach((el) => {
@@ -577,19 +579,13 @@ document.getElementById('contactSuccess').classList.remove('hidden');
 document.getElementById('contactForm').reset();
 showToast('Enquiry submitted! Our team will contact you soon.');
 });
-// ---------- OPENING CURTAIN REVEAL ----------
-(function initCurtain() {
-const overlay = document.getElementById('curtainOverlay');
-if (!overlay) return;
-const openNow = () => {
-if (overlay.classList.contains('curtain-open')) return;
-overlay.classList.add('curtain-open');
-setTimeout(() => overlay.classList.add('curtain-done'), 1100);
-};
-overlay.addEventListener('click', openNow);
-setTimeout(openNow, 950);
-})();
+// ---------- DEFERRED ICONS REFRESH ----------
+window.addEventListener('load', () => {
+refreshIcons();
+if (currentPage === 'contact') initOrResizeMap();
+});
 // ---------- INIT ----------
+try {
 renderServices();
 renderPrograms();
 renderDoctors();
@@ -603,4 +599,7 @@ navigateTo('home', false);
 refreshIcons();
 initRevealObserver();
 animateCounters();
+} catch (err) {
+console.error('Mediyodha init warning:', err);
+}
 })();
