@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Mediyodha Health Care Pvt. Ltd. | Complete Healthcare, Closer to You — Kakinada</title><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@500;700&display=swap" rel="stylesheet" /><script>
+tailwind.config = {
+theme: {
+extend: {
+fontFamily: { sans: ['Inter', 'Noto Sans Telugu', 'system-ui', '-apple-system', 'sans-serif'] },
+colors: {
+medblue: {
+50: '#F0F7FD',
+100: '#E0EFFB',
+200: '#BDDDF6',
+500: '#1674CE',
+600: '#0B63B8',
+700: '#084E93',
+800: '#073D73',
+900: '#0F2942'
+},
+medgreen: {
+50: '#ECFBF3',
+100: '#D1F5E2',
+500: '#15B367',
+600: '#109E59',
+700: '#0C7F47'
+}
+}
+}
+}
+};
+</script><style>
+html, body {
+max-width: 100vw;
+overflow-x: hidden;
+font-family: 'Inter', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+color: #0F2942;
+background-color: #F7FAFD;
+scroll-behavior: smooth;
+}
+/* Separate 10-page views (one page at a time) */
+.page-section {
+display: none;
+}
+.page-section.active {
+display: block;
+animation: pageReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pageReveal {
+from { opacity: 0; transform: translateY(14px); }
+to { opacity: 1; transform: translateY(0); }
+}
+/* Scroll reveal cards */
+.reveal-item {
+opacity: 0;
+transform: translateY(18px);
+transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-item.is-visible {
+opacity: 1;
+transform: translateY(0);
+}
+/* Live ECG Heartbeat Line Animation */
+.ecg-path {
+stroke-dasharray: 420;
+stroke-dashoffset: 420;
+animation: ecgDraw 2.8s linear infinite;
+}
+@keyframes ecgDraw {
+0% { stroke-dashoffset: 420; opacity: 0.25; }
+20% { opacity: 1; }
+85% { stroke-dashoffset: 0; opacity: 1; }
+100% { stroke-dashoffset: -120; opacity: 0; }
+}
+/* Ambient floating medical orbs */
+@keyframes floatSlow {
+0%, 100% { transform: translateY(0px) scale(1); }
+50% { transform: translateY(-10px) scale(1.04); }
+}
+.float-slow { animation: floatSlow 6s ease-in-out infinite; }
+.float-delayed { animation: floatSlow 7.5s ease-in-out 1.5s infinite; }
+/* Shimmer primary CTA */
+.btn-shimmer {
+position: relative;
+overflow: hidden;
+}
+.btn-shimmer::after {
+content: '';
+position: absolute;
+top: 0;
+left: -120%;
+width: 60%;
+height: 100%;
+background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+transform: skewX(-20deg);
+animation: shimmerSweep 3.8s ease-in-out infinite;
+}
+@keyframes shimmerSweep {
+0%, 65% { left: -120%; }
+100% { left: 160%; }
+}
+/* Card hover lift */
+.lift-card {
+transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+}
+.lift-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 14px 30px -10px rgba(11, 99, 184, 0.16);
+}
+/* Pulse ring for WhatsApp / Live status */
+@keyframes pulseRing {
+0% { box-shadow: 0 0 0 0 rgba(16, 158, 89, 0.45); }
+70% { box-shadow: 0 0 0 12px rgba(16, 158, 89, 0); }
+100% { box-shadow: 0 0 0 0 rgba(16, 158, 89, 0); }
+}
+.pulse-ring { animation: pulseRing 2.4s infinite; }
+.nav-btn.active {
+color: #0B63B8;
+background-color: #E0EFFB;
+font-weight: 600;
+}
+.pill-tab.active {
+background-color: #0B63B8;
+color: #FFFFFF;
+border-color: #0B63B8;
+box-shadow: 0 4px 12px rgba(11, 99, 184, 0.22);
+}
+.pkg-filter.active {
+background-color: #0B63B8;
+color: #FFFFFF;
+border-color: #0B63B8;
+}
+.cat-tile.active {
+border-color: #0B63B8;
+background-color: #E0EFFB;
+box-shadow: 0 4px 14px rgba(11, 99, 184, 0.12);
+}
+.symptom-chip.active {
+background-color: #0B63B8;
+color: #FFFFFF;
+border-color: #0B63B8;
+transform: translateY(-1px);
+}
+.doc-highlighted {
+border-color: #109E59 !important;
+box-shadow: 0 0 0 3px rgba(16, 158, 89, 0.25), 0 16px 32px -12px rgba(16, 158, 89, 0.25) !important;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.leaflet-container { z-index: 10; font-family: 'Inter', sans-serif; }
+@media (prefers-reduced-motion: reduce) {
+.ecg-path, .float-slow, .float-delayed, .btn-shimmer::after, .pulse-ring { animation: none !important; }
+.reveal-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+/* Opening Grand Split-Curtain Reveal */
+#curtainOverlay {
+position: fixed;
+inset: 0;
+z-index: 9999;
+display: flex;
+pointer-events: auto;
+overflow: hidden;
+}
+#curtainOverlay.curtain-done {
+pointer-events: none;
+display: none;
+}
+.curtain-panel {
+width: 50%;
+height: 100%;
+transition: transform 1.05s cubic-bezier(0.77, 0, 0.175, 1);
+will-change: transform;
+}
+.curtain-left {
+background: linear-gradient(135deg, #073D73 0%, #0B63B8 100%);
+border-right: 1px solid rgba(255,255,255,0.14);
+}
+.curtain-right {
+background: linear-gradient(225deg, #0C7F47 0%, #0B63B8 100%);
+border-left: 1px solid rgba(255,255,255,0.14);
+}
+#curtainOverlay.curtain-open .curtain-left {
+transform: translateX(-100%);
+}
+#curtainOverlay.curtain-open .curtain-right {
+transform: translateX(100%);
+}
+.curtain-center {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 1.5rem;
+z-index: 2;
+transition: opacity 0.45s ease, transform 0.55s ease;
+}
+#curtainOverlay.curtain-open .curtain-center {
+opacity: 0;
+transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+#curtainOverlay { display: none !important; }
+}
+</style></head><body class="antialiased selection:bg-medblue-100 selection:text-medblue-900"><div id="curtainOverlay" role="presentation" aria-hidden="true"><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div><div class="curtain-center"><div class="w-20 h-20 rounded-2xl bg-white/95 shadow-2xl flex items-center justify-center mb-4"><svg viewBox="0 0 44 44" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="22" r="20" fill="#E0EFFB" stroke="#0B63B8" stroke-width="2"/><path d="M22 8v7M18.5 11.5h7" stroke="#E11D48" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="22" r="2.6" fill="#0B63B8"/><circle cx="22" cy="20.5" r="3" fill="#109E59"/><circle cx="29" cy="22" r="2.6" fill="#0B63B8"/><path d="M10.5 32c.8-3.4 2.5-5 4.5-5s3.2 1.2 4 3.2M25 30.2c.8-2 2-3.2 4-3.2s3.7 1.6 4.5 5" stroke="#0B63B8" stroke-width="2.2" stroke-linecap="round"/><path d="M16.5 33.5c1-4.2 3-6 5.5-6s4.5 1.8 5.5 6" stroke="#109E59" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white"> Medi<span class="text-medgreen-100">yodha</span></div><div class="text-xs sm:text-sm font-medium text-medblue-100 mt-1 tracking-wide"> People Care. Your Health. Our Mission. </div><svg viewBox="0 0 220 28" class="w-44 h-7 mt-4" fill="none"><path class="ecg-path" d="M0 14 H62 L72 14 L80 4 L88 24 L96 2 L104 22 L112 14 H220" stroke="#D1F5E2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="bg-medblue-900 text-white text-xs py-1.5 px-4"><div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-3 flex-wrap"><span class="inline-flex items-center gap-1.5 text-medgreen-100 font-semibold"><span class="w-2 h-2 rounded-full bg-medgreen-500 animate-pulse"></span> Accepting Consultations &amp; Home Delivery </span><span class="hidden sm:inline text-medblue-200/40">|</span><span class="hidden sm:inline-flex items-center gap-1.5 text-medblue-100"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-medgreen-500"></i> Kakinada, Andhra Pradesh, India </span><span class="hidden md:inline text-medblue-200/40">|</span><a href="mailto:mediyodha@gmail.com" class="hidden md:inline-flex items-center gap-1.5 text-medblue-100 hover:text-white transition"><i data-lucide="mail" class="w-3.5 h-3.5 text-medgreen-500"></i> mediyodha@gmail.com </a></div><div class="flex items-center gap-3"><button type="button" id="langToggleBtn" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-2.5 py-0.5 rounded-full font-semibold transition"><i data-lucide="languages" class="w-3.5 h-3.5 text-medgreen-400"></i><span id="langToggleLabel">తెలుగు</span></button><a href="tel:+919493303939" class="inline-flex items-center gap-1 font-semibold text-white hover:text-medgreen-100"><i data-lucide="phone" class="w-3.5 h-3.5 text-medgreen-500"></i> 94933 03939 </a></div></div></div><header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm"><div class="max-w-7xl mx-auto px-4 sm:px-6"><div class="flex items-center justify-between h-16 gap-3"><button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group focus:outline-none"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-medblue-50 to-medgreen-50 border border-medblue-200 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition"><svg viewBox="0 0 44 44" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#E0EFFB" stroke="#0B63B8" stroke-width="2"/><path d="M22 8v7M18.5 11.5h7" stroke="#E11D48" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="22" r="2.6" fill="#0B63B8"/><circle cx="22" cy="20.5" r="3" fill="#109E59"/><circle cx="29" cy="22" r="2.6" fill="#0B63B8"/><path d="M10.5 32c.8-3.4 2.5-5 4.5-5s3.2 1.2 4 3.2M25 30.2c.8-2 2-3.2 4-3.2s3.7 1.6 4.5 5" stroke="#0B63B8" stroke-width="2.2" stroke-linecap="round"/><path d="M16.5 33.5c1-4.2 3-6 5.5-6s4.5 1.8 5.5 6" stroke="#109E59" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><div class="text-lg sm:text-xl font-extrabold tracking-tight text-medblue-700 leading-none"> Medi<span class="text-medgreen-600">yodha</span></div><div id="brandTagline" class="text-[10px] sm:text-[11px] font-medium text-slate-500 mt-0.5 leading-none"> People Care. Your Health. Our Mission. </div></div></button><nav class="hidden xl:flex items-center gap-1" aria-label="Main navigation"><button type="button" data-nav="home" class="nav-btn active px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Home</button><button type="button" data-nav="about" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">About</button><button type="button" data-nav="services" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Services</button><button type="button" data-nav="programs" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Programs</button><button type="button" data-nav="telemedicine" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Telemedicine</button><button type="button" data-nav="pharmacy" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Pharmacy</button><button type="button" data-nav="camps" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Camps</button><button type="button" data-nav="doctors" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Doctors</button><button type="button" data-nav="packages" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Packages</button><button type="button" data-nav="contact" class="nav-btn px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-medblue-50 hover:text-medblue-700 transition">Contact</button></nav><div class="flex items-center gap-2"><a href="https://wa.me/919493303939?text=Hello%20Mediyodha%20Health%20Care%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-medgreen-600 hover:bg-medgreen-700 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-full shadow-sm transition"><i data-lucide="message-circle" class="w-4 h-4"></i><span>94933 03939</span></a></div></div><nav class="xl:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-1 border-t border-slate-100" aria-label="Mobile navigation"><button type="button" data-nav="home" class="nav-btn active shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Home</button><button type="button" data-nav="about" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">About</button><button type="button" data-nav="services" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Services</button><button type="button" data-nav="programs" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Programs</button><button type="button" data-nav="telemedicine" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Telemedicine</button><button type="button" data-nav="pharmacy" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Pharmacy</button><button type="button" data-nav="camps" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Camps</button><button type="button" data-nav="doctors" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Doctors</button><button type="button" data-nav="packages" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Packages</button><button type="button" data-nav="contact" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-medblue-50 transition">Contact</button></nav></div></header><main class="min-h-[75vh]"><section id="page-home" class="page-section active"></section><section id="page-about" class="page-section"></section><section id="page-services" class="page-section"></section><section id="page-programs" class="page-section"></section><section id="page-telemedicine" class="page-section"></section><section id="page-pharmacy" class="page-section"></section><section id="page-camps" class="page-section"></section><section id="page-doctors" class="page-section"></section><section id="page-packages" class="page-section"></section><section id="page-contact" class="page-section"></section></main><footer class="bg-medblue-900 text-slate-300 mt-12"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8"><div class="space-y-3"><div class="text-xl font-extrabold text-white">Medi<span class="text-medgreen-500">yodha</span></div><p class="text-xs text-slate-400 leading-relaxed"> Mediyodha Health Care Pvt. Ltd. — Making quality healthcare accessible, affordable, and people-centric across Kakinada, Andhra Pradesh. </p><div class="text-xs font-semibold text-medgreen-400">People Care. Your Health. Our Mission.</div></div><div><h3 class="text-sm font-bold text-white mb-3">Quick Links</h3><div class="grid grid-cols-2 gap-1.5 text-xs"><button type="button" data-nav="home" class="text-left hover:text-white transition">Home</button><button type="button" data-nav="about" class="text-left hover:text-white transition">About Us</button><button type="button" data-nav="services" class="text-left hover:text-white transition">Services</button><button type="button" data-nav="programs" class="text-left hover:text-white transition">Special Programs</button><button type="button" data-nav="telemedicine" class="text-left hover:text-white transition">Telemedicine</button><button type="button" data-nav="pharmacy" class="text-left hover:text-white transition">Pharmacy</button><button type="button" data-nav="camps" class="text-left hover:text-white transition">Medical Camps</button><button type="button" data-nav="doctors" class="text-left hover:text-white transition">Doctors</button><button type="button" data-nav="packages" class="text-left hover:text-white transition">Health Packages</button><button type="button" data-nav="contact" class="text-left hover:text-white transition">Contact</button></div></div><div><h3 class="text-sm font-bold text-white mb-3">Health Packages</h3><ul class="space-y-1.5 text-xs"><li><button type="button" data-nav="packages" class="hover:text-white">Basic Health Checkup — ₹999</button></li><li><button type="button" data-nav="packages" class="hover:text-white">Diabetes Package — ₹1,999</button></li><li><button type="button" data-nav="packages" class="hover:text-white">Cardiac Package — ₹2,499</button></li><li><button type="button" data-nav="packages" class="hover:text-white">Women Health Package — ₹2,999</button></li><li><button type="button" data-nav="packages" class="hover:text-white">Executive Package — ₹4,999</button></li></ul></div><div class="space-y-2.5 text-xs"><h3 class="text-sm font-bold text-white mb-3">Contact Us</h3><div class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-medgreen-500"></i> 94933 03939 (WhatsApp Available)</div><div class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-medgreen-500"></i> mediyodha@gmail.com</div><div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-medgreen-500"></i> Kakinada, Andhra Pradesh, India</div></div></div><div class="border-t border-white/10 py-4 px-4 text-center text-xs text-slate-400"> © 2026 Mediyodha Health Care Pvt. Ltd. All rights reserved. </div></footer><a href="https://wa.me/919493303939?text=Hello%20Mediyodha%20Health%20Care%2C%20I%20would%20like%20to%20book%20a%20service." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" class="pulse-ring fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 bg-medgreen-600 hover:bg-medgreen-700 text-white font-bold text-sm px-4 py-3 rounded-full shadow-lg transition"><i data-lucide="message-circle" class="w-5 h-5"></i><span class="hidden sm:inline">WhatsApp Us</span></a><div id="bookingModal" class="hidden fixed inset-0 z-50 bg-medblue-900/60 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-medblue-100 relative max-h-[90vh] overflow-y-auto"><button type="button" id="closeModalBtn" aria-label="Close modal" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"><i data-lucide="x" class="w-5 h-5"></i></button><div class="mb-4"><span class="text-xs font-bold uppercase tracking-wider text-medgreen-600">Mediyodha Quick Booking</span><h2 id="modalTitle" class="text-xl font-extrabold text-medblue-900 mt-0.5">Book Consultation</h2></div><form id="bookingForm" class="space-y-3.5"><div><label for="bService" class="block text-xs font-semibold text-slate-700 mb-1">Selected Service / Doctor / Package</label><input id="bService" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-medblue-50 border border-medblue-200 text-medblue-900 font-semibold text-sm" /></div><div><label for="bName" class="block text-xs font-semibold text-slate-700 mb-1">Patient / Contact Name *</label><input id="bName" type="text" required placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-medblue-500 outline-none text-sm" /></div><div class="grid grid-cols-2 gap-3"><div><label for="bPhone" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label><input id="bPhone" type="tel" required placeholder="10-digit number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-medblue-500 outline-none text-sm" /></div><div><label for="bDate" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Date *</label><input id="bDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-medblue-500 outline-none text-sm" /></div></div><div><label for="bMode" class="block text-xs font-semibold text-slate-700 mb-1">Consultation / Visit Mode</label><select id="bMode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-medblue-500 outline-none text-sm bg-white"><option value="Video / Audio Teleconsultation">Video / Audio Teleconsultation</option><option value="In-Clinic Visit (Kakinada)">In-Clinic Visit (Kakinada)</option><option value="Home Sample / Home Visit">Home Sample / Home Visit</option></select></div><div><label for="bNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label><textarea id="bNotes" rows="2" placeholder="Symptoms, preferred time, or village/camp details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-medblue-500 outline-none text-sm"></textarea></div><button type="submit" class="btn-shimmer w-full bg-medblue-600 hover:bg-medblue-700 text-white font-bold py-3 rounded-xl shadow-sm transition"> Confirm Booking Request </button></form><div id="bookingConfirmation" class="hidden space-y-4 text-center py-2"><div class="w-14 h-14 mx-auto rounded-full bg-medgreen-100 text-medgreen-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div><div><h3 class="text-lg font-extrabold text-medblue-900">Booking Request Received!</h3><p id="bookingSummaryText" class="text-xs text-slate-600 mt-1"></p></div><a id="bookingWaBtn" href="https://wa.me/919493303939" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-medgreen-600 hover:bg-medgreen-700 text-white font-bold py-3 px-4 rounded-xl transition"><i data-lucide="message-circle" class="w-4 h-4"></i> Confirm Instantly on WhatsApp </a><button type="button" id="doneModalBtn" class="text-xs font-semibold text-slate-500 hover:text-medblue-700">Close Window</button></div></div></div><div id="toast" class="hidden fixed bottom-20 right-5 z-50 bg-medblue-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-white/10 max-w-xs"></div><script src="mediyodha-p1.js"></script><script src="mediyodha-p2.js"></script><script src="mediyodha-app.js"></script></body></html>
