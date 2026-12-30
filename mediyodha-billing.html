@@ -3,18 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEDIYODHA™ — Pharmacy & Agency Billing Counter</title>
+<meta name="theme-color" content="#0f766e">
+<title>MEDIYODHA™ — Pharmacy &amp; Agency Billing Counter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="mediyodha-pos-core.js?v=1"></script>
 <style>
   :root {
+    color-scheme: light;
     --bg: #f3f6f5;
     --surface: #ffffff;
     --surface-soft: #f8faf9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.16);
     --ink: #0f172a;
     --muted: #64748b;
     --brand: #0f766e;
@@ -27,7 +29,10 @@
     --amber-soft: #fef3c7;
     --danger: #e11d48;
     --danger-soft: #ffe4e6;
-    --radius: 12px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --shadow-pop: 0 4px 12px rgba(15, 23, 42, 0.08), 0 16px 36px rgba(15, 23, 42, 0.12);
+    --radius-outer: 14px;
+    --radius-inner: 10px;
     --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
   }
@@ -43,835 +48,355 @@
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
-  input, select, button { font-family: inherit; }
+  @media (pointer: fine) { html { overscroll-behavior: none; } }
+  input, select, button { font-family: inherit; touch-action: manipulation; }
   input, select { user-select: text; }
-
-  .app-shell {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    width: 100vw;
-    overflow: hidden;
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
   }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-  /* ── TOP COMMAND BAR (56px FIXED) ── */
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* TOP COMMAND BAR */
   .topbar {
-    height: 56px;
-    flex-shrink: 0;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    gap: 12px;
-    z-index: 30;
+    height: 56px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px; z-index: 30;
   }
-  .brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #0f766e, #14b8a6);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 16px;
-    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
-    flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #0f766e, #14b8a6);
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    box-shadow: 0 1px 2px rgba(15, 118, 110, 0.2), 0 4px 10px rgba(15, 118, 110, 0.22); flex-shrink: 0;
   }
   .brand-text { line-height: 1.15; }
   .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
   .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
 
   .mode-switch {
-    display: inline-flex;
-    background: #eef2f1;
-    padding: 3px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    gap: 2px;
+    display: inline-flex; background: #eef2f1; padding: 3px; border-radius: 11px;
+    border: 1px solid var(--border); gap: 2px;
   }
   .mode-btn {
-    border: none;
-    background: transparent;
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.16s ease;
+    border: none; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 12.5px;
+    font-weight: 700; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 120ms ease-out;
   }
-  .mode-btn.active-retail {
-    background: var(--brand);
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
-  }
-  .mode-btn.active-b2b {
-    background: var(--b2b);
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
-  }
+  .mode-btn:active { transform: scale(0.97); }
+  .mode-btn.active-retail { background: var(--brand); color: #fff; box-shadow: 0 1px 3px rgba(15, 118, 110, 0.25); }
+  .mode-btn.active-b2b { background: var(--b2b); color: #fff; box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25); }
 
-  .nav-tabs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
+  .nav-tabs { display: flex; align-items: center; gap: 4px; }
   .nav-tab {
-    border: none;
-    background: transparent;
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.15s ease;
+    border: none; background: transparent; padding: 7px 12px; border-radius: 8px; font-size: 12.5px;
+    font-weight: 600; color: var(--muted); cursor: pointer;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
   }
   .nav-tab:hover { background: var(--bg); color: var(--ink); }
   .nav-tab.active { background: var(--brand-tint); color: var(--brand); font-weight: 700; }
 
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
   .sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #065f46;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    padding: 4px 10px;
-    border-radius: 999px;
-    transition: transform 0.2s ease;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+    color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .sync-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-  }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
   .cashier-sel {
-    border: 1px solid var(--border);
-    background: var(--surface-soft);
-    border-radius: 8px;
-    padding: 5px 9px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink);
-    outline: none;
+    border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px;
+    padding: 5px 9px; font-size: 12px; font-weight: 600; color: var(--ink);
   }
   .admin-link {
-    text-decoration: none;
-    background: #0f172a;
-    color: #fff;
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: background 0.15s ease;
+    text-decoration: none; background: #0f172a; color: #fff; padding: 7px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    transition: background-color 140ms ease-out, transform 120ms ease-out;
   }
   .admin-link:hover { background: #1e293b; }
+  .admin-link:active { transform: scale(0.97); }
 
-  /* ── MAIN WORKSPACE (FILLS 100VH - 56PX, ZERO OUTER SCROLL) ── */
-  .workspace {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    position: relative;
-  }
-  .view-pane {
-    height: 100%;
-    width: 100%;
-    display: none;
-    overflow: hidden;
-  }
+  /* MAIN WORKSPACE */
+  .workspace { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+  .view-pane { height: 100%; width: 100%; display: none; overflow: hidden; }
   .view-pane.active { display: flex; }
 
-  /* ── POS SPLIT LAYOUT ── */
-  .pos-grid {
-    display: grid;
-    grid-template-columns: 1fr 372px;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-  .pos-left {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding: 12px 14px;
-    gap: 10px;
-    overflow: hidden;
-  }
+  .pos-grid { display: grid; grid-template-columns: 1fr 376px; width: 100%; height: 100%; overflow: hidden; }
+  .pos-left { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 10px; overflow: hidden; }
 
   .edit-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--amber-soft);
-    border: 1px solid #fcd34d;
-    color: #92400e;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    flex-shrink: 0;
+    display: none; align-items: center; justify-content: space-between; background: var(--amber-soft);
+    border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: var(--radius-inner);
+    font-size: 12.5px; font-weight: 700; flex-shrink: 0;
   }
   .edit-banner.show { display: flex; }
 
-  /* ── SPOTLIGHT SEARCH CARD ── */
+  /* SEARCH CARD (CONCENTRIC RADII: 14px outer, 10px inner, 4px pad delta) */
   .search-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 10px 12px;
-    flex-shrink: 0;
-    position: relative;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-outer);
+    padding: 10px 12px; flex-shrink: 0; position: relative; box-shadow: var(--shadow-card);
   }
-  .search-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    position: relative;
-  }
-  .search-input-wrap {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .search-icon {
-    position: absolute;
-    left: 12px;
-    color: var(--muted);
-    pointer-events: none;
-  }
+  .search-row { display: flex; align-items: center; gap: 10px; position: relative; }
+  .search-input-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
   .search-input {
-    width: 100%;
-    height: 42px;
-    border: 1.5px solid var(--border-strong);
-    border-radius: 10px;
-    padding: 0 72px 0 38px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    background: var(--surface-soft);
-    outline: none;
-    transition: all 0.15s ease;
+    width: 100%; height: 42px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-inner);
+    padding: 0 72px 0 38px; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--surface-soft);
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
   }
-  .search-input:focus {
-    border-color: var(--brand);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-  }
+  .search-input:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); outline: none; }
   .kbd-hint {
-    position: absolute;
-    right: 10px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--muted);
-    background: #eef2f1;
-    border: 1px solid var(--border);
-    padding: 2px 6px;
-    border-radius: 5px;
-    pointer-events: none;
+    position: absolute; right: 10px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    color: var(--muted); background: #eef2f1; border: 1px solid var(--border); padding: 2px 6px;
+    border-radius: 5px; pointer-events: none;
   }
   .search-dropdown {
-    position: absolute;
-    top: 46px;
-    left: 0;
-    right: 0;
-    background: #fff;
-    border: 1px solid var(--border-strong);
-    border-radius: 11px;
-    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
-    max-height: 290px;
-    overflow-y: auto;
-    z-index: 50;
-    display: none;
+    position: absolute; top: 46px; left: 0; right: 0; background: #fff; border: 1px solid var(--border-strong);
+    border-radius: 12px; box-shadow: var(--shadow-pop); max-height: 290px; overflow-y: auto;
+    overscroll-behavior: contain; z-index: 50; display: none; transform-origin: top center;
   }
   .search-dropdown.open { display: block; }
   .dd-item {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 13px;
-    border-bottom: 1px solid #f1f5f9;
-    cursor: pointer;
-    transition: background 0.1s ease;
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;
+    padding: 9px 13px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    transition: background-color 100ms ease-out;
   }
   .dd-item:last-child { border-bottom: none; }
   .dd-item:hover, .dd-item.selected { background: var(--brand-tint); }
   .dd-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
   .dd-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .dd-stock {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: #ecfdf5;
-    color: #047857;
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; background: #ecfdf5; color: #047857;
   }
   .dd-stock.low { background: var(--amber-soft); color: #b45309; }
-  .dd-price {
-    font-family: var(--font-mono);
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--brand);
-    text-align: right;
-  }
+  .dd-price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 700; color: var(--brand); text-align: right; }
 
-  .fav-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  .fav-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
   .fav-bar::-webkit-scrollbar { display: none; }
-  .fav-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    flex-shrink: 0;
-  }
+  .fav-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; flex-shrink: 0; }
   .fav-chip {
-    border: 1px solid var(--border);
-    background: var(--surface-soft);
-    color: var(--ink);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.14s ease;
+    border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--ink);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
   }
-  .fav-chip:hover {
-    border-color: var(--brand);
-    background: var(--brand-tint);
-    color: var(--brand);
-    transform: translateY(-1px);
-  }
+  .fav-chip:hover { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+  .fav-chip:active { transform: scale(0.96); }
 
-  /* ── LIVE CART CARD ── */
+  /* LIVE CART CARD */
   .cart-card {
-    flex: 1;
-    min-height: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-outer); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-card);
   }
   .cart-head {
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface-soft);
-    flex-shrink: 0;
+    padding: 9px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; background: var(--surface-soft); flex-shrink: 0;
   }
   .cart-title-row { display: flex; align-items: center; gap: 10px; }
   .cart-title { font-size: 13px; font-weight: 800; color: var(--ink); }
   .rule-chip {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 2px 8px;
-    border-radius: 6px;
+    font-size: 11px; font-weight: 600; color: var(--muted); background: #fff;
+    border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums;
   }
   .cart-actions { display: flex; align-items: center; gap: 6px; }
   .mini-btn {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--ink);
-    padding: 4px 10px;
-    border-radius: 7px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.14s ease;
+    border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 5px 10px;
+    border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
   }
-  .mini-btn:hover { background: var(--bg); border-color: var(--border-strong); }
+  .mini-btn:hover { background: var(--bg); }
+  .mini-btn:active { transform: scale(0.96); }
   .mini-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: #fda4af; }
 
-  .cart-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  table.pos-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-  }
+  .cart-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  table.pos-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   table.pos-table thead th {
-    position: sticky;
-    top: 0;
-    background: #f8fafc;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    padding: 8px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    z-index: 2;
+    position: sticky; top: 0; background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; text-align: left;
+    border-bottom: 1px solid var(--border); z-index: 2;
   }
-  table.pos-table tbody td {
-    padding: 8px 10px;
-    border-bottom: 1px solid #f1f5f9;
-    vertical-align: middle;
-  }
+  table.pos-table tbody td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
   table.pos-table tbody tr:hover { background: #fafdfd; }
   .item-name { font-weight: 700; color: var(--ink); font-size: 13px; }
   .item-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-top: 1px; }
 
   .qty-ctrl {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--border-strong);
-    border-radius: 7px;
-    overflow: hidden;
-    background: #fff;
+    display: inline-flex; align-items: center; border: 1px solid var(--border-strong);
+    border-radius: 7px; overflow: hidden; background: #fff;
   }
   .qty-btn {
-    width: 24px;
-    height: 26px;
-    border: none;
-    background: #f8fafc;
-    color: var(--ink);
-    font-weight: 800;
-    cursor: pointer;
+    width: 26px; height: 28px; border: none; background: #f8fafc; color: var(--ink); font-weight: 800; cursor: pointer;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
   }
   .qty-btn:hover { background: var(--brand-soft); color: var(--brand); }
   .inline-num {
-    width: 44px;
-    height: 26px;
-    border: none;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--ink);
-    outline: none;
+    width: 44px; height: 28px; border: none; text-align: center; font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 700; color: var(--ink); outline: none;
   }
   .cell-input {
-    width: 68px;
-    height: 28px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0 6px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    text-align: right;
-    background: #fff;
-    outline: none;
+    width: 68px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 6px;
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600;
+    text-align: right; background: #fff;
   }
-  .cell-input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12); }
   .cell-input:disabled { background: #f1f5f9; color: var(--muted); cursor: not-allowed; }
   .cell-input.sm { width: 52px; }
-  .line-amt {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--ink);
-    text-align: right;
-  }
+  .line-amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--ink); text-align: right; }
   .del-btn {
-    border: none;
-    background: transparent;
-    color: #94a3b8;
-    cursor: pointer;
-    font-size: 16px;
-    padding: 2px 6px;
-    border-radius: 6px;
+    border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px;
+    width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
   }
   .del-btn:hover { background: var(--danger-soft); color: var(--danger); }
 
   .empty-cart {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    text-align: center;
-    padding: 24px;
-    gap: 8px;
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--muted); text-align: center; padding: 24px; gap: 8px;
   }
-  .empty-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    background: var(--brand-tint);
-    color: var(--brand);
-    display: grid;
-    place-items: center;
-    margin-bottom: 4px;
-  }
-  .shortcuts-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 6px;
-  }
-  .sc-tag {
-    font-size: 11px;
-    background: #f1f5f9;
-    padding: 4px 9px;
-    border-radius: 6px;
-    color: #475569;
-    font-weight: 600;
-  }
+  .empty-icon { width: 52px; height: 52px; border-radius: 16px; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center; margin-bottom: 4px; }
+  .shortcuts-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .sc-tag { font-size: 11px; background: #f1f5f9; padding: 4px 9px; border-radius: 6px; color: #475569; font-weight: 600; }
   .sc-tag b { font-family: var(--font-mono); color: var(--ink); }
 
-  /* ── RIGHT CHECKOUT DOCK (STATIC, ZERO SCROLL) ── */
+  /* RIGHT CHECKOUT DOCK */
   .checkout-dock {
-    background: var(--surface);
-    border-left: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 12px 14px;
-    gap: 10px;
-    overflow: hidden;
+    background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    justify-content: space-between; padding: 12px 14px; gap: 10px; overflow: hidden;
   }
-  .dock-box {
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 10px 12px;
-  }
+  .dock-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   .dock-label {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between;
   }
-  .field-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-  }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .dock-input, .dock-select {
-    width: 100%;
-    height: 34px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    padding: 0 9px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ink);
-    background: #fff;
-    outline: none;
+    width: 100%; height: 34px; border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 0 9px; font-size: 12.5px; font-weight: 500; color: var(--ink); background: #fff;
   }
-  .dock-input:focus, .dock-select:focus {
-    border-color: var(--brand);
-    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12);
-  }
-  .party-meta {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 6px;
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-  }
-  .tax-pills {
-    display: inline-flex;
-    background: #e2e8f0;
-    border-radius: 6px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .tax-pill {
-    border: none;
-    background: transparent;
-    padding: 2px 7px;
-    font-size: 10.5px;
-    font-weight: 700;
-    border-radius: 4px;
-    cursor: pointer;
-    color: #475569;
-  }
-  .tax-pill.active { background: #fff; color: var(--b2b); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .party-meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .tax-pills { display: inline-flex; background: #e2e8f0; border-radius: 6px; padding: 2px; gap: 2px; }
+  .tax-pill { border: none; background: transparent; padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: 4px; cursor: pointer; color: #475569; }
+  .tax-pill.active { background: #fff; color: var(--b2b); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 
   .summary-rows { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
   .sum-line { display: flex; justify-content: space-between; color: #475569; font-weight: 500; }
-  .sum-line span:last-child { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+  .sum-line span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
   .sum-line.disc span:last-child { color: #059669; }
   .grand-box {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1.5px dashed var(--border-strong);
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed var(--border-strong);
+    display: flex; justify-content: space-between; align-items: baseline;
   }
   .grand-label { font-size: 13px; font-weight: 800; color: var(--ink); }
-  .grand-val {
-    font-family: var(--font-mono);
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--brand);
-    letter-spacing: -0.02em;
-  }
+  .grand-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
   .b2b-theme .grand-val { color: var(--b2b); }
 
-  .pay-modes {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 8px;
-  }
+  .pay-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
   .pay-btn {
-    border: 1.5px solid var(--border);
-    background: #fff;
-    padding: 7px 4px;
-    border-radius: 8px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.14s ease;
+    border: 1.5px solid var(--border-strong); background: #fff; padding: 7px 4px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
   }
-  .pay-btn.active {
-    border-color: var(--brand);
-    background: var(--brand-tint);
-    color: var(--brand);
-  }
+  .pay-btn:active:not(:disabled) { transform: scale(0.96); }
+  .pay-btn.active { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
   .pay-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .cash-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-  }
-  .change-val { font-family: var(--font-mono); font-weight: 800; color: #059669; font-size: 13.5px; }
+  .cash-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .change-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 800; color: #059669; font-size: 13.5px; }
 
   .cta-stack { display: flex; flex-direction: column; gap: 7px; }
   .btn-primary {
-    height: 44px;
-    border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #0f766e, #0d9488);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    height: 44px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2), 0 6px 16px rgba(15, 118, 110, 0.26);
+    transition: transform 130ms ease-out, box-shadow 150ms ease-out;
   }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.34); }
-  .b2b-theme .btn-primary {
-    background: linear-gradient(135deg, #1d4ed8, #2563eb);
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
-  }
+  .btn-primary:hover { box-shadow: 0 3px 6px rgba(15, 118, 110, 0.25), 0 8px 20px rgba(15, 118, 110, 0.32); }
+  .btn-primary:active { transform: scale(0.97); }
+  .b2b-theme .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); box-shadow: 0 2px 4px rgba(29, 78, 216, 0.2), 0 6px 16px rgba(29, 78, 216, 0.26); }
   .cta-subrow { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .btn-sec {
-    height: 36px;
-    border: 1px solid var(--border-strong);
-    background: #fff;
-    color: var(--ink);
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
+    height: 36px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); border-radius: 9px;
+    font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background-color 140ms ease-out, transform 120ms ease-out;
   }
   .btn-sec:hover { background: var(--bg); }
+  .btn-sec:active { transform: scale(0.97); }
   .btn-wa { border-color: #86efac; background: #f0fdf4; color: #15803d; }
   .btn-wa:hover { background: #dcfce7; }
 
-  /* ── FULL-PANE VIEWS (BILLS & STOCK) ── */
-  .full-pane {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 14px 16px;
-    gap: 10px;
-    min-height: 0;
-    overflow: hidden;
-  }
+  .full-pane { flex: 1; display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; min-height: 0; overflow: hidden; }
   .pane-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-outer); padding: 10px 14px; flex-shrink: 0; box-shadow: var(--shadow-card);
   }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    font-family: var(--font-mono);
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .badge-retail { background: var(--brand-soft); color: var(--brand-dark); }
   .badge-b2b { background: var(--b2b-soft); color: var(--b2b); }
   .badge-warn { background: var(--amber-soft); color: #b45309; }
   .badge-ok { background: #dcfce7; color: #166534; }
 
-  /* ── PRINT PREVIEW MODAL ── */
   .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.52);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 20px;
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; overscroll-behavior: contain;
   }
   .modal-bg.open { display: flex; }
   .modal-box {
-    background: #fff;
-    border-radius: 14px;
-    width: 860px;
-    max-width: 96vw;
-    height: 86vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    background: #fff; border-radius: 14px; width: 860px; max-width: 96vw; height: 86vh;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-pop);
   }
-  .modal-head {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface-soft);
-  }
-  .modal-frame {
-    flex: 1;
-    border: none;
-    background: #eef2f6;
-  }
+  .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface-soft); }
+  .modal-frame { flex: 1; border: none; background: #eef2f6; }
 
-  /* ── TOAST ── */
   .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: #0f172a;
-    color: #fff;
-    padding: 9px 18px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.22s ease;
-    z-index: 200;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 200; box-shadow: var(--shadow-pop);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   .b2b-col { display: none; }
   .b2b-theme .b2b-col { display: table-cell; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
 <div class="app-shell" id="appShell">
 
-  <!-- TOP COMMAND BAR -->
   <header class="topbar">
     <div class="brand-wrap">
-      <div class="brand-logo">M</div>
+      <div class="brand-logo" aria-hidden="true">M</div>
       <div class="brand-text">
-        <div class="brand-title" id="brandTitle">MEDIYODHA™</div>
+        <div class="brand-title" id="brandTitle" translate="no">MEDIYODHA™</div>
         <div class="brand-sub" id="brandSub">Pharmacy &amp; Agency Billing</div>
       </div>
     </div>
 
-    <div class="mode-switch">
+    <div class="mode-switch" role="tablist" aria-label="Billing Mode">
       <button class="mode-btn active-retail" id="btnModeRetail" onclick="setMode('retail')">Pharmacy Retail</button>
       <button class="mode-btn" id="btnModeB2B" onclick="setMode('b2b')">Agency B2B GST</button>
     </div>
 
-    <nav class="nav-tabs">
+    <nav class="nav-tabs" aria-label="Counter Views">
       <button class="nav-tab active" id="tabPos" onclick="switchView('pos')">POS Counter</button>
-      <button class="nav-tab" id="tabBills" onclick="switchView('bills')">Bills &amp; Edit (<span id="billCountBadge">0</span>)</button>
+      <button class="nav-tab" id="tabBills" onclick="switchView('bills')">Bills &amp; Edit (<span id="billCountBadge" class="num">0</span>)</button>
       <button class="nav-tab" id="tabStock" onclick="switchView('stock')">Quick Stock</button>
     </nav>
 
     <div class="topbar-right">
       <div class="sync-pill" id="syncBadge" title="Changes in Admin Panel update this counter live">
-        <span class="sync-dot"></span>
+        <span class="sync-dot" aria-hidden="true"></span>
         <span id="syncText">Admin Live</span>
       </div>
-      <select class="cashier-sel" id="cashierSelect" onchange="changeCashier(this.value)"></select>
-      <a class="admin-link" href="mediyodha-billing-admin.html" target="_blank">Admin Panel ↗</a>
+      <select class="cashier-sel" id="cashierSelect" aria-label="Active Cashier" onchange="changeCashier(this.value)"></select>
+      <a class="admin-link" href="mediyodha-billing-admin.html" target="_blank" rel="noopener">Admin Panel ↗</a>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
   <main class="workspace">
-
-    <!-- VIEW 1: POS COUNTER -->
     <section class="view-pane active" id="viewPos">
       <div class="pos-grid">
-
-        <!-- LEFT: SEARCH + LIVE EDITABLE CART -->
         <div class="pos-left">
           <div class="edit-banner" id="editBanner">
             <span id="editBannerText">Editing Saved Invoice</span>
@@ -881,10 +406,10 @@
           <div class="search-card">
             <div class="search-row">
               <div class="search-input-wrap">
-                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" class="search-input" id="medSearchInput" placeholder="Search medicine name, salt, batch, or rack... (Press Enter to add)" autocomplete="off">
-                <span class="kbd-hint">F1</span>
-                <div class="search-dropdown" id="searchDropdown"></div>
+                <svg class="search-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="search-input" id="medSearchInput" aria-label="Search medicines" placeholder="Search medicine name, salt, batch, or rack… (Enter to add)" autocomplete="off">
+                <span class="kbd-hint" aria-hidden="true">F1</span>
+                <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
               </div>
             </div>
             <div class="fav-bar" id="favChips"></div>
@@ -906,9 +431,7 @@
           </div>
         </div>
 
-        <!-- RIGHT: STATIC CHECKOUT DOCK -->
         <aside class="checkout-dock">
-          <!-- CUSTOMER / B2B PARTY -->
           <div class="dock-box">
             <div class="dock-label">
               <span id="custBoxTitle">Patient / Walk-in Details</span>
@@ -920,23 +443,22 @@
 
             <div id="retailCustBox">
               <div class="field-grid">
-                <input class="dock-input" id="custName" placeholder="Patient Name">
-                <input class="dock-input" id="custPhone" placeholder="Mobile (WhatsApp)">
+                <input class="dock-input" id="custName" aria-label="Patient Name" placeholder="Patient Name…">
+                <input class="dock-input" id="custPhone" aria-label="Mobile Number" inputmode="tel" placeholder="Mobile (WhatsApp)…">
               </div>
-              <input class="dock-input" id="docName" placeholder="Prescribed By (e.g. Dr. Rammurthy)" style="margin-top:7px">
+              <input class="dock-input" id="docName" aria-label="Prescribing Doctor" placeholder="Prescribed By (e.g. Dr. Rammurthy)…" style="margin-top:7px">
             </div>
 
             <div id="b2bPartyBox" style="display:none">
-              <select class="dock-select" id="partySelect" onchange="onPartyChange(this.value)"></select>
+              <select class="dock-select" id="partySelect" aria-label="B2B Agency Party" onchange="onPartyChange(this.value)"></select>
               <div class="party-meta" id="partyMeta">Select a B2B party managed in Admin</div>
             </div>
           </div>
 
-          <!-- TOTALS -->
           <div class="dock-box">
             <div class="dock-label">
               <span>Bill Summary</span>
-              <span id="gstBasisTag" style="font-family:var(--font-mono);color:var(--brand)">MRP Incl. GST</span>
+              <span id="gstBasisTag" class="num" style="color:var(--brand)">MRP Incl. GST</span>
             </div>
             <div class="summary-rows">
               <div class="sum-line"><span>Subtotal</span><span id="sumSub">₹0.00</span></div>
@@ -951,9 +473,8 @@
             </div>
           </div>
 
-          <!-- PAYMENT & ACTIONS -->
           <div class="dock-box">
-            <div class="dock-label"><span>Payment Mode</span><span id="upiIdDisplay" style="font-family:var(--font-mono);color:var(--brand)"></span></div>
+            <div class="dock-label"><span>Payment Mode</span><span id="upiIdDisplay" class="num" style="color:var(--brand)"></span></div>
             <div class="pay-modes">
               <button class="pay-btn active" id="payCash" onclick="setPayMode('Cash')">Cash</button>
               <button class="pay-btn" id="payUPI" onclick="setPayMode('UPI')">UPI</button>
@@ -961,7 +482,7 @@
               <button class="pay-btn" id="payCredit" onclick="setPayMode('Credit')">Credit</button>
             </div>
             <div class="cash-row" id="cashCalcBox">
-              <input class="dock-input" id="cashGiven" type="number" placeholder="Cash received ₹" oninput="updateChange()" style="width:55%">
+              <input class="dock-input" id="cashGiven" type="number" inputmode="decimal" aria-label="Cash received" placeholder="Cash received ₹…" oninput="updateChange()" style="width:55%">
               <div style="text-align:right">
                 <div style="font-size:10.5px;color:var(--muted);font-weight:700">CHANGE</div>
                 <div class="change-val" id="cashChange">₹0.00</div>
@@ -972,7 +493,7 @@
           <div class="cta-stack">
             <button class="btn-primary" id="btnSavePrint" onclick="finalizeBill(true)">Save &amp; Print Bill (F9)</button>
             <div class="cta-subrow">
-              <button class="btn-sec" onclick="finalizeBill(false)">Save Only</button>
+              <button class="btn-sec" onclick="finalizeBill(false)">Save Bill</button>
               <button class="btn-sec btn-wa" onclick="shareCurrentOnWhatsApp()">WhatsApp Bill</button>
             </div>
           </div>
@@ -980,48 +501,40 @@
       </div>
     </section>
 
-    <!-- VIEW 2: BILLS & EDIT -->
     <section class="view-pane" id="viewBills">
       <div class="full-pane">
         <div class="pane-toolbar">
           <div style="display:flex;align-items:center;gap:10px">
             <strong style="font-size:14px">Saved Bills &amp; Quick Edit</strong>
-            <input class="dock-input" id="billSearchInput" placeholder="Search invoice #, customer, phone..." oninput="renderBillsTable()" style="width:260px">
-            <select class="dock-select" id="billTypeFilter" onchange="renderBillsTable()" style="width:150px">
+            <input class="dock-input" id="billSearchInput" aria-label="Search bills" placeholder="Search invoice #, customer, phone…" oninput="renderBillsTable()" style="width:260px">
+            <select class="dock-select" id="billTypeFilter" aria-label="Filter bill type" onchange="renderBillsTable()" style="width:150px">
               <option value="all">All Invoices</option>
               <option value="retail">Retail Pharmacy</option>
               <option value="b2b">Agency B2B GST</option>
             </select>
           </div>
-          <div style="font-size:12px;color:var(--muted);font-weight:600" id="billsSummaryLine"></div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600" class="num" id="billsSummaryLine"></div>
         </div>
-        <div class="cart-card">
-          <div class="cart-body" id="billsTableWrap"></div>
-        </div>
+        <div class="cart-card"><div class="cart-body" id="billsTableWrap"></div></div>
       </div>
     </section>
 
-    <!-- VIEW 3: QUICK STOCK -->
     <section class="view-pane" id="viewStock">
       <div class="full-pane">
         <div class="pane-toolbar">
           <div style="display:flex;align-items:center;gap:10px">
             <strong style="font-size:14px">Live Inventory Lookup</strong>
-            <input class="dock-input" id="stockSearchInput" placeholder="Filter by medicine, salt, rack, batch..." oninput="renderStockTable()" style="width:280px">
+            <input class="dock-input" id="stockSearchInput" aria-label="Filter stock" placeholder="Filter by medicine, salt, rack, batch…" oninput="renderStockTable()" style="width:280px">
           </div>
           <div style="font-size:12px;color:var(--muted);font-weight:600">Prices, GST &amp; Stock are controlled live from Admin Panel</div>
         </div>
-        <div class="cart-card">
-          <div class="cart-body" id="stockTableWrap"></div>
-        </div>
+        <div class="cart-card"><div class="cart-body" id="stockTableWrap"></div></div>
       </div>
     </section>
-
   </main>
 </div>
 
-<!-- PRINT PREVIEW MODAL -->
-<div class="modal-bg" id="printModal">
+<div class="modal-bg" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
   <div class="modal-box">
     <div class="modal-head">
       <div style="display:flex;align-items:center;gap:10px">
@@ -1031,14 +544,14 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button class="mini-btn" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="printIframeNow()">Print Now</button>
-        <button class="mini-btn" onclick="closePrintModal()">Close</button>
+        <button class="mini-btn" aria-label="Close preview" onclick="closePrintModal()">Close</button>
       </div>
     </div>
-    <iframe class="modal-frame" id="printFrame"></iframe>
+    <iframe class="modal-frame" id="printFrame" title="Invoice Print Preview"></iframe>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -1046,8 +559,8 @@
   const POS = window.MediyodhaPOS;
 
   let state = POS.loadState();
-  let mode = 'retail'; // 'retail' | 'b2b'
-  let taxMode = 'intra'; // 'intra' | 'inter'
+  let mode = 'retail';
+  let taxMode = 'intra';
   let payMode = 'Cash';
   let cart = [];
   let heldBills = [];
@@ -1074,13 +587,11 @@
     const rateTxt = state.rules.allowRateEdit ? 'Rate Edit: ON' : 'Rate Locked';
     document.getElementById('ruleHint').textContent = 'Max Disc: ' + state.rules.maxCashierDiscount + '% · ' + rateTxt;
 
-    // Cashiers dropdown
     const cSel = document.getElementById('cashierSelect');
     cSel.innerHTML = state.cashiers.filter(function (c) { return c.active; }).map(function (c) {
       return '<option value="' + c.id + '"' + (c.id === state.activeCashierId ? ' selected' : '') + '>' + POS.escapeHtml(c.name) + '</option>';
     }).join('');
 
-    // B2B Parties dropdown
     const pSel = document.getElementById('partySelect');
     const prevParty = pSel.value;
     pSel.innerHTML = '<option value="">-- Select Agency Party --</option>' + state.parties.map(function (p) {
@@ -1089,14 +600,12 @@
     if (prevParty) pSel.value = prevParty;
     onPartyChange(pSel.value);
 
-    // Quick-pick favorite chips
     const favs = state.medicines.filter(function (m) { return m.fav; }).slice(0, 8);
     document.getElementById('favChips').innerHTML = '<span class="fav-label">Quick Add:</span>' +
       favs.map(function (m) {
         return '<button class="fav-chip" onclick="addMedicineById(\'' + m.id + '\')">+ ' + POS.escapeHtml(m.name.split(' ')[0] + ' ' + (m.name.split(' ')[1] || '')) + '</button>';
       }).join('');
 
-    // Credit button rule
     const creditBtn = document.getElementById('payCredit');
     creditBtn.disabled = (mode === 'retail') || !state.rules.enableB2BCredit;
     if (creditBtn.disabled && payMode === 'Credit') setPayMode('Cash');
@@ -1106,10 +615,7 @@
     renderStockTable();
   }
 
-  window.changeCashier = function (id) {
-    state.activeCashierId = id;
-    POS.saveState(state, 'counter');
-  };
+  window.changeCashier = function (id) { state.activeCashierId = id; POS.saveState(state, 'counter'); };
 
   window.switchView = function (name) {
     ['pos', 'bills', 'stock'].forEach(function (v) {
@@ -1133,7 +639,6 @@
     document.getElementById('gstBasisTag').textContent = isB2B ? 'Rate Excl. GST' : 'MRP Incl. GST';
     if (!isB2B) taxMode = 'intra';
 
-    // Update existing cart items to match mode rate & default discount
     cart.forEach(function (it) {
       const med = state.medicines.find(function (m) { return m.id === it.medId; });
       if (med) {
@@ -1166,57 +671,38 @@
   window.onPartyChange = function (pid) {
     const p = state.parties.find(function (x) { return x.id === pid; });
     const meta = document.getElementById('partyMeta');
-    if (!p) {
-      meta.textContent = 'Select a B2B party managed in Admin';
-      return;
-    }
+    if (!p) { meta.textContent = 'Select a B2B party managed in Admin'; return; }
     meta.textContent = 'GSTIN: ' + p.gstin + ' · Bal: ₹' + p.balance.toLocaleString('en-IN');
-    if (p.stateCode && p.stateCode !== state.store.stateCode) {
-      setTaxMode('inter');
-    } else {
-      setTaxMode('intra');
-    }
+    if (p.stateCode && p.stateCode !== state.store.stateCode) setTaxMode('inter');
+    else setTaxMode('intra');
   };
 
-  // ── MEDICINE SEARCH ──
   const searchInput = document.getElementById('medSearchInput');
   const dropdown = document.getElementById('searchDropdown');
 
   function renderDropdown(q) {
     const query = (q || '').trim().toLowerCase();
-    if (!query) {
-      dropdown.classList.remove('open');
-      ddMatches = [];
-      ddIndex = -1;
-      return;
-    }
+    if (!query) { dropdown.classList.remove('open'); ddMatches = []; ddIndex = -1; return; }
     ddMatches = state.medicines.filter(function (m) {
-      return m.name.toLowerCase().includes(query) ||
-        m.salt.toLowerCase().includes(query) ||
-        m.batch.toLowerCase().includes(query) ||
-        m.rack.toLowerCase().includes(query);
+      return m.name.toLowerCase().includes(query) || m.salt.toLowerCase().includes(query) ||
+        m.batch.toLowerCase().includes(query) || m.rack.toLowerCase().includes(query);
     }).slice(0, 8);
-
     if (!ddMatches.length) {
       dropdown.innerHTML = '<div style="padding:12px;font-size:12.5px;color:var(--muted)">No matching medicine found. Add it from Admin Panel.</div>';
-      dropdown.classList.add('open');
-      ddIndex = -1;
-      return;
+      dropdown.classList.add('open'); ddIndex = -1; return;
     }
-    ddIndex = 0;
-    paintDropdown();
+    ddIndex = 0; paintDropdown();
   }
 
   function paintDropdown() {
     dropdown.innerHTML = ddMatches.map(function (m, i) {
       const rate = mode === 'b2b' ? m.b2bRate : m.mrp;
       const isLow = m.stock <= state.rules.lowStockThreshold;
-      return '<div class="dd-item' + (i === ddIndex ? ' selected' : '') + '" onmousedown="addMedicineById(\'' + m.id + '\')">' +
+      return '<div class="dd-item' + (i === ddIndex ? ' selected' : '') + '" role="option" onmousedown="addMedicineById(\'' + m.id + '\')">' +
         '<div><div class="dd-name">' + POS.escapeHtml(m.name) + ' <span style="font-weight:500;color:var(--muted);font-size:11.5px">(' + POS.escapeHtml(m.pack) + ')</span></div>' +
         '<div class="dd-meta">' + POS.escapeHtml(m.salt) + ' · Rack ' + POS.escapeHtml(m.rack) + ' · B:' + POS.escapeHtml(m.batch) + ' · Exp:' + POS.escapeHtml(m.expiry) + '</div></div>' +
         '<span class="dd-stock' + (isLow ? ' low' : '') + '">Stk: ' + m.stock + '</span>' +
-        '<div class="dd-price">₹' + rate.toFixed(2) + '<div style="font-size:10px;color:var(--muted);font-weight:600">GST ' + m.gst + '%</div></div>' +
-      '</div>';
+        '<div class="dd-price">₹' + rate.toFixed(2) + '<div style="font-size:10px;color:var(--muted);font-weight:600">GST ' + m.gst + '%</div></div></div>';
     }).join('');
     dropdown.classList.add('open');
   }
@@ -1224,134 +710,77 @@
   searchInput.addEventListener('input', function () { renderDropdown(this.value); });
   searchInput.addEventListener('keydown', function (e) {
     if (!ddMatches.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      ddIndex = (ddIndex + 1) % ddMatches.length;
-      paintDropdown();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      ddIndex = (ddIndex - 1 + ddMatches.length) % ddMatches.length;
-      paintDropdown();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const pick = ddMatches[ddIndex >= 0 ? ddIndex : 0];
-      if (pick) addMedicineById(pick.id);
-    } else if (e.key === 'Escape') {
-      dropdown.classList.remove('open');
-    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); ddIndex = (ddIndex + 1) % ddMatches.length; paintDropdown(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); ddIndex = (ddIndex - 1 + ddMatches.length) % ddMatches.length; paintDropdown(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const pick = ddMatches[ddIndex >= 0 ? ddIndex : 0]; if (pick) addMedicineById(pick.id); }
+    else if (e.key === 'Escape') { dropdown.classList.remove('open'); }
   });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.search-input-wrap')) dropdown.classList.remove('open');
-  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.search-input-wrap')) dropdown.classList.remove('open'); });
 
   window.addMedicineById = function (medId) {
     const m = state.medicines.find(function (x) { return x.id === medId; });
     if (!m) return;
-    if (m.stock <= 0) {
-      toast(m.name + ' is out of stock!');
-      return;
-    }
+    if (m.stock <= 0) { toast(m.name + ' is out of stock!'); return; }
     const existing = cart.find(function (c) { return c.medId === medId; });
-    if (existing) {
-      existing.qty += 1;
-    } else {
+    if (existing) { existing.qty += 1; }
+    else {
       const defDisc = mode === 'b2b' ? state.rules.defaultB2BDiscount : state.rules.defaultRetailDiscount;
       cart.push({
-        medId: m.id,
-        name: m.name,
-        hsn: m.hsn,
-        batch: m.batch,
-        expiry: m.expiry,
-        qty: 1,
-        freeQty: 0,
-        rate: mode === 'b2b' ? m.b2bRate : m.mrp,
-        discPct: Math.min(state.rules.maxCashierDiscount, defDisc),
-        gst: m.gst
+        medId: m.id, name: m.name, hsn: m.hsn, batch: m.batch, expiry: m.expiry,
+        qty: 1, freeQty: 0, rate: mode === 'b2b' ? m.b2bRate : m.mrp,
+        discPct: Math.min(state.rules.maxCashierDiscount, defDisc), gst: m.gst
       });
     }
-    searchInput.value = '';
-    dropdown.classList.remove('open');
-    switchView('pos');
-    renderCart();
+    searchInput.value = ''; dropdown.classList.remove('open'); switchView('pos'); renderCart();
   };
 
   window.updateCartItem = function (idx, field, val) {
-    const it = cart[idx];
-    if (!it) return;
-    let num = Number(val);
-    if (isNaN(num) || num < 0) num = 0;
-
-    if (field === 'qty') {
-      it.qty = Math.max(1, Math.round(num));
-    } else if (field === 'freeQty') {
-      it.freeQty = Math.max(0, Math.round(num));
-    } else if (field === 'rate') {
-      if (!state.rules.allowRateEdit) {
-        toast('Rate editing is locked by Admin');
-        renderCart();
-        return;
-      }
+    const it = cart[idx]; if (!it) return;
+    let num = Number(val); if (isNaN(num) || num < 0) num = 0;
+    if (field === 'qty') it.qty = Math.max(1, Math.round(num));
+    else if (field === 'freeQty') it.freeQty = Math.max(0, Math.round(num));
+    else if (field === 'rate') {
+      if (!state.rules.allowRateEdit) { toast('Rate editing is locked by Admin'); renderCart(); return; }
       it.rate = num;
     } else if (field === 'discPct') {
-      if (num > state.rules.maxCashierDiscount) {
-        toast('Admin cap: Max discount allowed is ' + state.rules.maxCashierDiscount + '%');
-        num = state.rules.maxCashierDiscount;
-      }
+      if (num > state.rules.maxCashierDiscount) { toast('Admin cap: Max discount allowed is ' + state.rules.maxCashierDiscount + '%'); num = state.rules.maxCashierDiscount; }
       it.discPct = num;
-    } else if (field === 'gst') {
-      it.gst = num;
-    }
+    } else if (field === 'gst') it.gst = num;
     renderCart();
   };
 
-  window.stepQty = function (idx, delta) {
-    const it = cart[idx];
-    if (!it) return;
-    it.qty = Math.max(1, it.qty + delta);
-    renderCart();
-  };
-
-  window.removeCartItem = function (idx) {
-    cart.splice(idx, 1);
-    renderCart();
-  };
+  window.stepQty = function (idx, delta) { const it = cart[idx]; if (!it) return; it.qty = Math.max(1, it.qty + delta); renderCart(); };
+  window.removeCartItem = function (idx) { cart.splice(idx, 1); renderCart(); };
 
   function renderCart() {
     const body = document.getElementById('cartBody');
     document.getElementById('cartHeaderTitle').textContent = 'Bill Items (' + cart.length + ')';
-
     if (!cart.length) {
       body.innerHTML = '<div class="empty-cart">' +
-        '<div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>' +
+        '<div class="empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>' +
         '<div style="font-size:15px;font-weight:800;color:var(--ink)">Ready for next bill</div>' +
         '<div style="font-size:12.5px">Type a medicine name above or tap a Quick Add chip to start billing instantly.</div>' +
-        '<div class="shortcuts-row"><span class="sc-tag"><b>F1</b> Search</span><span class="sc-tag"><b>F2</b> Retail / B2B</span><span class="sc-tag"><b>F9</b> Save &amp; Print</span><span class="sc-tag"><b>Esc</b> Clear</span></div>' +
-        '</div>';
-      renderTotals();
-      return;
+        '<div class="shortcuts-row"><span class="sc-tag"><b>F1</b> Search</span><span class="sc-tag"><b>F2</b> Retail / B2B</span><span class="sc-tag"><b>F9</b> Save &amp; Print</span><span class="sc-tag"><b>Esc</b> Clear</span></div></div>';
+      renderTotals(); return;
     }
-
     const calc = POS.computeBillTotals(cart, mode, taxMode, state.rules.autoRoundOff);
     const rateDisabled = state.rules.allowRateEdit ? '' : ' disabled title="Locked by Admin"';
-
     body.innerHTML = '<table class="pos-table"><thead><tr>' +
-      '<th>Medicine / Batch</th><th style="width:108px">Qty</th><th class="b2b-col" style="width:62px">Free</th>' +
+      '<th>Medicine / Batch</th><th style="width:112px">Qty</th><th class="b2b-col" style="width:62px">Free</th>' +
       '<th style="width:82px;text-align:right">Rate ₹</th><th style="width:66px;text-align:right">Disc %</th>' +
-      '<th style="width:54px;text-align:right">GST%</th><th style="width:92px;text-align:right">Amount</th><th style="width:34px"></th>' +
+      '<th style="width:54px;text-align:right">GST%</th><th style="width:92px;text-align:right">Amount</th><th style="width:36px"></th>' +
       '</tr></thead><tbody>' +
       calc.items.map(function (it, idx) {
         return '<tr>' +
           '<td><div class="item-name">' + POS.escapeHtml(it.name) + '</div><div class="item-sub">B:' + POS.escapeHtml(it.batch) + ' · Exp:' + POS.escapeHtml(it.expiry) + ' · HSN:' + POS.escapeHtml(it.hsn) + '</div></td>' +
-          '<td><div class="qty-ctrl"><button class="qty-btn" onclick="stepQty(' + idx + ',-1)">−</button><input class="inline-num" type="number" min="1" value="' + it.qty + '" onchange="updateCartItem(' + idx + ',\'qty\',this.value)"><button class="qty-btn" onclick="stepQty(' + idx + ',1)">+</button></div></td>' +
-          '<td class="b2b-col"><input class="cell-input sm" type="number" min="0" value="' + (it.freeQty || 0) + '" onchange="updateCartItem(' + idx + ',\'freeQty\',this.value)"></td>' +
-          '<td style="text-align:right"><input class="cell-input" type="number" step="0.05" value="' + it.rate.toFixed(2) + '"' + rateDisabled + ' onchange="updateCartItem(' + idx + ',\'rate\',this.value)"></td>' +
-          '<td style="text-align:right"><input class="cell-input sm" type="number" step="0.5" value="' + it.discPct + '" onchange="updateCartItem(' + idx + ',\'discPct\',this.value)"></td>' +
-          '<td style="text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--muted)">' + it.gst + '%</td>' +
+          '<td><div class="qty-ctrl"><button class="qty-btn" aria-label="Decrease quantity" onclick="stepQty(' + idx + ',-1)">−</button><input class="inline-num" aria-label="Quantity" type="number" min="1" value="' + it.qty + '" onchange="updateCartItem(' + idx + ',\'qty\',this.value)"><button class="qty-btn" aria-label="Increase quantity" onclick="stepQty(' + idx + ',1)">+</button></div></td>' +
+          '<td class="b2b-col"><input class="cell-input sm" aria-label="Free quantity" type="number" min="0" value="' + (it.freeQty || 0) + '" onchange="updateCartItem(' + idx + ',\'freeQty\',this.value)"></td>' +
+          '<td style="text-align:right"><input class="cell-input" aria-label="Rate" type="number" step="0.05" value="' + it.rate.toFixed(2) + '"' + rateDisabled + ' onchange="updateCartItem(' + idx + ',\'rate\',this.value)"></td>' +
+          '<td style="text-align:right"><input class="cell-input sm" aria-label="Discount percent" type="number" step="0.5" value="' + it.discPct + '" onchange="updateCartItem(' + idx + ',\'discPct\',this.value)"></td>' +
+          '<td style="text-align:right" class="num"><span style="font-size:12px;color:var(--muted)">' + it.gst + '%</span></td>' +
           '<td class="line-amt">₹' + it.lineTotal.toFixed(2) + '</td>' +
-          '<td><button class="del-btn" onclick="removeCartItem(' + idx + ')" title="Remove">×</button></td>' +
-        '</tr>';
+          '<td><button class="del-btn" aria-label="Remove item" onclick="removeCartItem(' + idx + ')">×</button></td></tr>';
       }).join('') + '</tbody></table>';
-
     renderTotals(calc);
   }
 
@@ -1375,38 +804,23 @@
   window.updateChange = function (grandOverride) {
     const grand = grandOverride != null ? grandOverride : POS.computeBillTotals(cart, mode, taxMode, state.rules.autoRoundOff).grandTotal;
     const given = Number(document.getElementById('cashGiven').value) || 0;
-    const diff = given > 0 ? Math.max(0, given - grand) : 0;
-    document.getElementById('cashChange').textContent = POS.fmtINR(diff);
+    document.getElementById('cashChange').textContent = POS.fmtINR(given > 0 ? Math.max(0, given - grand) : 0);
   };
 
   window.holdCurrentBill = function () {
     if (!cart.length) { toast('Cart is empty'); return; }
-    heldBills.push({
-      mode, taxMode, payMode,
-      cart: JSON.parse(JSON.stringify(cart)),
-      custName: document.getElementById('custName').value,
-      custPhone: document.getElementById('custPhone').value,
-      partyId: document.getElementById('partySelect').value
-    });
-    clearCart(true);
-    updateHeldBtn();
-    toast('Bill put on hold');
+    heldBills.push({ mode, taxMode, payMode, cart: JSON.parse(JSON.stringify(cart)), custName: document.getElementById('custName').value, custPhone: document.getElementById('custPhone').value, partyId: document.getElementById('partySelect').value });
+    clearCart(true); updateHeldBtn(); toast('Bill put on hold');
   };
 
   window.resumeHeldBill = function () {
     if (!heldBills.length) return;
     const b = heldBills.pop();
-    setMode(b.mode);
-    setTaxMode(b.taxMode);
-    setPayMode(b.payMode);
-    cart = b.cart;
+    setMode(b.mode); setTaxMode(b.taxMode); setPayMode(b.payMode); cart = b.cart;
     document.getElementById('custName').value = b.custName || '';
     document.getElementById('custPhone').value = b.custPhone || '';
     document.getElementById('partySelect').value = b.partyId || '';
-    onPartyChange(b.partyId || '');
-    renderCart();
-    updateHeldBtn();
-    toast('Resumed held bill');
+    onPartyChange(b.partyId || ''); renderCart(); updateHeldBtn(); toast('Resumed held bill');
   };
 
   function updateHeldBtn() {
@@ -1416,21 +830,14 @@
   }
 
   window.clearCart = function (silent) {
-    cart = [];
-    editingBillId = null;
+    cart = []; editingBillId = null;
     document.getElementById('editBanner').classList.remove('show');
-    document.getElementById('custName').value = '';
-    document.getElementById('custPhone').value = '';
-    document.getElementById('docName').value = '';
-    document.getElementById('cashGiven').value = '';
-    renderCart();
-    if (!silent) toast('Cleared counter');
+    document.getElementById('custName').value = ''; document.getElementById('custPhone').value = '';
+    document.getElementById('docName').value = ''; document.getElementById('cashGiven').value = '';
+    renderCart(); if (!silent) toast('Cleared counter');
   };
 
-  window.cancelEditMode = function () {
-    clearCart(true);
-    toast('Exited bill edit mode');
-  };
+  window.cancelEditMode = function () { clearCart(true); toast('Exited bill edit mode'); };
 
   window.finalizeBill = function (openPrint) {
     if (!cart.length) { toast('Add at least one medicine first'); return; }
@@ -1441,93 +848,50 @@
       party = state.parties.find(function (x) { return x.id === pid; });
       if (!party) { toast('Select a B2B Agency Party first'); return; }
     }
-
     const calc = POS.computeBillTotals(cart, mode, taxMode, state.rules.autoRoundOff);
     const cashierObj = state.cashiers.find(function (c) { return c.id === state.activeCashierId; }) || state.cashiers[0];
-
     let billId = editingBillId;
     if (!billId) {
-      if (isB2B) {
-        billId = state.store.b2bPrefix + state.store.nextB2BNo;
-        state.store.nextB2BNo += 1;
-      } else {
-        billId = state.store.retailPrefix + state.store.nextRetailNo;
-        state.store.nextRetailNo += 1;
-      }
+      if (isB2B) { billId = state.store.b2bPrefix + state.store.nextB2BNo; state.store.nextB2BNo += 1; }
+      else { billId = state.store.retailPrefix + state.store.nextRetailNo; state.store.nextRetailNo += 1; }
     }
-
     const bill = {
-      id: billId,
-      type: mode,
-      date: new Date().toISOString(),
-      cashier: cashierObj ? cashierObj.name : 'Cashier',
+      id: billId, type: mode, date: new Date().toISOString(), cashier: cashierObj ? cashierObj.name : 'Cashier',
       customerName: isB2B ? party.name : (document.getElementById('custName').value.trim() || 'Walk-in Customer'),
       customerPhone: isB2B ? party.phone : document.getElementById('custPhone').value.trim(),
       doctorName: isB2B ? '' : document.getElementById('docName').value.trim(),
-      partyId: isB2B ? party.id : null,
-      partyGstin: isB2B ? party.gstin : '',
-      partyDl: isB2B ? party.dlNo : '',
-      taxMode: isB2B ? taxMode : 'intra',
-      paymentMode: payMode,
-      items: JSON.parse(JSON.stringify(cart)),
-      subtotal: calc.subtotal,
-      discountTotal: calc.discountTotal,
-      taxableTotal: calc.taxableTotal,
-      cgst: calc.cgst,
-      sgst: calc.sgst,
-      igst: calc.igst,
-      roundOff: calc.roundOff,
-      grandTotal: calc.grandTotal,
+      partyId: isB2B ? party.id : null, partyGstin: isB2B ? party.gstin : '', partyDl: isB2B ? party.dlNo : '',
+      taxMode: isB2B ? taxMode : 'intra', paymentMode: payMode, items: JSON.parse(JSON.stringify(cart)),
+      subtotal: calc.subtotal, discountTotal: calc.discountTotal, taxableTotal: calc.taxableTotal,
+      cgst: calc.cgst, sgst: calc.sgst, igst: calc.igst, roundOff: calc.roundOff, grandTotal: calc.grandTotal,
       status: payMode === 'Credit' ? 'CREDIT' : 'PAID'
     };
-
     if (editingBillId) {
       const existingIdx = state.bills.findIndex(function (b) { return b.id === editingBillId; });
       if (existingIdx >= 0) state.bills[existingIdx] = bill;
-      toast('Updated ' + bill.id + ' successfully');
+      toast('Updated ' + bill.id);
     } else {
       state.bills.unshift(bill);
-      // Deduct stock on new bill
       bill.items.forEach(function (it) {
         const med = state.medicines.find(function (m) { return m.id === it.medId; });
         if (med) med.stock = Math.max(0, med.stock - (it.qty + (it.freeQty || 0)));
       });
-      if (isB2B && payMode === 'Credit' && party) {
-        party.balance = POS.round2((party.balance || 0) + bill.grandTotal);
-      }
+      if (isB2B && payMode === 'Credit' && party) party.balance = POS.round2((party.balance || 0) + bill.grandTotal);
       toast('Saved ' + bill.id + ' (' + POS.fmtINR(bill.grandTotal) + ')');
     }
-
-    POS.saveState(state, 'counter');
-    POS.syncBillToSheets(state, bill);
-    applyAdminConfigToUI();
-    clearCart(true);
-
-    if (openPrint) {
-      openPrintModal(bill, isB2B ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
-    }
+    POS.saveState(state, 'counter'); POS.syncBillToSheets(state, bill); applyAdminConfigToUI(); clearCart(true);
+    if (openPrint) openPrintModal(bill, isB2B ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
   };
 
   window.shareCurrentOnWhatsApp = function () {
     if (!cart.length) { toast('Add items to share bill on WhatsApp'); return; }
     const calc = POS.computeBillTotals(cart, mode, taxMode, state.rules.autoRoundOff);
-    const phone = (mode === 'b2b'
-      ? (state.parties.find(function (p) { return p.id === document.getElementById('partySelect').value; }) || {}).phone
-      : document.getElementById('custPhone').value) || '';
-    const lines = [
-      '*' + state.store.brandName + '*',
-      state.store.legalName,
-      'Items:',
-      ...calc.items.map(function (i, n) { return (n + 1) + '. ' + i.name + ' x' + i.qty + ' = ₹' + i.lineTotal.toFixed(2); }),
-      'Grand Total: *' + POS.fmtINR(calc.grandTotal) + '*',
-      'Thank you!'
-    ].join('\n');
+    const phone = (mode === 'b2b' ? (state.parties.find(function (p) { return p.id === document.getElementById('partySelect').value; }) || {}).phone : document.getElementById('custPhone').value) || '';
+    const lines = ['*' + state.store.brandName + '*', state.store.legalName, 'Items:', ...calc.items.map(function (i, n) { return (n + 1) + '. ' + i.name + ' x' + i.qty + ' = ₹' + i.lineTotal.toFixed(2); }), 'Grand Total: *' + POS.fmtINR(calc.grandTotal) + '*', 'Thank you!'].join('\n');
     const digits = phone.replace(/\D/g, '');
-    const waUrl = digits ? ('https://wa.me/91' + digits.slice(-10) + '?text=' + encodeURIComponent(lines)) : ('https://wa.me/?text=' + encodeURIComponent(lines));
-    window.open(waUrl, '_blank');
+    window.open(digits ? ('https://wa.me/91' + digits.slice(-10) + '?text=' + encodeURIComponent(lines)) : ('https://wa.me/?text=' + encodeURIComponent(lines)), '_blank', 'noopener');
   };
 
-  // ── BILLS LIST & EDIT ──
   window.renderBillsTable = function () {
     const q = (document.getElementById('billSearchInput').value || '').trim().toLowerCase();
     const tf = document.getElementById('billTypeFilter').value;
@@ -1538,117 +902,68 @@
     });
     const sum = list.reduce(function (a, b) { return a + b.grandTotal; }, 0);
     document.getElementById('billsSummaryLine').textContent = list.length + ' Bills · Total ' + POS.fmtINR(sum);
-
     const wrap = document.getElementById('billsTableWrap');
-    if (!list.length) {
-      wrap.innerHTML = '<div class="empty-cart">No bills match your filter.</div>';
-      return;
-    }
-    wrap.innerHTML = '<table class="pos-table"><thead><tr>' +
-      '<th>Invoice #</th><th>Type</th><th>Customer / Party</th><th>Date &amp; Time</th><th>Mode</th><th style="text-align:right">Total</th><th style="text-align:right">Actions</th>' +
-      '</tr></thead><tbody>' +
+    if (!list.length) { wrap.innerHTML = '<div class="empty-cart">No bills match your filter.</div>'; return; }
+    wrap.innerHTML = '<table class="pos-table"><thead><tr><th>Invoice #</th><th>Type</th><th>Customer / Party</th><th>Date &amp; Time</th><th>Mode</th><th style="text-align:right">Total</th><th style="text-align:right">Actions</th></tr></thead><tbody>' +
       list.map(function (b) {
-        const editBtn = state.rules.allowBillEdit
-          ? '<button class="mini-btn" onclick="editSavedBill(\'' + b.id + '\')">Edit</button>'
-          : '<button class="mini-btn" disabled title="Locked by Admin">Locked</button>';
-        return '<tr>' +
-          '<td style="font-family:var(--font-mono);font-weight:700">' + POS.escapeHtml(b.id) + '</td>' +
+        const editBtn = state.rules.allowBillEdit ? '<button class="mini-btn" onclick="editSavedBill(\'' + b.id + '\')">Edit</button>' : '<button class="mini-btn" disabled title="Locked by Admin">Locked</button>';
+        return '<tr><td class="num" style="font-weight:700">' + POS.escapeHtml(b.id) + '</td>' +
           '<td><span class="badge ' + (b.type === 'b2b' ? 'badge-b2b' : 'badge-retail') + '">' + (b.type === 'b2b' ? 'B2B GST' : 'RETAIL') + '</span></td>' +
           '<td><div class="item-name">' + POS.escapeHtml(b.customerName) + '</div><div class="item-sub">' + POS.escapeHtml(b.customerPhone || '-') + '</div></td>' +
-          '<td style="font-size:12px;color:var(--muted)">' + POS.fmtDate(b.date) + '</td>' +
-          '<td style="font-weight:700;font-size:12px">' + POS.escapeHtml(b.paymentMode) + '</td>' +
-          '<td class="line-amt">' + POS.fmtINR(b.grandTotal) + '</td>' +
-          '<td style="text-align:right;white-space:nowrap">' + editBtn + ' <button class="mini-btn" onclick="printSavedBill(\'' + b.id + '\')">Print</button></td>' +
-        '</tr>';
+          '<td style="font-size:12px;color:var(--muted)">' + POS.fmtDate(b.date) + '</td><td style="font-weight:700;font-size:12px">' + POS.escapeHtml(b.paymentMode) + '</td>' +
+          '<td class="line-amt">' + POS.fmtINR(b.grandTotal) + '</td><td style="text-align:right;white-space:nowrap">' + editBtn + ' <button class="mini-btn" onclick="printSavedBill(\'' + b.id + '\')">Print</button></td></tr>';
       }).join('') + '</tbody></table>';
   };
 
   window.editSavedBill = function (billId) {
     if (!state.rules.allowBillEdit) { toast('Bill editing is disabled by Admin'); return; }
-    const b = state.bills.find(function (x) { return x.id === billId; });
-    if (!b) return;
-    editingBillId = b.id;
-    setMode(b.type);
-    setTaxMode(b.taxMode || 'intra');
-    setPayMode(b.paymentMode || 'Cash');
+    const b = state.bills.find(function (x) { return x.id === billId; }); if (!b) return;
+    editingBillId = b.id; setMode(b.type); setTaxMode(b.taxMode || 'intra'); setPayMode(b.paymentMode || 'Cash');
     cart = JSON.parse(JSON.stringify(b.items));
-    if (b.type === 'b2b') {
-      document.getElementById('partySelect').value = b.partyId || '';
-      onPartyChange(b.partyId || '');
-    } else {
-      document.getElementById('custName').value = b.customerName || '';
-      document.getElementById('custPhone').value = b.customerPhone || '';
-      document.getElementById('docName').value = b.doctorName || '';
-    }
+    if (b.type === 'b2b') { document.getElementById('partySelect').value = b.partyId || ''; onPartyChange(b.partyId || ''); }
+    else { document.getElementById('custName').value = b.customerName || ''; document.getElementById('custPhone').value = b.customerPhone || ''; document.getElementById('docName').value = b.doctorName || ''; }
     document.getElementById('editBannerText').textContent = 'Editing Saved Invoice ' + b.id + ' — Make changes and click Save & Print';
-    document.getElementById('editBanner').classList.add('show');
-    switchView('pos');
-    renderCart();
+    document.getElementById('editBanner').classList.add('show'); switchView('pos'); renderCart();
   };
 
   window.printSavedBill = function (billId) {
-    const b = state.bills.find(function (x) { return x.id === billId; });
-    if (!b) return;
+    const b = state.bills.find(function (x) { return x.id === billId; }); if (!b) return;
     openPrintModal(b, b.type === 'b2b' ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
   };
 
-  // ── QUICK STOCK VIEW ──
   window.renderStockTable = function () {
     const q = (document.getElementById('stockSearchInput').value || '').trim().toLowerCase();
     const list = state.medicines.filter(function (m) {
       if (!q) return true;
       return m.name.toLowerCase().includes(q) || m.salt.toLowerCase().includes(q) || m.rack.toLowerCase().includes(q) || m.batch.toLowerCase().includes(q);
     });
-    const wrap = document.getElementById('stockTableWrap');
-    wrap.innerHTML = '<table class="pos-table"><thead><tr>' +
-      '<th>Medicine &amp; Salt</th><th>Rack</th><th>Batch / Exp</th><th style="text-align:right">Retail MRP</th><th style="text-align:right">B2B Rate</th><th style="text-align:right">GST</th><th style="text-align:center">Stock</th><th style="text-align:right">Quick Add</th>' +
-      '</tr></thead><tbody>' +
+    document.getElementById('stockTableWrap').innerHTML = '<table class="pos-table"><thead><tr><th>Medicine &amp; Salt</th><th>Rack</th><th>Batch / Exp</th><th style="text-align:right">Retail MRP</th><th style="text-align:right">B2B Rate</th><th style="text-align:right">GST</th><th style="text-align:center">Stock</th><th style="text-align:right">Quick Add</th></tr></thead><tbody>' +
       list.map(function (m) {
         const isLow = m.stock <= state.rules.lowStockThreshold;
-        return '<tr>' +
-          '<td><div class="item-name">' + POS.escapeHtml(m.name) + '</div><div class="item-sub">' + POS.escapeHtml(m.salt) + ' · ' + POS.escapeHtml(m.mfr) + '</div></td>' +
-          '<td style="font-family:var(--font-mono);font-weight:700">' + POS.escapeHtml(m.rack) + '</td>' +
-          '<td style="font-family:var(--font-mono);font-size:11.5px">' + POS.escapeHtml(m.batch) + '<br><span style="color:var(--muted)">Exp ' + POS.escapeHtml(m.expiry) + '</span></td>' +
-          '<td class="line-amt">₹' + m.mrp.toFixed(2) + '</td>' +
-          '<td class="line-amt" style="color:var(--b2b)">₹' + m.b2bRate.toFixed(2) + '</td>' +
-          '<td style="text-align:right;font-family:var(--font-mono)">' + m.gst + '%</td>' +
+        return '<tr><td><div class="item-name">' + POS.escapeHtml(m.name) + '</div><div class="item-sub">' + POS.escapeHtml(m.salt) + ' · ' + POS.escapeHtml(m.mfr) + '</div></td>' +
+          '<td class="num" style="font-weight:700">' + POS.escapeHtml(m.rack) + '</td>' +
+          '<td class="num" style="font-size:11.5px">' + POS.escapeHtml(m.batch) + '<br><span style="color:var(--muted)">Exp ' + POS.escapeHtml(m.expiry) + '</span></td>' +
+          '<td class="line-amt">₹' + m.mrp.toFixed(2) + '</td><td class="line-amt" style="color:var(--b2b)">₹' + m.b2bRate.toFixed(2) + '</td>' +
+          '<td style="text-align:right" class="num">' + m.gst + '%</td>' +
           '<td style="text-align:center"><span class="badge ' + (isLow ? 'badge-warn' : 'badge-ok') + '">' + m.stock + '</span></td>' +
-          '<td style="text-align:right"><button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="addMedicineById(\'' + m.id + '\')">+ Bill</button></td>' +
-        '</tr>';
+          '<td style="text-align:right"><button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="addMedicineById(\'' + m.id + '\')">+ Bill</button></td></tr>';
       }).join('') + '</tbody></table>';
   };
 
-  // ── PRINT MODAL ──
   function openPrintModal(bill, fmt) {
-    previewBill = bill;
-    previewFormat = fmt || 'thermal';
+    previewBill = bill; previewFormat = fmt || 'thermal';
     document.getElementById('printModalTitle').textContent = 'Invoice ' + bill.id;
-    renderPrintIframe();
-    document.getElementById('printModal').classList.add('open');
+    renderPrintIframe(); document.getElementById('printModal').classList.add('open');
   }
-
   function renderPrintIframe() {
     document.getElementById('btnFmtThermal').style.fontWeight = previewFormat === 'thermal' ? '800' : '600';
     document.getElementById('btnFmtA4').style.fontWeight = previewFormat === 'a4' ? '800' : '600';
-    const html = POS.buildPrintHtml(state, previewBill, previewFormat);
-    document.getElementById('printFrame').srcdoc = html;
+    document.getElementById('printFrame').srcdoc = POS.buildPrintHtml(state, previewBill, previewFormat);
   }
+  window.switchPrintFormat = function (fmt) { previewFormat = fmt; renderPrintIframe(); };
+  window.printIframeNow = function () { const f = document.getElementById('printFrame'); if (f && f.contentWindow) f.contentWindow.print(); };
+  window.closePrintModal = function () { document.getElementById('printModal').classList.remove('open'); };
 
-  window.switchPrintFormat = function (fmt) {
-    previewFormat = fmt;
-    renderPrintIframe();
-  };
-
-  window.printIframeNow = function () {
-    const f = document.getElementById('printFrame');
-    if (f && f.contentWindow) f.contentWindow.print();
-  };
-
-  window.closePrintModal = function () {
-    document.getElementById('printModal').classList.remove('open');
-  };
-
-  // ── KEYBOARD SHORTCUTS ──
   document.addEventListener('keydown', function (e) {
     if (e.key === 'F1') { e.preventDefault(); switchView('pos'); searchInput.focus(); searchInput.select(); }
     else if (e.key === 'F2') { e.preventDefault(); setMode(mode === 'retail' ? 'b2b' : 'retail'); toast('Switched to ' + (mode === 'b2b' ? 'Agency B2B GST' : 'Pharmacy Retail')); }
@@ -1656,22 +971,14 @@
     else if (e.key === 'Escape' && document.getElementById('printModal').classList.contains('open')) { closePrintModal(); }
   });
 
-  // ── LIVE SYNC FROM ADMIN PANEL ──
   POS.subscribeSync(function (newState, src) {
-    state = newState;
-    applyAdminConfigToUI();
+    state = newState; applyAdminConfigToUI();
     const pill = document.getElementById('syncBadge');
-    pill.style.transform = 'scale(1.06)';
-    setTimeout(function () { pill.style.transform = 'scale(1)'; }, 260);
-    if (src === 'admin') {
-      toast('Synced live update from Admin Panel');
-    }
+    pill.style.transform = 'scale(1.06)'; setTimeout(function () { pill.style.transform = 'scale(1)'; }, 240);
+    if (src === 'admin') toast('Synced live update from Admin Panel');
   });
 
-  // Init
-  applyAdminConfigToUI();
-  setPayMode('Cash');
-  searchInput.focus();
+  applyAdminConfigToUI(); setPayMode('Cash'); searchInput.focus();
 })();
 </script>
 </body>
