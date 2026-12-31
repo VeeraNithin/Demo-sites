@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="mediyodha-suite-core.js?v=3"></script>
+<script src="mediyodha-suite-core.js?v=4"></script>
 <style>
   :root {
     --bg: #f3f6f5; --surface: #fff; --border: rgba(15,23,42,0.09); --ink: #0f172a; --muted: #64748b;
@@ -17,17 +17,17 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100vh; width: 100vw; overflow: hidden; font-family: var(--font-ui); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
-  .shell { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 36px; max-width: 1320px; margin: 0 auto; }
+  .shell { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 34px; max-width: 1340px; margin: 0 auto; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .logo { width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 22px; box-shadow: 0 6px 18px rgba(15,118,110,0.25); }
   .b-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
   .b-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
-  .sync-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 13px; border-radius: 999px; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 13px; border-radius: 999px; white-space: nowrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
 
   .hero-copy { margin: 14px 0 18px; }
-  .hero-copy h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-copy h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
   .hero-copy p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
 
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; flex: 1; min-height: 0; align-items: stretch; }
@@ -35,7 +35,7 @@
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
     display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: inherit;
     box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.04);
-    transition: transform 160ms ease-out, box-shadow 160ms ease-out, border-color 160ms ease-out;
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out;
   }
   .card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(15,23,42,0.1); border-color: rgba(15,23,42,0.2); }
   .tag { display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 9px; border-radius: 999px; margin-bottom: 12px; }
@@ -65,14 +65,14 @@
         <div class="logo">M</div>
         <div>
           <div class="b-title" id="brandTitle">MEDIYODHA™</div>
-          <div class="b-sub" id="brandSub">Mediyodha Health Care Pvt. Ltd. · Kakinada · 3-Office Software Suite</div>
+          <div class="b-sub">Mediyodha Health Care Pvt. Ltd. · Kakinada · 3-Office Software Suite</div>
         </div>
       </div>
-      <div class="sync-pill"><span class="dot"></span>Live Admin Sync · Google Sheets + Drive Backup Ready</div>
+      <div class="sync-pill"><span class="dot"></span>Live Cloud Sync · Auto ITR &amp; GST Ready</div>
     </header>
     <div class="hero-copy">
       <h1>Select Office Counter or Master Admin</h1>
-      <p>3 separate installable office softwares — every doctor fee, offer, price, barcode, and stock update made in Admin syncs live without reinstalling.</p>
+      <p>Three independent office counters linked to one Master Admin — every price, doctor fee, offer, barcode, stock, and ITR report updates live with zero reinstall.</p>
     </div>
   </div>
 
@@ -81,15 +81,15 @@
       <div>
         <span class="tag t-ph">Office 1 · Pharmacy</span>
         <h2>Pharmacy Counter POS</h2>
-        <p>Fast retail counter billing with hardware barcode gun &amp; camera scan, live stock deduction, and thermal receipts.</p>
+        <p>Fast retail counter billing with USB barcode gun &amp; camera scan, live stock auto-deduction, and 1-click printer selection.</p>
         <ul class="feats">
           <li>USB &amp; Camera Barcode Scan</li>
           <li>Live Offers &amp; Max Discount Cap</li>
-          <li>80mm Thermal / A4 Printer Choice</li>
+          <li>80mm Thermal / A4 Direct Print</li>
         </ul>
       </div>
       <div>
-        <div class="stat-bar"><span class="stat-lbl">Pharmacy Sales</span><span class="stat-val" id="statPh" style="color:var(--teal)">₹0</span></div>
+        <div class="stat-bar"><span class="stat-lbl">Pharmacy Sales</span><span class="stat-val" id="statPh" style="color:var(--teal)">₹0.00</span></div>
         <div class="open-btn" style="background:var(--teal)">Open Pharmacy POS ↗</div>
       </div>
     </a>
@@ -98,7 +98,7 @@
       <div>
         <span class="tag t-cl">Office 2 · Clinic</span>
         <h2>Clinic OP &amp; Rx Desk</h2>
-        <p>Patient token queue, dynamic doctor fees controlled from Admin, lab/procedure billing, and clean Prescription (Rx) print.</p>
+        <p>Patient token queue, dynamic doctor consultation fees controlled from Admin, lab/procedure billing, and clean Rx print.</p>
         <ul class="feats">
           <li>Live Admin Doctor &amp; Fee Sync</li>
           <li>OP Token Queue + Vitals + Rx</li>
@@ -106,7 +106,7 @@
         </ul>
       </div>
       <div>
-        <div class="stat-bar"><span class="stat-lbl">Clinic Revenue</span><span class="stat-val" id="statCl" style="color:var(--sky)">₹0</span></div>
+        <div class="stat-bar"><span class="stat-lbl">Clinic Revenue</span><span class="stat-val" id="statCl" style="color:var(--sky)">₹0.00</span></div>
         <div class="open-btn" style="background:var(--sky)">Open Clinic Desk ↗</div>
       </div>
     </a>
@@ -115,7 +115,7 @@
       <div>
         <span class="tag t-ag">Office 3 · Medical Agency</span>
         <h2>Agency B2B GST Billing</h2>
-        <p>Wholesale distribution billing with Party GSTIN/DL, auto CGST+SGST / IGST, Free Qty schemes, and credit ledger.</p>
+        <p>Wholesale distribution billing with Party GSTIN/DL, auto CGST+SGST / IGST, Free Qty schemes, and party credit ledger.</p>
         <ul class="feats">
           <li>B2B Credit Ledger &amp; Free Qty</li>
           <li>Barcode Scan + Wholesale Rates</li>
@@ -123,7 +123,7 @@
         </ul>
       </div>
       <div>
-        <div class="stat-bar"><span class="stat-lbl">Agency B2B Sales</span><span class="stat-val" id="statAg" style="color:var(--indigo)">₹0</span></div>
+        <div class="stat-bar"><span class="stat-lbl">Agency B2B Sales</span><span class="stat-val" id="statAg" style="color:var(--indigo)">₹0.00</span></div>
         <div class="open-btn" style="background:var(--indigo)">Open Agency B2B ↗</div>
       </div>
     </a>
@@ -131,12 +131,12 @@
     <a class="card" href="mediyodha-admin.html" target="_blank" rel="noopener" style="background:#f8fafc">
       <div>
         <span class="tag t-ad">Master Control Center</span>
-        <h2>Owner Admin Panel</h2>
-        <p>Scan wholesale purchase receipts into inventory, print barcode stickers, edit doctors/fees/offers, and manage Drive backups.</p>
+        <h2>Owner Admin &amp; ITR</h2>
+        <p>Scan purchase bills into stock, print Code-39 barcodes, edit doctors/fees/offers live, and 1-click Print/Download CA-ready ITR &amp; GST reports.</p>
         <ul class="feats">
-          <li>Purchase Receipt Scan → Stock</li>
-          <li>Auto Barcodes + Sticker Print</li>
-          <li>Google Sheets + Nightly Backup</li>
+          <li>1-Click Auto ITR &amp; GST Filing Pack</li>
+          <li>Purchase OCR Scan → Stock + Barcodes</li>
+          <li>Google Sheets + Nightly Drive Backup</li>
         </ul>
       </div>
       <div>
@@ -147,8 +147,8 @@
   </main>
 
   <footer class="foot">
-    <div><strong>Zero Reinstall Updates:</strong> Edit prices, doctor fees, offers, or stock in Admin → live across all 3 offices immediately.</div>
-    <div style="font-size:11px;opacity:0.8">Software by NGI · ngiai.me</div>
+    <div><strong>Zero Reinstall Architecture:</strong> All 3 offices stay live-synced with Master Admin, Google Sheets, and nightly Google Drive backups.</div>
+    <div style="font-size:11px;opacity:0.75">Software by NGI · ngiai.me</div>
   </footer>
 </div>
 

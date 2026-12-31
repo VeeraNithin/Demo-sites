@@ -1,22 +1,24 @@
 /* ==========================================================================
-   MEDIYODHA™ 3-Office Suite Core Engine (v3)
-   Live-syncs: Pharmacy + Clinic + Medical Agency + Master Admin Panel
-   Zero-reinstall live config, real SVG Barcodes, Google Sheets/Drive Backup
+   MEDIYODHA™ 3-Office Healthcare Software Suite — Core Engine (v4 Production)
+   Live-syncs: Pharmacy + Clinic + Medical Agency + Master Admin Control
+   Zero-reinstall live config, Code-39 Barcodes, Auto ITR & GST Filing Engine
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'mediyodha_suite_v3';
-  const CHANNEL_NAME = 'mediyodha_suite_sync_v3';
+  const STORAGE_KEY = 'mediyodha_suite_v4';
+  const CHANNEL_NAME = 'mediyodha_suite_sync_v4';
 
   const DEFAULT_STATE = {
-    version: 3,
+    version: 4,
     updatedAt: new Date().toISOString(),
     store: {
       brandName: 'MEDIYODHA™',
       legalName: 'Mediyodha Health Care Pvt. Ltd.',
       tmNote: 'TM App #7868372 (Class 35)',
+      pan: 'AABCM4821K',
+      cin: 'U85110AP2026PTC124891',
       gstin: '37AABCM4821K1Z5',
       dlNo: 'AP/KKD/20B/2026-1042 | 21B/2026-1043',
       address: 'Main Road, Kakinada, Andhra Pradesh - 533001',
@@ -27,10 +29,10 @@
       pharmacyPrefix: 'MY-PH-',
       clinicPrefix: 'MY-CL-',
       agencyPrefix: 'MY-AG-',
-      nextPharmacyNo: 1007,
-      nextClinicNo: 504,
-      nextAgencyNo: 2004,
-      nextTokenNo: 14,
+      nextPharmacyNo: 1001,
+      nextClinicNo: 501,
+      nextAgencyNo: 2001,
+      nextTokenNo: 1,
       invoiceFooter: 'Get well soon! Medicines once sold will not be taken back without original invoice.',
       ngiBranding: 'Software by NGI · ngiai.me'
     },
@@ -94,73 +96,22 @@
       { id: 'm16', barcode: 'MY8901016', name: 'Accu-Chek Active Strips', salt: 'Blood Glucose Test Strips', mfr: 'Roche', hsn: '38220090', batch: 'AC26A27', expiry: '2027-06', rack: 'F-01', pack: '50 Strips', mrp: 1049.00, b2bRate: 830.00, purchaseRate: 760.00, gst: 12, stock: 19, fav: false }
     ],
     parties: [
-      { id: 'p1', name: 'Sri Sai Medicals', gstin: '37AAHFS3291L1Z8', dlNo: 'AP/KKD/20B/4412', phone: '9848123456', city: 'Kakinada', stateCode: '37', creditLimit: 100000, balance: 14200 },
-      { id: 'p2', name: 'Godavari Pharma Distributors', gstin: '37AABCG9812D1Z2', dlNo: 'AP/KKD/20B/3109', phone: '9440198765', city: 'Kakinada', stateCode: '37', creditLimit: 250000, balance: 32500 },
+      { id: 'p1', name: 'Sri Sai Medicals', gstin: '37AAHFS3291L1Z8', dlNo: 'AP/KKD/20B/4412', phone: '9848123456', city: 'Kakinada', stateCode: '37', creditLimit: 100000, balance: 0 },
+      { id: 'p2', name: 'Godavari Pharma Distributors', gstin: '37AABCG9812D1Z2', dlNo: 'AP/KKD/20B/3109', phone: '9440198765', city: 'Kakinada', stateCode: '37', creditLimit: 250000, balance: 0 },
       { id: 'p3', name: 'Lakshmi Nursing Home Pharmacy', gstin: '37AADCL7741M1Z4', dlNo: 'AP/EG/20B/2188', phone: '9989045612', city: 'Samalkot', stateCode: '37', creditLimit: 150000, balance: 0 },
-      { id: 'p4', name: 'City Care Hospital Pharmacy', gstin: '37AAFCC5512N1Z9', dlNo: 'AP/RJY/20B/8821', phone: '9701234987', city: 'Rajahmundry', stateCode: '37', creditLimit: 200000, balance: 18900 },
+      { id: 'p4', name: 'City Care Hospital Pharmacy', gstin: '37AAFCC5512N1Z9', dlNo: 'AP/RJY/20B/8821', phone: '9701234987', city: 'Rajahmundry', stateCode: '37', creditLimit: 200000, balance: 0 },
       { id: 'p5', name: 'Deccan Medicos (Telangana)', gstin: '36AABCD4410K1Z1', dlNo: 'TS/HYD/20B/6614', phone: '9000188221', city: 'Hyderabad', stateCode: '36', creditLimit: 300000, balance: 0 }
     ],
-    purchaseReceipts: [
-      {
-        id: 'PR-2026-01',
-        supplier: 'Sri Venkateswara Pharma Stockists, Vijayawada',
-        invoiceNo: 'SVP/26-27/8841',
-        date: new Date(Date.now() - 86400000).toISOString(),
-        itemCount: 4,
-        totalValue: 18420,
-        source: 'Scanned Purchase Bill',
-        driveStatus: 'Backed up to Drive'
-      }
-    ],
-    bills: [
-      {
-        id: 'MY-PH-1005', office: 'pharmacy', type: 'retail',
-        date: new Date(Date.now() - 3600000 * 3).toISOString(),
-        cashier: 'Siva Kumar', customerName: 'Ramesh Babu', customerPhone: '9848011223', doctorName: 'Dr. Rammurthy',
-        partyId: null, partyGstin: '', partyDl: '', taxMode: 'intra', paymentMode: 'UPI', offerName: 'Regular Pharmacy 5% Off',
-        items: [
-          { medId: 'm1', name: 'Dolo 650mg Tablet', hsn: '30049099', batch: 'DL26A14', expiry: '2028-04', qty: 2, freeQty: 0, rate: 33.75, discPct: 5, gst: 12 },
-          { medId: 'm3', name: 'Pan-D Capsule PR', hsn: '30049099', batch: 'PD26F22', expiry: '2027-11', qty: 1, freeQty: 0, rate: 199.00, discPct: 5, gst: 12 }
-        ],
-        subtotal: 266.50, discountTotal: 13.33, taxableTotal: 226.04, cgst: 13.56, sgst: 13.56, igst: 0, roundOff: -0.16, grandTotal: 253.00, status: 'PAID'
-      },
-      {
-        id: 'MY-CL-503', office: 'clinic', type: 'clinic', tokenNo: 13,
-        date: new Date(Date.now() - 3600000 * 2).toISOString(),
-        cashier: 'Anjali Devi', customerName: 'Lakshmi Narayana', customerPhone: '9866123987', ageSex: '52 / M',
-        doctorId: 'd1', doctorName: 'Dr. Rammurthy', doctorDept: 'General Physician', visitType: 'New Consultation',
-        paymentMode: 'Cash', vitals: 'BP: 130/84 · Temp: 99.1°F · Wt: 72kg', diagnosis: 'Viral Fever & Mild Gastritis',
-        items: [
-          { name: 'Consultation — Dr. Rammurthy (New)', qty: 1, rate: 300, lineTotal: 300 },
-          { name: 'Blood Sugar (RBS)', qty: 1, rate: 80, lineTotal: 80 }
-        ],
-        rxList: [
-          { name: 'Dolo 650mg Tablet', dose: '1-0-1', days: '3 Days', timing: 'After Food' },
-          { name: 'Pan-D Capsule PR', dose: '1-0-0', days: '5 Days', timing: 'Before Breakfast' }
-        ],
-        subtotal: 380, discountTotal: 0, taxableTotal: 380, cgst: 0, sgst: 0, igst: 0, roundOff: 0, grandTotal: 380, status: 'PAID'
-      },
-      {
-        id: 'MY-AG-2003', office: 'agency', type: 'b2b',
-        date: new Date(Date.now() - 3600000 * 1.5).toISOString(),
-        cashier: 'Raju Naidu', customerName: 'Sri Sai Medicals', customerPhone: '9848123456', doctorName: '',
-        partyId: 'p1', partyGstin: '37AAHFS3291L1Z8', partyDl: 'AP/KKD/20B/4412', taxMode: 'intra', paymentMode: 'Credit',
-        items: [
-          { medId: 'm2', name: 'Augmentin 625 Duo', hsn: '30041030', batch: 'AG26C09', expiry: '2027-09', qty: 20, freeQty: 2, rate: 168.00, discPct: 10, gst: 12 },
-          { medId: 'm4', name: 'Azithral 500 Tablet', hsn: '30042064', batch: 'AZ26D11', expiry: '2027-08', qty: 30, freeQty: 3, rate: 96.00, discPct: 10, gst: 12 }
-        ],
-        subtotal: 6240.00, discountTotal: 624.00, taxableTotal: 5616.00, cgst: 336.96, sgst: 336.96, igst: 0, roundOff: 0.08, grandTotal: 6290.00, status: 'CREDIT'
-      }
-    ],
+    purchaseReceipts: [],
+    expenses: [],
+    bills: [],
     auditLog: [
-      { ts: new Date(Date.now() - 3600000 * 4).toISOString(), actor: 'System', office: 'Admin', action: 'Initialized MEDIYODHA™ 3-Office Suite with auto-backup protection' }
+      { ts: new Date().toISOString(), actor: 'System', office: 'Admin', action: 'Initialized MEDIYODHA™ 3-Office Production Suite' }
     ]
   };
 
   let bc = null;
-  try {
-    if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(CHANNEL_NAME);
-  } catch (e) { bc = null; }
+  try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(CHANNEL_NAME); } catch (e) { bc = null; }
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -181,12 +132,12 @@
         offers: Array.isArray(p.offers) ? p.offers : clone(DEFAULT_STATE.offers),
         doctors: Array.isArray(p.doctors) ? p.doctors : clone(DEFAULT_STATE.doctors),
         clinicServices: Array.isArray(p.clinicServices) ? p.clinicServices : clone(DEFAULT_STATE.clinicServices),
-        purchaseReceipts: Array.isArray(p.purchaseReceipts) ? p.purchaseReceipts : clone(DEFAULT_STATE.purchaseReceipts),
+        purchaseReceipts: Array.isArray(p.purchaseReceipts) ? p.purchaseReceipts : [],
+        expenses: Array.isArray(p.expenses) ? p.expenses : [],
+        bills: Array.isArray(p.bills) ? p.bills : [],
         auditLog: Array.isArray(p.auditLog) ? p.auditLog : clone(DEFAULT_STATE.auditLog)
       };
-    } catch (e) {
-      return clone(DEFAULT_STATE);
-    }
+    } catch (e) { return clone(DEFAULT_STATE); }
   }
 
   function saveState(state, sourceTag) {
@@ -201,21 +152,22 @@
   function addAudit(state, office, actor, action) {
     if (!Array.isArray(state.auditLog)) state.auditLog = [];
     state.auditLog.unshift({ ts: new Date().toISOString(), office, actor: actor || 'Admin', action });
-    if (state.auditLog.length > 250) state.auditLog.length = 250;
+    if (state.auditLog.length > 300) state.auditLog.length = 300;
   }
 
   function subscribeSync(callback) {
-    if (bc) {
-      bc.onmessage = function (ev) {
-        if (ev.data && ev.data.type === 'STATE_UPDATED') callback(loadState(), ev.data.source);
-      };
+    let lastTs = '';
+    function fire(src) {
+      const st = loadState();
+      if (st.updatedAt && st.updatedAt === lastTs) return;
+      lastTs = st.updatedAt || '';
+      callback(st, src);
     }
-    window.addEventListener('storage', function (ev) {
-      if (ev.key === STORAGE_KEY) callback(loadState(), 'storage');
-    });
+    if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === 'STATE_UPDATED') fire(ev.data.source); };
+    window.addEventListener('storage', function (ev) { if (ev.key === STORAGE_KEY) fire('storage'); });
   }
 
-  function resetDemoData() {
+  function resetFactoryLedger() {
     const fresh = clone(DEFAULT_STATE);
     saveState(fresh, 'reset');
     return fresh;
@@ -228,9 +180,8 @@
       const d = new Date(iso);
       return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' +
         d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-    } catch (e) { return iso; }
+    } catch (e) { return iso || '-'; }
   }
-
   function daysUntilExpiry(yyyyMm) {
     if (!yyyyMm) return 999;
     const parts = String(yyyyMm).split('-');
@@ -238,25 +189,18 @@
     const expDate = new Date(Number(parts[0]), Number(parts[1]), 0);
     return Math.ceil((expDate.getTime() - Date.now()) / 86400000);
   }
-
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
   function nextBarcode(state) {
     let maxNum = 8901000;
     (state.medicines || []).forEach(function (m) {
       const match = String(m.barcode || '').match(/(\d+)$/);
-      if (match) {
-        const n = Number(match[1]);
-        if (n > maxNum) maxNum = n;
-      }
+      if (match) { const n = Number(match[1]); if (n > maxNum) maxNum = n; }
     });
     return 'MY' + (maxNum + 1);
   }
 
-  /* Crisp Scannable Code-39 SVG Barcode Generator (Zero external CDN needed) */
   const CODE39 = {
     '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
     '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
@@ -269,10 +213,9 @@
   };
 
   function renderBarcodeSvg(code, height) {
-    const h = height || 40;
+    const h = height || 36;
     const clean = '*' + String(code || 'MY8901001').toUpperCase().replace(/[^0-9A-Z\-\. ]/g, '') + '*';
-    let x = 6;
-    let rects = '';
+    let x = 6, rects = '';
     for (let i = 0; i < clean.length; i++) {
       const pat = CODE39[clean[i]] || CODE39['0'];
       for (let j = 0; j < pat.length; j++) {
@@ -282,50 +225,34 @@
       }
       x += 2;
     }
-    const totalW = x + 4;
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalW + ' ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + rects + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (x + 4) + ' ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + rects + '</svg>';
   }
 
   function playBeep(ok) {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      const ctx = new Ctx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = ok === false ? 280 : 1040;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      setTimeout(function () { osc.stop(); ctx.close(); }, ok === false ? 180 : 85);
+      const ctx = new Ctx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = ok === false ? 280 : 1040; gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start();
+      setTimeout(function () { osc.stop(); ctx.close(); }, ok === false ? 170 : 80);
     } catch (e) {}
   }
 
-  /* Global USB Hardware Barcode Scanner Listener (<55ms inter-keystroke detection) */
   function attachHardwareScanner(onScan) {
-    let buf = '';
-    let lastTime = 0;
+    let buf = '', lastTime = 0;
     document.addEventListener('keydown', function (e) {
       const now = Date.now();
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
       if (e.key === 'Enter' && buf.length >= 4 && (now - lastTime) < 120) {
-        const code = buf.trim();
-        buf = '';
-        if (tag !== 'textarea') {
-          e.preventDefault();
-          onScan(code);
-        }
+        const code = buf.trim(); buf = '';
+        if (tag !== 'textarea') { e.preventDefault(); onScan(code); }
         return;
       }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (now - lastTime > 65) buf = '';
-        buf += e.key;
-        lastTime = now;
-      } else if (e.key !== 'Shift') {
-        buf = '';
-      }
+        buf += e.key; lastTime = now;
+      } else if (e.key !== 'Shift') buf = '';
     });
   }
 
@@ -336,19 +263,10 @@
       const rate = Math.max(0, Number(it.rate) || 0);
       const discPct = Math.max(0, Math.min(100, Number(it.discPct) || 0));
       const gst = Math.max(0, Number(it.gst) || 0);
-      const gross = qty * rate;
-      const discAmt = gross * (discPct / 100);
-      const afterDisc = gross - discAmt;
+      const gross = qty * rate, discAmt = gross * (discPct / 100), afterDisc = gross - discAmt;
       let taxable = 0, taxAmt = 0, lineTotal = 0;
-      if (mode === 'retail') {
-        taxable = afterDisc / (1 + gst / 100);
-        taxAmt = afterDisc - taxable;
-        lineTotal = afterDisc;
-      } else {
-        taxable = afterDisc;
-        taxAmt = taxable * (gst / 100);
-        lineTotal = taxable + taxAmt;
-      }
+      if (mode === 'retail') { taxable = afterDisc / (1 + gst / 100); taxAmt = afterDisc - taxable; lineTotal = afterDisc; }
+      else { taxable = afterDisc; taxAmt = taxable * (gst / 100); lineTotal = taxable + taxAmt; }
       subtotal += gross; discountTotal += discAmt; taxableTotal += taxable; totalTax += taxAmt;
       return { ...it, qty, rate, discPct, gst, gross: round2(gross), discAmt: round2(discAmt), taxable: round2(taxable), taxAmt: round2(taxAmt), lineTotal: round2(lineTotal) };
     });
@@ -363,30 +281,105 @@
     };
   }
 
+  /* Automatic ITR & GST Financial Computation Engine */
+  function computeITRReport(state, fyLabel, fromDate, toDate) {
+    const startTs = fromDate ? new Date(fromDate + 'T00:00:00').getTime() : 0;
+    const endTs = toDate ? new Date(toDate + 'T23:59:59').getTime() : Number.MAX_SAFE_INTEGER;
+    const inRange = function (iso) {
+      const t = new Date(iso || 0).getTime();
+      return t >= startTs && t <= endTs;
+    };
+
+    const bills = (state.bills || []).filter(function (b) { return inRange(b.date); });
+    const purchases = (state.purchaseReceipts || []).filter(function (p) { return inRange(p.date); });
+    const expenses = (state.expenses || []).filter(function (e) { return inRange(e.date); });
+
+    const officeRev = { pharmacy: 0, clinic: 0, agency: 0 };
+    const officeTaxable = { pharmacy: 0, clinic: 0, agency: 0 };
+    const officeCount = { pharmacy: 0, clinic: 0, agency: 0 };
+    const paySplit = { Cash: 0, UPI: 0, Card: 0, Credit: 0, Cheque: 0 };
+    const gstSlabs = { 0: { taxable: 0, tax: 0 }, 5: { taxable: 0, tax: 0 }, 12: { taxable: 0, tax: 0 }, 18: { taxable: 0, tax: 0 } };
+    let totalGross = 0, totalDiscount = 0, totalTaxable = 0, totalCgst = 0, totalSgst = 0, totalIgst = 0;
+
+    bills.forEach(function (b) {
+      const off = b.office || 'pharmacy';
+      officeRev[off] = round2((officeRev[off] || 0) + (Number(b.grandTotal) || 0));
+      officeTaxable[off] = round2((officeTaxable[off] || 0) + (Number(b.taxableTotal) || 0));
+      officeCount[off] = (officeCount[off] || 0) + 1;
+      totalGross += Number(b.grandTotal) || 0;
+      totalDiscount += Number(b.discountTotal) || 0;
+      totalTaxable += Number(b.taxableTotal) || 0;
+      totalCgst += Number(b.cgst) || 0;
+      totalSgst += Number(b.sgst) || 0;
+      totalIgst += Number(b.igst) || 0;
+      const pm = b.paymentMode || 'Cash';
+      paySplit[pm] = round2((paySplit[pm] || 0) + (Number(b.grandTotal) || 0));
+
+      if (off === 'clinic') {
+        gstSlabs[0].taxable = round2(gstSlabs[0].taxable + (Number(b.grandTotal) || 0));
+      } else {
+        (b.items || []).forEach(function (it) {
+          const slab = [0, 5, 12, 18].includes(Number(it.gst)) ? Number(it.gst) : 12;
+          const gross = (Number(it.qty) || 0) * (Number(it.rate) || 0) * (1 - (Number(it.discPct) || 0) / 100);
+          const taxable = b.type === 'b2b' ? gross : (gross / (1 + slab / 100));
+          const tax = b.type === 'b2b' ? (taxable * slab / 100) : (gross - taxable);
+          gstSlabs[slab].taxable = round2(gstSlabs[slab].taxable + taxable);
+          gstSlabs[slab].tax = round2(gstSlabs[slab].tax + tax);
+        });
+      }
+    });
+
+    const totalPurchases = round2(purchases.reduce(function (a, p) { return a + (Number(p.totalValue) || 0); }, 0));
+    const estimatedInputGst = round2(totalPurchases * 12 / 112);
+    const totalExpenses = round2(expenses.reduce(function (a, e) { return a + (Number(e.amount) || 0); }, 0));
+    const closingStockValue = round2((state.medicines || []).reduce(function (a, m) {
+      return a + (Math.max(0, Number(m.stock) || 0) * (Number(m.purchaseRate) || Number(m.b2bRate) || 0));
+    }, 0));
+    const totalReceivables = round2((state.parties || []).reduce(function (a, p) { return a + (Number(p.balance) || 0); }, 0));
+    const totalOutputGst = round2(totalCgst + totalSgst + totalIgst);
+    const netGstPayable = round2(Math.max(0, totalOutputGst - estimatedInputGst));
+    const netProfitBeforeTax = round2(totalTaxable - totalPurchases - totalExpenses);
+
+    return {
+      fyLabel: fyLabel || 'FY 2026-27 (AY 2027-28)',
+      fromDate: fromDate || '2026-04-01',
+      toDate: toDate || '2027-03-31',
+      generatedAt: new Date().toISOString(),
+      billCount: bills.length,
+      officeRev, officeTaxable, officeCount, paySplit, gstSlabs,
+      totalGross: round2(totalGross),
+      totalDiscount: round2(totalDiscount),
+      totalTaxable: round2(totalTaxable),
+      totalCgst: round2(totalCgst),
+      totalSgst: round2(totalSgst),
+      totalIgst: round2(totalIgst),
+      totalOutputGst, estimatedInputGst, netGstPayable,
+      totalPurchases, purchaseCount: purchases.length,
+      totalExpenses, expenseCount: expenses.length,
+      closingStockValue, totalReceivables, netProfitBeforeTax,
+      bills, purchases, expenses
+    };
+  }
+
   function syncToGoogleSheets(state, eventType, payload) {
     const url = (state.rules && state.rules.sheetsWebhookUrl || '').trim();
     if (!url) return Promise.resolve({ skipped: true });
     return fetch(url, {
       method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ source: 'MEDIYODHA_SUITE_V3', eventType, timestamp: new Date().toISOString(), data: payload })
+      body: JSON.stringify({ source: 'MEDIYODHA_SUITE_V4', eventType, timestamp: new Date().toISOString(), data: payload })
     }).then(function () { return { ok: true }; }).catch(function (e) { return { ok: false, error: String(e) }; });
   }
 
-  /* Subtle tiny NGI branding footer for all printed outputs */
   function ngiTinyFooter(state) {
     const txt = (state.store && state.store.ngiBranding) || 'Software by NGI · ngiai.me';
     return '<div style="text-align:center;font-size:8px;color:#888;letter-spacing:0.03em;margin-top:8px;padding-top:4px;border-top:0.5px dotted #ccc">' + escapeHtml(txt) + '</div>';
   }
 
-  /* Pharmacy / Agency Invoice Print HTML */
   function buildPrintHtml(state, bill, format) {
-    const s = state.store;
-    const isThermal = format === 'thermal';
-    const isB2B = bill.type === 'b2b';
+    const s = state.store, isThermal = format === 'thermal', isB2B = bill.type === 'b2b';
     const rows = bill.items.map(function (it, idx) {
-      const gross = it.qty * it.rate;
-      const net = gross * (1 - (it.discPct || 0) / 100);
+      const gross = it.qty * it.rate, net = gross * (1 - (it.discPct || 0) / 100);
       const lineTotal = isB2B ? net * (1 + (it.gst || 0) / 100) : net;
       if (isThermal) {
         return '<tr><td style="padding:3px 0;font-weight:600">' + (idx + 1) + '. ' + escapeHtml(it.name) +
@@ -458,17 +451,14 @@
       ngiTinyFooter(state) + '</body></html>';
   }
 
-  /* Clinic OP Receipt + Rx Prescription Print HTML */
   function buildClinicPrintHtml(state, bill, printKind) {
-    const s = state.store;
-    const isRx = printKind === 'rx';
+    const s = state.store, isRx = printKind === 'rx';
     const itemRows = (bill.items || []).map(function (it, i) {
       return '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(it.name) + '</strong></td><td style="text-align:center">' + it.qty + '</td><td style="text-align:right">₹' + Number(it.lineTotal || it.rate).toFixed(2) + '</td></tr>';
     }).join('');
     const rxRows = (bill.rxList || []).map(function (r, i) {
       return '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(r.name) + '</strong></td><td>' + escapeHtml(r.dose) + '</td><td>' + escapeHtml(r.days) + '</td><td>' + escapeHtml(r.timing) + '</td></tr>';
     }).join('');
-
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(bill.id) + '</title>' +
       '<style>@page{size:A4;margin:10mm}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0f172a;margin:14px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.box{max-width:780px;margin:0 auto;border:1.5px solid #0369a1;border-radius:10px;overflow:hidden}.head{background:#0369a1;color:#fff;padding:16px 22px;display:flex;justify-content:space-between}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 22px;background:#f8fafc;border-bottom:1px solid #e2e8f0}.sec{padding:14px 22px}table{width:100%;border-collapse:collapse;font-size:12.5px}th{background:#f1f5f9;text-align:left;padding:8px 10px;border-bottom:1px solid #cbd5e1}td{padding:8px 10px;border-bottom:1px solid #e2e8f0}@media print{body{margin:0}}</style></head><body>' +
       '<div class="box"><div class="head"><div><div style="font-size:21px;font-weight:800">' + escapeHtml(s.brandName) + ' CLINIC</div>' +
@@ -495,10 +485,8 @@
       '</div>' + ngiTinyFooter(state) + '</body></html>';
   }
 
-  /* Barcode Sticker Sheet Print HTML (Admin Panel) */
   function buildBarcodeSheetHtml(state, list) {
-    const s = state.store;
-    const labels = [];
+    const s = state.store, labels = [];
     list.forEach(function (item) {
       const copies = Math.max(1, Math.min(40, Number(item.copies) || 1));
       for (let c = 0; c < copies; c++) {
@@ -514,6 +502,57 @@
       '<div class="grid">' + labels.join('') + '</div>' + ngiTinyFooter(state) + '</body></html>';
   }
 
+  function buildITRPrintHtml(state, r) {
+    const s = state.store;
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ITR Filing Pack — ' + escapeHtml(s.legalName) + '</title>' +
+      '<style>@page{size:A4;margin:10mm}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0f172a;margin:12px;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{max-width:820px;margin:0 auto;border:1.5px solid #0f172a;border-radius:8px;overflow:hidden}.hd{background:#0f172a;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-start}.sec{padding:12px 20px;border-bottom:1px solid #e2e8f0}.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#0f766e;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#f1f5f9;text-align:left;padding:7px 9px;border-bottom:1px solid #cbd5e1}td{padding:6px 9px;border-bottom:1px solid #e2e8f0}.r{text-align:right;font-family:"Courier New",monospace;font-weight:700}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tot{background:#f0fdfa;font-weight:800}@media print{body{margin:0}}</style></head><body>' +
+      '<div class="wrap"><div class="hd"><div><div style="font-size:20px;font-weight:800">' + escapeHtml(s.legalName) + '</div>' +
+      '<div style="font-size:11.5px;opacity:0.9;margin-top:2px">' + escapeHtml(s.address) + '</div>' +
+      '<div style="font-size:11px;opacity:0.86;margin-top:3px">PAN: <strong>' + escapeHtml(s.pan || '-') + '</strong> · GSTIN: <strong>' + escapeHtml(s.gstin) + '</strong> · CIN: ' + escapeHtml(s.cin || '-') + '</div></div>' +
+      '<div style="text-align:right"><div style="font-size:11px;font-weight:800;background:#0f766e;padding:4px 10px;border-radius:6px;display:inline-block">CA-READY ITR &amp; GST FILING PACK</div>' +
+      '<div style="font-size:14px;font-weight:800;margin-top:6px">' + escapeHtml(r.fyLabel) + '</div>' +
+      '<div style="font-size:10.5px;opacity:0.85">Period: ' + escapeHtml(r.fromDate) + ' to ' + escapeHtml(r.toDate) + '</div></div></div>' +
+
+      '<div class="sec"><h3>1. Consolidated Profit &amp; Loss Statement (ITR-6 / ITR-3 Ready)</h3>' +
+      '<table><thead><tr><th>Particulars</th><th style="text-align:right">Amount (₹)</th></tr></thead><tbody>' +
+      '<tr><td>Office 1 — Pharmacy Retail Turnover (' + r.officeCount.pharmacy + ' bills, excl. GST)</td><td class="r">' + fmtINR(r.officeTaxable.pharmacy) + '</td></tr>' +
+      '<tr><td>Office 2 — Clinic OP &amp; Diagnostics Income (' + r.officeCount.clinic + ' visits, Exempt SAC 9993)</td><td class="r">' + fmtINR(r.officeTaxable.clinic) + '</td></tr>' +
+      '<tr><td>Office 3 — Medical Agency B2B Wholesale (' + r.officeCount.agency + ' invoices, excl. GST)</td><td class="r">' + fmtINR(r.officeTaxable.agency) + '</td></tr>' +
+      '<tr class="tot"><td>Total Net Turnover (Excl. GST)</td><td class="r">' + fmtINR(r.totalTaxable) + '</td></tr>' +
+      '<tr><td>Less: Wholesale Stock Purchases (' + r.purchaseCount + ' purchase bills)</td><td class="r">-' + fmtINR(r.totalPurchases) + '</td></tr>' +
+      '<tr><td>Less: Operating Expenses (' + r.expenseCount + ' entries — Rent, Salaries, Utilities, etc.)</td><td class="r">-' + fmtINR(r.totalExpenses) + '</td></tr>' +
+      '<tr class="tot" style="color:#0f766e;font-size:13px"><td>Estimated Net Profit Before Tax (PBT)</td><td class="r">' + fmtINR(r.netProfitBeforeTax) + '</td></tr>' +
+      '<tr><td>Closing Stock Valuation (At Purchase Cost — Balance Sheet Asset)</td><td class="r">' + fmtINR(r.closingStockValue) + '</td></tr>' +
+      '<tr><td>Sundry Debtors / Agency Credit Receivables</td><td class="r">' + fmtINR(r.totalReceivables) + '</td></tr>' +
+      '</tbody></table></div>' +
+
+      '<div class="sec grid2"><div><h3>2. GST Return Summary (GSTR-1 &amp; GSTR-3B)</h3>' +
+      '<table><thead><tr><th>GST Slab</th><th style="text-align:right">Taxable</th><th style="text-align:right">GST</th></tr></thead><tbody>' +
+      '<tr><td>Exempt (0% / Clinic)</td><td class="r">' + fmtINR(r.gstSlabs[0].taxable) + '</td><td class="r">₹0.00</td></tr>' +
+      '<tr><td>GST 5%</td><td class="r">' + fmtINR(r.gstSlabs[5].taxable) + '</td><td class="r">' + fmtINR(r.gstSlabs[5].tax) + '</td></tr>' +
+      '<tr><td>GST 12%</td><td class="r">' + fmtINR(r.gstSlabs[12].taxable) + '</td><td class="r">' + fmtINR(r.gstSlabs[12].tax) + '</td></tr>' +
+      '<tr><td>GST 18%</td><td class="r">' + fmtINR(r.gstSlabs[18].taxable) + '</td><td class="r">' + fmtINR(r.gstSlabs[18].tax) + '</td></tr>' +
+      '<tr class="tot"><td>Output GST (CGST ' + fmtINR(r.totalCgst) + ' + SGST ' + fmtINR(r.totalSgst) + ' + IGST ' + fmtINR(r.totalIgst) + ')</td><td class="r" colspan="2">' + fmtINR(r.totalOutputGst) + '</td></tr>' +
+      '<tr><td>Less: Est. Input Tax Credit (ITC on Purchases)</td><td class="r" colspan="2">-' + fmtINR(r.estimatedInputGst) + '</td></tr>' +
+      '<tr class="tot"><td>Net GST Payable</td><td class="r" colspan="2">' + fmtINR(r.netGstPayable) + '</td></tr>' +
+      '</tbody></table></div>' +
+
+      '<div><h3>3. Bank &amp; Cash Reconciliation (ITR Audit)</h3>' +
+      '<table><thead><tr><th>Receipt Mode</th><th style="text-align:right">Gross Collected (₹)</th></tr></thead><tbody>' +
+      '<tr><td>Cash Receipts</td><td class="r">' + fmtINR(r.paySplit.Cash || 0) + '</td></tr>' +
+      '<tr><td>UPI / NEFT / Bank Transfer</td><td class="r">' + fmtINR(r.paySplit.UPI || 0) + '</td></tr>' +
+      '<tr><td>Card / POS Swipe</td><td class="r">' + fmtINR(r.paySplit.Card || 0) + '</td></tr>' +
+      '<tr><td>Cheque Receipts</td><td class="r">' + fmtINR(r.paySplit.Cheque || 0) + '</td></tr>' +
+      '<tr><td>B2B Credit Sales (Receivable)</td><td class="r">' + fmtINR(r.paySplit.Credit || 0) + '</td></tr>' +
+      '<tr class="tot"><td>Total Gross Billed (Incl. GST)</td><td class="r">' + fmtINR(r.totalGross) + '</td></tr>' +
+      '</tbody></table></div></div>' +
+
+      '<div class="sec" style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:none">' +
+      '<div style="font-size:10.5px;color:#475569">Generated automatically from live 3-Office ledger on ' + fmtDate(r.generatedAt) + '.<br>Verify with Chartered Accountant prior to final Income Tax Portal / GSTN upload.</div>' +
+      '<div style="text-align:right;font-weight:700">For ' + escapeHtml(s.legalName) + '<br><span style="font-weight:500;font-size:10.5px;color:#64748b">Director / Authorized Signatory</span></div></div></div>' +
+      ngiTinyFooter(state) + '</body></html>';
+  }
+
   const APPS_SCRIPT_TEMPLATE =
 `// MEDIYODHA™ 3-Office Google Sheets + Google Drive + Auto Nightly Backup Script
 // Deploy as Web App (Execute as: Me | Who has access: Anyone)
@@ -526,17 +565,17 @@ function doPost(e) {
   var d = payload.data || {};
 
   var sheetName = type === 'PURCHASE' ? 'Purchase_Receipts'
+                : type === 'EXPENSE'  ? 'Operating_Expenses'
                 : type === 'STOCK'    ? 'Live_Inventory'
                 : type === 'CONFIG'   ? 'Admin_Config'
                 : (d.office === 'clinic' ? 'Clinic_OP_Bills' : d.office === 'agency' ? 'Agency_B2B_Bills' : 'Pharmacy_Bills');
 
   var sh = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['Timestamp', 'Event', 'ID / Ref', 'Customer / Party / Supplier', 'Phone', 'Total ₹', 'Mode', 'Cashier / Doctor', 'Raw JSON Backup']);
+    sh.appendRow(['Timestamp', 'Event', 'ID / Ref', 'Customer / Party / Category', 'Phone / Note', 'Total ₹', 'Mode', 'Cashier / Doctor', 'Raw JSON Backup']);
   }
-  sh.appendRow([new Date().toISOString(), type, d.id || d.invoiceNo || '-', d.customerName || d.supplier || '-', d.customerPhone || '', d.grandTotal || d.totalValue || 0, d.paymentMode || '', d.cashier || d.doctorName || '', JSON.stringify(d)]);
+  sh.appendRow([new Date().toISOString(), type, d.id || d.invoiceNo || '-', d.customerName || d.supplier || d.category || '-', d.customerPhone || d.note || '', d.grandTotal || d.totalValue || d.amount || 0, d.paymentMode || '', d.cashier || d.doctorName || '', JSON.stringify(d)]);
 
-  // Append-Only Permanent Audit Trail (Never Delete)
   var audit = ss.getSheetByName('Audit_Log') || ss.insertSheet('Audit_Log');
   if (audit.getLastRow() === 0) audit.appendRow(['Timestamp', 'EventType', 'RefID', 'SnapshotJSON']);
   audit.appendRow([new Date().toISOString(), type, d.id || '-', JSON.stringify(d)]);
@@ -544,7 +583,6 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ status: 'ok', sheet: sheetName })).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Run automatically every night at 11:30 PM via Apps Script Triggers
 function nightlyImmutableBackup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var rootFolders = DriveApp.getFoldersByName('MEDIYODHA_BACKUPS');
@@ -554,9 +592,9 @@ function nightlyImmutableBackup() {
 }`;
 
   global.MediyodhaSuite = {
-    STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetDemoData,
+    STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetFactoryLedger,
     round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg,
-    playBeep, attachHardwareScanner, computeBillTotals, syncToGoogleSheets,
-    buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, APPS_SCRIPT_TEMPLATE
+    playBeep, attachHardwareScanner, computeBillTotals, computeITRReport, syncToGoogleSheets,
+    buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE
   };
 })(window);
