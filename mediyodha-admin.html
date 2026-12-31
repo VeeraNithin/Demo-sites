@@ -107,7 +107,7 @@
     <aside class="sidebar">
       <button class="nav-btn active" id="navOverview" onclick="switchTab('overview')"><span>Overview &amp; Live Stock</span></button>
       <button class="nav-btn" id="navItr" onclick="switchTab('itr')"><span>ITR &amp; GST Filing</span><span class="nav-badge" style="background:#ccfbf1;color:#0f766e">AUTO</span></button>
-      <button class="nav-btn" id="navScan" onclick="switchTab('scan')"><span>Purchase Bill OCR</span><span class="nav-badge">SCAN</span></button>
+      <button class="nav-btn" id="navScan" onclick="switchTab('scan')"><span>Purchase Bill AI Scan</span><span class="nav-badge" style="background:#dbeafe;color:#1d4ed8">AI</span></button>
       <button class="nav-btn" id="navInventory" onclick="switchTab('inventory')"><span>Inventory &amp; Barcodes</span><span class="nav-badge" id="nbSku">0</span></button>
       <button class="nav-btn" id="navDoctors" onclick="switchTab('doctors')"><span>Doctors &amp; Clinic Fees</span><span class="nav-badge" id="nbDoc">0</span></button>
       <button class="nav-btn" id="navOffers" onclick="switchTab('offers')"><span>Offers &amp; Rules</span><span class="nav-badge" id="nbOff">0</span></button>
@@ -191,34 +191,69 @@
         </div>
       </section>
 
-      <!-- 3. PURCHASE BILL OCR -> INVENTORY -->
+      <!-- 3. PURCHASE BILL FREE AI VISION -> INVENTORY -->
       <section class="pane" id="paneScan">
         <div class="card">
           <div class="card-head">
             <div>
-              <strong style="font-size:14px">Purchase Receipt OCR Scan → Live Inventory &amp; Barcodes</strong>
-              <div style="font-size:12px;color:var(--muted)">Upload wholesale purchase bill photo to auto-extract items via OCR, or add rows manually → 1-click stock &amp; barcode update</div>
+              <strong style="font-size:14px">Purchase Receipt Free AI Scan → Live Inventory &amp; Barcodes</strong>
+              <div style="font-size:12px;color:var(--muted)">Upload or snap a wholesale purchase bill photo — Free AI extracts supplier, invoice #, medicines, batch, expiry, PTR, MRP &amp; GST automatically</div>
             </div>
-            <button class="btn" onclick="addBlankStagedRow()">+ Add Manual Stock Row</button>
+            <div style="display:flex;gap:7px;align-items:center">
+              <span class="badge b-ok" id="aiStatusBadge">Free AI Ready</span>
+              <button class="btn" onclick="addBlankStagedRow()">+ Add Manual Row</button>
+            </div>
           </div>
           <div class="card-body">
+            <!-- Free AI Engine Bar -->
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:12px">
+              <div style="display:grid;grid-template-columns:1.3fr 1.6fr auto auto;gap:8px;align-items:end">
+                <div>
+                  <label class="lbl">Free AI Vision Provider (Zero Monthly Cost)</label>
+                  <select class="sel" id="aiProviderSel" onchange="onAiProviderChange()">
+                    <option value="gemini">Google Gemini 2.5 Flash (Free · 1,500 bills/day)</option>
+                    <option value="groq">Groq Llama 4 Scout Vision (Free · Ultra-Fast)</option>
+                    <option value="openrouter">OpenRouter Gemma 3 27B Vision (Free)</option>
+                    <option value="ocr">Offline Browser OCR (No API Key)</option>
+                  </select>
+                </div>
+                <div id="aiKeyWrap">
+                  <label class="lbl" style="display:flex;justify-content:space-between">
+                    <span>Free API Key (Saved Locally Only)</span>
+                    <a id="aiKeyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--brand);text-decoration:none;font-weight:700">Get Free Key ↗</a>
+                  </label>
+                  <input class="inp" id="aiApiKeyInp" type="password" placeholder="Paste free API key once…">
+                </div>
+                <button class="btn pri" onclick="saveAiConfig()">Save AI Key</button>
+                <button class="btn" onclick="testAiConnection()">Test AI</button>
+              </div>
+            </div>
+
             <div class="grid-2" style="margin-bottom:12px">
-              <div class="dropzone" onclick="document.getElementById('receiptFileInput').click()">
+              <div class="dropzone" id="receiptDropzone">
                 <input type="file" id="receiptFileInput" accept="image/*" style="display:none" onchange="onReceiptFilePicked(this)">
-                <div style="font-size:13.5px;font-weight:800;color:var(--brand)">📄 Upload Wholesale Purchase Bill Photo (Auto OCR)</div>
-                <div style="font-size:11.5px;color:var(--muted);margin-top:4px" id="receiptFileStatus">Reads medicine lines directly in browser · Saves purchase record for ITR &amp; Drive backup</div>
+                <input type="file" id="receiptCamInput" accept="image/*" capture="environment" style="display:none" onchange="onReceiptFilePicked(this)">
+                <div style="font-size:13.5px;font-weight:800;color:var(--brand)">✨ Scan Wholesale Purchase Bill with Free AI</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:4px" id="receiptFileStatus">Reads printed &amp; thermal distributor invoices · Auto-falls back to offline OCR if no key</div>
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+                  <button class="btn pri" type="button" onclick="document.getElementById('receiptFileInput').click()">📄 Upload Bill Photo</button>
+                  <button class="btn dark" type="button" onclick="document.getElementById('receiptCamInput').click()">📷 Snap with Camera</button>
+                </div>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
                 <div class="grid-2">
-                  <div><label class="lbl">Supplier / Stockist Name</label><input class="inp" id="prSupplier" placeholder="e.g. Sri Venkateswara Pharma"></div>
-                  <div><label class="lbl">Purchase Invoice No</label><input class="inp" id="prInvNo" placeholder="e.g. SVP/26-27/9012"></div>
+                  <div><label class="lbl">Supplier / Stockist Name</label><input class="inp" id="prSupplier" placeholder="Auto-filled by AI…"></div>
+                  <div><label class="lbl">Purchase Invoice No</label><input class="inp" id="prInvNo" placeholder="Auto-filled by AI…"></div>
                 </div>
-                <div id="ocrProgress" style="display:none;font-size:11.5px;color:var(--brand);font-weight:700"></div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <img id="receiptThumb" alt="Scanned bill preview" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border-strong)">
+                  <div id="ocrProgress" style="display:none;font-size:12px;color:var(--brand);font-weight:700;line-height:1.4"></div>
+                </div>
               </div>
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <strong style="font-size:13px">Staged Purchase Items (Verify &amp; Edit Before Adding)</strong>
+              <strong style="font-size:13px">AI-Extracted Purchase Items (Verify &amp; Edit Before Adding)</strong>
               <button class="btn pri" onclick="commitPurchaseToInventory()">✓ Add All to Live Inventory &amp; Generate Barcodes</button>
             </div>
             <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px" id="stagedWrap"></div>
@@ -456,7 +491,7 @@
     updateSidebarCounts();
     if (activeTab === 'overview') renderOverview();
     else if (activeTab === 'itr') renderItrTab();
-    else if (activeTab === 'scan') { renderStaged(); renderPrHistory(); }
+    else if (activeTab === 'scan') { renderAiConfig(); renderStaged(); renderPrHistory(); }
     else if (activeTab === 'inventory') renderInventory();
     else if (activeTab === 'doctors') renderDoctorsAdmin();
     else if (activeTab === 'offers') { renderOffersAdmin(); renderRulesForm(); }
@@ -609,7 +644,199 @@
     toast('Downloaded GSTR-1 CSV');
   };
 
-  /* 3. REAL CLIENT-SIDE OCR PURCHASE RECEIPT SCAN */
+  /* 3. FREE AI VISION (GEMINI / GROQ / OPENROUTER) + OFFLINE OCR FALLBACK */
+  const AI_KEY_URLS = {
+    gemini: { url: 'https://aistudio.google.com/apikey', label: 'Gemini 2.5 Flash' },
+    groq: { url: 'https://console.groq.com/keys', label: 'Groq Llama 4 Vision' },
+    openrouter: { url: 'https://openrouter.ai/keys', label: 'OpenRouter Free Vision' },
+    ocr: { url: '', label: 'Offline Browser OCR' }
+  };
+
+  function renderAiConfig() {
+    const prov = state.rules.aiProvider || 'gemini';
+    const key = state.rules.aiApiKey || '';
+    const sel = document.getElementById('aiProviderSel');
+    const inp = document.getElementById('aiApiKeyInp');
+    const link = document.getElementById('aiKeyLink');
+    const keyWrap = document.getElementById('aiKeyWrap');
+    const badge = document.getElementById('aiStatusBadge');
+    if (sel) sel.value = prov;
+    if (inp) inp.value = key;
+    if (keyWrap) keyWrap.style.opacity = prov === 'ocr' ? '0.45' : '1';
+    if (link && AI_KEY_URLS[prov] && AI_KEY_URLS[prov].url) {
+      link.href = AI_KEY_URLS[prov].url;
+      link.style.display = 'inline';
+    } else if (link) {
+      link.style.display = 'none';
+    }
+    if (badge) {
+      if (prov === 'ocr') {
+        badge.className = 'badge b-info';
+        badge.textContent = 'Offline OCR Mode';
+      } else if (key.trim()) {
+        badge.className = 'badge b-ok';
+        badge.textContent = '✓ ' + AI_KEY_URLS[prov].label + ' Ready';
+      } else {
+        badge.className = 'badge b-warn';
+        badge.textContent = 'Add Free AI Key (or Auto OCR)';
+      }
+    }
+  }
+
+  window.onAiProviderChange = function () {
+    const prov = document.getElementById('aiProviderSel').value;
+    state.rules.aiProvider = prov;
+    renderAiConfig();
+  };
+
+  window.saveAiConfig = function () {
+    state.rules.aiProvider = document.getElementById('aiProviderSel').value;
+    state.rules.aiApiKey = document.getElementById('aiApiKeyInp').value.trim();
+    S.saveState(state, 'admin');
+    renderAiConfig();
+    toast('Saved Free AI Vision configuration!');
+  };
+
+  window.testAiConnection = async function () {
+    const prov = document.getElementById('aiProviderSel').value;
+    const key = document.getElementById('aiApiKeyInp').value.trim();
+    if (prov === 'ocr') { toast('Offline OCR works directly without an API key'); return; }
+    if (!key) { toast('Paste your free ' + AI_KEY_URLS[prov].label + ' API key first'); return; }
+    toast('Testing ' + AI_KEY_URLS[prov].label + '…');
+    try {
+      if (prov === 'gemini') {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      } else {
+        const url = prov === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+        const model = prov === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'google/gemma-3-27b-it:free';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({ model, max_tokens: 10, messages: [{ role: 'user', content: 'Reply OK' }] })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      }
+      state.rules.aiProvider = prov;
+      state.rules.aiApiKey = key;
+      S.saveState(state, 'admin');
+      renderAiConfig();
+      toast('✓ ' + AI_KEY_URLS[prov].label + ' connected & ready!');
+    } catch (err) {
+      toast('Connection failed (' + (err.message || 'Check API key') + ')');
+    }
+  };
+
+  function compressImageToBase64(file, maxDim) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.86);
+          resolve({ dataUrl, base64: dataUrl.split(',')[1], mime: 'image/jpeg' });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function normalizeExpiry(raw) {
+    const s = String(raw || '').trim();
+    if (/^20\d{2}-\d{2}$/.test(s)) return s;
+    const m1 = s.match(/^(\d{1,2})[\/\-](\d{2,4})$/);
+    if (m1) {
+      const mm = m1[1].padStart(2, '0');
+      const yy = m1[2].length === 2 ? ('20' + m1[2]) : m1[2];
+      return yy + '-' + mm;
+    }
+    const months = { jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12' };
+    const m2 = s.toLowerCase().match(/([a-z]{3})[a-z]*[\s\-\/]*(\d{2,4})/);
+    if (m2 && months[m2[1]]) {
+      const yy = m2[2].length === 2 ? ('20' + m2[2]) : m2[2];
+      return yy + '-' + months[m2[1]];
+    }
+    return '2028-06';
+  }
+
+  function extractJsonFromText(text) {
+    const clean = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const first = clean.indexOf('{'), last = clean.lastIndexOf('}');
+    if (first >= 0 && last > first) return JSON.parse(clean.slice(first, last + 1));
+    return JSON.parse(clean);
+  }
+
+  const RECEIPT_AI_PROMPT = [
+    'You are an Indian pharmacy wholesale purchase invoice data extractor.',
+    'Extract supplier name, invoice number, and EVERY medicine line item from this purchase bill image.',
+    'Return ONLY valid JSON with this exact schema:',
+    '{"supplier":"string","invoiceNo":"string","items":[{"name":"string","salt":"string","hsn":"string","batch":"string","expiry":"YYYY-MM","qty":number,"freeQty":number,"purchaseRate":number,"mrp":number,"gst":number}]}',
+    'Rules:',
+    '- qty is the billed strip/pack quantity; freeQty is free/scheme quantity (0 if none).',
+    '- purchaseRate is PTR/Rate per unit before GST. mrp is MRP per unit.',
+    '- gst is total GST percent (e.g. 5, 12, or 18; sum CGST+SGST if shown separately).',
+    '- Convert expiry dates like 08/27 or AUG-27 to YYYY-MM format (2027-08).',
+    '- Do not include totals, headers, or footer lines as items.'
+  ].join('\n');
+
+  async function scanWithFreeAI(imgObj, prov, key) {
+    let rawText = '';
+    if (prov === 'gemini') {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: RECEIPT_AI_PROMPT },
+              { inlineData: { mimeType: imgObj.mime, data: imgObj.base64 } }
+            ]
+          }],
+          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+      const data = await res.json();
+      rawText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || '';
+    } else {
+      const url = prov === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+      const model = prov === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'google/gemma-3-27b-it:free';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model,
+          temperature: 0.1,
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'text', text: RECEIPT_AI_PROMPT },
+              { type: 'image_url', image_url: { url: imgObj.dataUrl } }
+            ]
+          }]
+        })
+      });
+      if (!res.ok) throw new Error(prov + ' HTTP ' + res.status);
+      const data = await res.json();
+      rawText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+    }
+    return extractJsonFromText(rawText);
+  }
+
   function loadTesseract() {
     return new Promise((resolve, reject) => {
       if (window.Tesseract) return resolve(window.Tesseract);
@@ -621,41 +848,95 @@
     });
   }
 
+  async function scanWithOfflineOCR(file, prog) {
+    prog.textContent = 'Running offline browser OCR… please wait';
+    const T = await loadTesseract();
+    const res = await T.recognize(file, 'eng', {
+      logger: m => { if (m.status === 'recognizing text') prog.textContent = 'Offline OCR scanning: ' + Math.round((m.progress || 0) * 100) + '%'; }
+    });
+    const lines = (res.data.text || '').split('\n').map(l => l.trim()).filter(l => l.length > 4);
+    const items = [];
+    lines.forEach(line => {
+      const nums = line.match(/\b\d+(?:\.\d{1,2})?\b/g);
+      const namePart = line.replace(/\d+(?:\.\d{1,2})?/g, '').replace(/[^a-zA-Z0-9\s\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (namePart.length >= 4 && nums && nums.length >= 2 && !/total|gst|invoice|date|phone|address|gstin/i.test(namePart)) {
+        const qty = Math.max(1, Math.min(5000, Math.round(Number(nums[0]) || 10)));
+        const mrp = Number(nums[nums.length - 1]) || 100;
+        items.push({ name: namePart.slice(0, 36), salt: '', hsn: '30049099', batch: 'B' + new Date().getFullYear().toString().slice(-2), expiry: '2028-06', qty, purchaseRate: S.round2(mrp * 0.65), b2bRate: S.round2(mrp * 0.75), mrp, gst: 12, rack: 'A-01' });
+      }
+    });
+    return { supplier: '', invoiceNo: '', items };
+  }
+
   window.onReceiptFilePicked = async function (input) {
     const file = input.files && input.files[0]; if (!file) return;
     const prog = document.getElementById('ocrProgress');
+    const thumb = document.getElementById('receiptThumb');
     prog.style.display = 'block';
-    prog.textContent = 'Reading purchase receipt with OCR… please wait';
-    document.getElementById('receiptFileStatus').textContent = 'Processing: ' + file.name;
+    document.getElementById('receiptFileStatus').textContent = 'Scanning: ' + file.name;
+
+    let imgObj = null;
     try {
-      const T = await loadTesseract();
-      const res = await T.recognize(file, 'eng', {
-        logger: m => { if (m.status === 'recognizing text') prog.textContent = 'Scanning bill text: ' + Math.round((m.progress || 0) * 100) + '%'; }
+      imgObj = await compressImageToBase64(file, 1600);
+      if (thumb) { thumb.src = imgObj.dataUrl; thumb.style.display = 'block'; }
+    } catch (e) {}
+
+    const prov = state.rules.aiProvider || 'gemini';
+    const key = (state.rules.aiApiKey || '').trim();
+    let parsedResult = null;
+    let usedEngine = 'Offline OCR';
+
+    if (prov !== 'ocr' && key && imgObj) {
+      prog.textContent = '✨ Analyzing purchase bill with ' + AI_KEY_URLS[prov].label + '…';
+      try {
+        parsedResult = await scanWithFreeAI(imgObj, prov, key);
+        usedEngine = AI_KEY_URLS[prov].label;
+      } catch (aiErr) {
+        prog.textContent = 'AI scan failed (' + (aiErr.message || 'error') + ') — switching to offline OCR…';
+        try { parsedResult = await scanWithOfflineOCR(file, prog); } catch (e2) {}
+      }
+    } else {
+      try { parsedResult = await scanWithOfflineOCR(file, prog); } catch (e2) {}
+    }
+
+    if (parsedResult) {
+      if (parsedResult.supplier && !document.getElementById('prSupplier').value.trim()) {
+        document.getElementById('prSupplier').value = String(parsedResult.supplier).trim();
+      }
+      if (parsedResult.invoiceNo && !document.getElementById('prInvNo').value.trim()) {
+        document.getElementById('prInvNo').value = String(parsedResult.invoiceNo).trim();
+      }
+      const mapped = (parsedResult.items || []).filter(it => it && String(it.name || '').trim()).map(it => {
+        const mrp = Number(it.mrp) || Number(it.purchaseRate) || 100;
+        const pur = Number(it.purchaseRate) || S.round2(mrp * 0.65);
+        const totalQty = Math.max(1, Math.round((Number(it.qty) || 1) + (Number(it.freeQty) || 0)));
+        return {
+          name: String(it.name).trim().slice(0, 48),
+          salt: String(it.salt || '').trim(),
+          hsn: String(it.hsn || '30049099').trim(),
+          batch: String(it.batch || ('B' + new Date().getFullYear().toString().slice(-2))).trim(),
+          expiry: normalizeExpiry(it.expiry),
+          qty: totalQty,
+          purchaseRate: S.round2(pur),
+          b2bRate: S.round2(Math.min(mrp, pur * 1.12)),
+          mrp: S.round2(mrp),
+          gst: [0, 5, 12, 18, 28].includes(Number(it.gst)) ? Number(it.gst) : 12,
+          rack: 'A-01'
+        };
       });
-      const lines = (res.data.text || '').split('\n').map(l => l.trim()).filter(l => l.length > 4);
-      const parsed = [];
-      lines.forEach(line => {
-        const nums = line.match(/\b\d+(?:\.\d{1,2})?\b/g);
-        const namePart = line.replace(/\d+(?:\.\d{1,2})?/g, '').replace(/[^a-zA-Z0-9\s\-]/g, ' ').replace(/\s+/g, ' ').trim();
-        if (namePart.length >= 4 && nums && nums.length >= 2 && !/total|gst|invoice|date|phone|address|gstin/i.test(namePart)) {
-          const qty = Math.max(1, Math.min(5000, Math.round(Number(nums[0]) || 10)));
-          const mrp = Number(nums[nums.length - 1]) || 100;
-          parsed.push({ name: namePart.slice(0, 36), salt: '', batch: 'B' + new Date().getFullYear().toString().slice(-2), expiry: '2028-06', qty, purchaseRate: S.round2(mrp * 0.65), b2bRate: S.round2(mrp * 0.75), mrp, gst: 12, rack: 'A-01' });
-        }
-      });
-      if (parsed.length) {
-        stagedItems = stagedItems.concat(parsed.slice(0, 25));
-        prog.textContent = '✓ OCR extracted ' + parsed.length + ' item lines from ' + file.name + ' — verify below!';
+      if (mapped.length) {
+        stagedItems = stagedItems.concat(mapped);
+        prog.textContent = '✓ ' + usedEngine + ' extracted ' + mapped.length + ' medicine lines — verify & click Add All!';
       } else {
         addBlankStagedRow();
-        prog.textContent = 'Bill photo attached. Add/verify item rows below and click Add All.';
+        prog.textContent = usedEngine + ' finished. No structured rows detected — add or adjust rows below.';
       }
-      renderStaged();
-    } catch (e) {
+    } else {
       addBlankStagedRow();
       prog.textContent = 'Receipt attached. Enter or adjust item rows below.';
-      renderStaged();
     }
+    input.value = '';
+    renderStaged();
   };
 
   window.addBlankStagedRow = function () {
@@ -700,7 +981,7 @@
         const newId = 'm' + Date.now() + Math.floor(Math.random() * 99);
         state.medicines.unshift({
           id: newId, barcode: S.nextBarcode(state), name: it.name.trim(), salt: it.salt || '-', mfr: 'Stockist',
-          hsn: '30049099', batch: it.batch || 'B26', expiry: it.expiry || '2028-06', rack: it.rack || 'A-01',
+          hsn: it.hsn || '30049099', batch: it.batch || 'B26', expiry: it.expiry || '2028-06', rack: it.rack || 'A-01',
           pack: '10 Tabs', mrp: it.mrp, b2bRate: it.b2bRate || S.round2(it.mrp * 0.75), purchaseRate: it.purchaseRate || S.round2(it.mrp * 0.65),
           gst: it.gst || 12, stock: it.qty, fav: false
         });
