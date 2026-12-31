@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGI Master Software Control Center</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --purple: #8b5cf6;
+      --purple-bg: rgba(139, 92, 246, 0.16);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover, .btn:hover { border-color: var(--border-strong); background: #1e293b; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; border-color: #60a5fa; }
+
+    .btn-pause { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-pause:hover { background: rgba(239, 68, 68, 0.28); color: #fff; }
+
+    .btn-play { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-play:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+
+    .btn-paid { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.48); color: #c4b5fd; }
+    .btn-paid:hover { background: rgba(139, 92, 246, 0.32); color: #fff; }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Auth banner */
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .auth-card.connected {
+      border-color: rgba(16, 185, 129, 0.38);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), var(--surface) 45%);
+    }
+
+    .auth-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+    .auth-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="url"], select, textarea {
+      background: #070d1a;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #60a5fa; }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+
+    /* Client cards */
+    .clients-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .client-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+    .client-card.status-suspended { border-color: rgba(239, 68, 68, 0.48); }
+    .client-card.status-paid { border-color: rgba(139, 92, 246, 0.42); }
+    .client-card.status-active, .client-card.status-provisional { border-color: rgba(16, 185, 129, 0.35); }
+
+    .client-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .client-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .client-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .badge-playing { background: var(--green-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-provisional { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-paused { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-paid { background: var(--purple-bg); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.4); }
+
+    .meta-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: rgba(7, 13, 26, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .meta-row strong { color: var(--text); }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .editor-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .editor-panel.open { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+    .snippet-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #040812;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 18px; }
+    .modal p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #0f172a;
+      border: 1px solid #3b82f6;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.22s ease;
+      z-index: 1200;
+      max-width: 380px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: var(--red); color: #fecaca; }
+    .toast.ok { border-color: var(--green); color: #d1fae5; }
+
+    .foot-note {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .divider-v { display: none; }
+      .auth-form { justify-content: stretch; }
+      .auth-form input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NGI</div>
+        <div>
+          <h1>NGI Master Software Control Center</h1>
+          <p>Remote Pause / Play / Payment Lock for every NGI Web App &amp; Installed Desktop EXE worldwide</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="refreshBtn">&#8635; Refresh Live State</button>
+        <button type="button" class="btn-primary" id="openAddModalBtn">+ Add New Client Software</button>
+      </div>
+    </div>
+
+    <!-- GitHub Token Connection -->
+    <div class="auth-card" id="authCard">
+      <div class="auth-info">
+        <span class="dot" id="authDot"></span>
+        <div id="authStatusText">
+          <strong>Read-Only Mode</strong> — Connect your GitHub Personal Access Token once to enable instant Pause / Play pushes.
+        </div>
+      </div>
+      <div class="auth-form" id="authForm">
+        <input type="password" id="patInput" placeholder="Paste GitHub PAT (ghp_... or github_pat_...)" style="min-width:260px;" />
+        <button type="button" class="btn-primary" id="savePatBtn">Connect Control Key</button>
+      </div>
+      <div class="auth-form" id="authConnectedActions" style="display:none;">
+        <span style="font-size:12px;color:#6ee7b7;font-weight:600;">&#10003; Stored locally on this device only</span>
+        <button type="button" class="btn-sm" id="clearPatBtn">Disconnect Key</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Deployments</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Playing / Active</div>
+        <div class="kpi-val" style="color:var(--green);" id="kpiPlaying">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Paused / Locked</div>
+        <div class="kpi-val" style="color:var(--red);" id="kpiPaused">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Paid Permanent</div>
+        <div class="kpi-val" style="color:var(--purple);" id="kpiPaid">0</div>
+      </div>
+    </div>
+
+    <!-- Client Cards -->
+    <div class="clients-list" id="clientsList">
+      <div class="client-card" style="text-align:center;color:var(--muted);">Loading NGI client registry...</div>
+    </div>
+
+    <div class="foot-note">
+      Nithin Group of Industries (NGI) &bull; Zero-Server Remote Control via GitHub Live Sync (30s Propagation) &bull; +91 81878 27567
+    </div>
+  </div>
+
+  <!-- Add New Client Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h2>Register New Client Software</h2>
+      <p>Add any new website, web app, or Windows EXE. You'll get a 1-line script tag that gives you instant remote Pause &amp; Play control.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Business / Client Name *</label>
+          <input type="text" id="newName" placeholder="e.g. Sri Sai Diagnostics" />
+        </div>
+        <div class="field">
+          <label>Client ID Slug *</label>
+          <input type="text" id="newId" placeholder="e.g. sri-sai-diagnostics" />
+        </div>
+        <div class="field">
+          <label>Software / Product Name *</label>
+          <input type="text" id="newProduct" placeholder="e.g. Lab &amp; Billing Suite" />
+        </div>
+        <div class="field">
+          <label>City / Region</label>
+          <input type="text" id="newCity" placeholder="e.g. Kakinada, AP" />
+        </div>
+        <div class="field">
+          <label>Platform</label>
+          <select id="newPlatform">
+            <option value="Web App">Web App</option>
+            <option value="Web + Windows Desktop EXE">Web + Windows Desktop EXE</option>
+            <option value="Windows Desktop EXE">Windows Desktop EXE</option>
+            <option value="Static Website">Static Website</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Initial Status</label>
+          <select id="newStatus">
+            <option value="provisional">Provisional (Due Date Active)</option>
+            <option value="active">Active (Playing)</option>
+            <option value="paid">Paid Permanent</option>
+            <option value="suspended">Paused / Locked</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Live URL (Optional)</label>
+          <input type="url" id="newUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>Due Date (For Provisional)</label>
+          <input type="date" id="newDue" />
+        </div>
+        <div class="field full">
+          <label>Custom Lock Screen Message</label>
+          <textarea id="newMsg" rows="2">Access has been temporarily paused pending final settlement with NGI. All your records remain safely preserved.</textarea>
+        </div>
+        <div class="field full">
+          <label>Internal Notes</label>
+          <input type="text" id="newNotes" placeholder="Contact person, agreed price, balance due..." />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button type="button" id="closeAddModalBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="submitAddClientBtn">Register &amp; Sync to GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var OWNER = "VeeraNithin";
+      var REPO = "Demo-sites";
+      var BRANCH = "main";
+      var REGISTRY_PATH = "ngi-clients.json";
+      var PAT_KEY = "ngi_master_control_pat_v1";
+
+      var registryData = null;
+      var registrySha = null;
+      var busy = false;
+
+      function $(id) { return document.getElementById(id); }
+
+      function showToast(msg, type) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.className = "toast show " + (type || "");
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove("show"); }, 3800);
+      }
+
+      function getPat() {
+        try { return (localStorage.getItem(PAT_KEY) || "").trim(); } catch (e) { return ""; }
+      }
+
+      function setPat(val) {
+        try {
+          if (val) localStorage.setItem(PAT_KEY, val.trim());
+          else localStorage.removeItem(PAT_KEY);
+        } catch (e) {}
+        renderAuthState();
+      }
+
+      function renderAuthState() {
+        var hasPat = !!getPat();
+        $("authCard").classList.toggle("connected", hasPat);
+        $("authDot").classList.toggle("live", hasPat);
+        $("authForm").style.display = hasPat ? "none" : "flex";
+        $("authConnectedActions").style.display = hasPat ? "flex" : "none";
+        $("authStatusText").innerHTML = hasPat
+          ? "<strong>Live Control Armed</strong> — Pause / Play pushes commit directly to <code>" + OWNER + "/" + REPO + "</code> and take effect within 30s."
+          : "<strong>Read-Only Mode</strong> — Connect your GitHub Personal Access Token once to enable instant Pause / Play pushes.";
+      }
+
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = "";
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        var bin = atob(String(b64 || "").replace(/\s/g, ""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      async function ghGetFile(path) {
+        var pat = getPat();
+        var url = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH + "&t=" + Date.now();
+        var headers = { "Accept": "application/vnd.github+json" };
+        if (pat) headers["Authorization"] = "Bearer " + pat;
+        var res = await fetch(url, { headers: headers, cache: "no-store" });
+        if (!res.ok) throw new Error("GitHub read failed (" + res.status + ") for " + path);
+        var json = await res.json();
+        return { sha: json.sha, text: base64ToUtf8(json.content) };
+      }
+
+      async function ghPutFile(path, contentStr, message, sha) {
+        var pat = getPat();
+        if (!pat) throw new Error("Connect your GitHub Control Key first.");
+        var url = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + path;
+        var body = {
+          message: message,
+          content: utf8ToBase64(contentStr),
+          branch: BRANCH
+        };
+        if (sha) body.sha = sha;
+        var res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + pat,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          var errText = await res.text();
+          throw new Error("GitHub push failed (" + res.status + "): " + errText.slice(0, 140));
+        }
+        return res.json();
+      }
+
+      function todayIso() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function addDaysIso(baseIso, days) {
+        var d = baseIso ? new Date(baseIso + "T00:00:00") : new Date();
+        if (isNaN(d.getTime()) || d < new Date()) d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function badgeFor(status) {
+        var st = String(status || "active").toLowerCase();
+        if (st === "suspended" || st === "paused") return '<span class="badge badge-paused">&#9208; Paused / Locked</span>';
+        if (st === "paid") return '<span class="badge badge-paid">&#128081; Paid Permanent</span>';
+        if (st === "provisional") return '<span class="badge badge-provisional">&#9654; Playing (Provisional)</span>';
+        return '<span class="badge badge-playing">&#9654; Playing (Active)</span>';
+      }
+
+      function renderClients() {
+        var list = (registryData && registryData.clients) || [];
+        var playing = 0, paused = 0, paid = 0;
+        list.forEach(function (c) {
+          var st = String(c.status || "active").toLowerCase();
+          if (st === "suspended" || st === "paused") paused++;
+          else if (st === "paid") { paid++; playing++; }
+          else playing++;
+        });
+        $("kpiTotal").textContent = list.length;
+        $("kpiPlaying").textContent = playing;
+        $("kpiPaused").textContent = paused;
+        $("kpiPaid").textContent = paid;
+
+        var container = $("clientsList");
+        if (!list.length) {
+          container.innerHTML = '<div class="client-card" style="text-align:center;color:var(--muted);">No client deployments registered yet. Click "+ Add New Client Software" to register your first one.</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(function (c, idx) {
+          var st = String(c.status || "active").toLowerCase();
+          var snippet = '<script src="https://veeranithin.github.io/Demo-sites/ngi-guard.js" data-client="' + esc(c.id) + '"><\/script>';
+          return [
+            '<div class="client-card status-' + esc(st) + '" data-idx="' + idx + '">',
+            '  <div class="client-head">',
+            '    <div>',
+            '      <h3 class="client-title">' + esc(c.name) + ' ' + badgeFor(st) + '</h3>',
+            '      <div class="client-sub">' + esc(c.product) + (c.city ? ' &bull; ' + esc(c.city) : '') + ' &bull; ' + esc(c.platform || 'Web App') + '</div>',
+            '    </div>',
+            '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
+            c.liveUrl ? '      <a class="btn btn-sm" href="' + esc(c.liveUrl) + '" target="_blank" rel="noopener">Open Site &#8599;</a>' : '',
+            '      <button type="button" class="btn-sm" data-act="toggle-edit" data-idx="' + idx + '">&#9998; Settings &amp; Message</button>',
+            '    </div>',
+            '  </div>',
+            '  <div class="meta-row">',
+            '    <span>ID: <strong>' + esc(c.id) + '</strong></span>',
+            '    <span>Due Date: <strong>' + esc(c.expiresOn || 'No expiry') + '</strong></span>',
+            '    <span>Offline Grace: <strong>' + esc(c.allowOfflineDays || 3) + ' days</strong></span>',
+            c.linkedLicenseFile ? '    <span>Linked File: <strong>' + esc(c.linkedLicenseFile) + '</strong></span>' : '',
+            '    <span>Updated: <strong>' + esc(c.updatedAt || todayIso()) + '</strong></span>',
+            '  </div>',
+            c.notes ? '  <div style="font-size:12px;color:#cbd5e1;margin-bottom:14px;">Note: ' + esc(c.notes) + '</div>' : '',
+            '  <div class="controls-row">',
+            '    <button type="button" class="btn-pause" data-act="pause" data-idx="' + idx + '">&#9208; Pause (Lock Now)</button>',
+            '    <button type="button" class="btn-play" data-act="play" data-idx="' + idx + '">&#9654; Play (Resume)</button>',
+            '    <button type="button" class="btn-paid" data-act="paid" data-idx="' + idx + '">&#128081; Mark Paid</button>',
+            '    <span class="divider-v"></span>',
+            '    <button type="button" class="btn-sm" data-act="extend" data-days="7" data-idx="' + idx + '">+7d Due</button>',
+            '    <button type="button" class="btn-sm" data-act="extend" data-days="15" data-idx="' + idx + '">+15d Due</button>',
+            '    <button type="button" class="btn-sm" data-act="extend" data-days="30" data-idx="' + idx + '">+30d Due</button>',
+            '  </div>',
+            '  <div class="editor-panel" id="editor-' + idx + '">',
+            '    <div class="form-grid">',
+            '      <div class="field">',
+            '        <label>Due Date (YYYY-MM-DD)</label>',
+            '        <input type="date" id="ed-due-' + idx + '" value="' + esc(c.expiresOn || '') + '" />',
+            '      </div>',
+            '      <div class="field">',
+            '        <label>Offline Grace Days</label>',
+            '        <input type="number" min="1" max="30" id="ed-grace-' + idx + '" value="' + esc(c.allowOfflineDays || 3) + '" />',
+            '      </div>',
+            '      <div class="field full">',
+            '        <label>Lock Screen Title</label>',
+            '        <input type="text" id="ed-title-' + idx + '" value="' + esc(c.lockTitle || 'Software License Verification Required') + '" />',
+            '      </div>',
+            '      <div class="field full">',
+            '        <label>Lock Screen Message</label>',
+            '        <textarea rows="2" id="ed-msg-' + idx + '">' + esc(c.message || '') + '</textarea>',
+            '      </div>',
+            '      <div class="field full">',
+            '        <label>Internal Notes</label>',
+            '        <input type="text" id="ed-notes-' + idx + '" value="' + esc(c.notes || '') + '" />',
+            '      </div>',
+            '    </div>',
+            '    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">',
+            '      <button type="button" class="btn-primary btn-sm" data-act="save-edit" data-idx="' + idx + '">Save Changes to GitHub</button>',
+            '    </div>',
+            '    <div style="margin-top:14px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">1-Line Universal Guard Embed (Drop into any HTML / EXE)</div>',
+            '    <div class="snippet-box">',
+            '      <span>' + esc(snippet) + '</span>',
+            '      <button type="button" class="btn-sm" data-act="copy-snippet" data-idx="' + idx + '">Copy</button>',
+            '    </div>',
+            '  </div>',
+            '</div>'
+          ].join("");
+        }).join("");
+      }
+
+      async function loadRegistry() {
+        try {
+          if (getPat()) {
+            var file = await ghGetFile(REGISTRY_PATH);
+            registrySha = file.sha;
+            registryData = JSON.parse(file.text);
+          } else {
+            var rawUrl = "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCH + "/" + REGISTRY_PATH + "?t=" + Date.now();
+            var res = await fetch(rawUrl, { cache: "no-store" });
+            if (!res.ok) throw new Error("Could not fetch live registry");
+            registryData = await res.json();
+            registrySha = null;
+          }
+          renderClients();
+        } catch (err) {
+          showToast(err.message || "Failed to load registry", "error");
+        }
+      }
+
+      async function syncClientToGitHub(client, commitMsg) {
+        if (busy) return;
+        if (!getPat()) {
+          showToast("Connect your GitHub Control Key first to push Pause / Play changes.", "error");
+          $("patInput").focus();
+          return;
+        }
+        busy = true;
+        try {
+          showToast("Syncing to GitHub...", "");
+          var fresh = await ghGetFile(REGISTRY_PATH);
+          registrySha = fresh.sha;
+          var latestReg = JSON.parse(fresh.text);
+          var pos = (latestReg.clients || []).findIndex(function (x) { return x.id === client.id; });
+          client.updatedAt = todayIso();
+          if (pos >= 0) latestReg.clients[pos] = client;
+          else latestReg.clients.push(client);
+          latestReg.updatedAt = new Date().toISOString();
+
+          var putRes = await ghPutFile(
+            REGISTRY_PATH,
+            JSON.stringify(latestReg, null, 2) + "\n",
+            commitMsg,
+            registrySha
+          );
+          registrySha = putRes.content && putRes.content.sha;
+          registryData = latestReg;
+
+          // Also sync linked per-client license file (e.g. mediyodha-license.json)
+          if (client.linkedLicenseFile) {
+            var licFile = await ghGetFile(client.linkedLicenseFile);
+            var licJson = JSON.parse(licFile.text);
+            licJson.status = client.status === "active" ? "provisional" : client.status;
+            if (client.expiresOn) licJson.expiresOn = client.expiresOn;
+            if (client.allowOfflineDays) licJson.allowOfflineDays = Number(client.allowOfflineDays);
+            if (client.lockTitle) licJson.lockTitle = client.lockTitle;
+            if (client.message) licJson.lockMessage = client.message;
+            licJson.updatedAt = todayIso();
+
+            await ghPutFile(
+              client.linkedLicenseFile,
+              JSON.stringify(licJson, null, 2) + "\n",
+              commitMsg + " [sync " + client.linkedLicenseFile + "]",
+              licFile.sha
+            );
+          }
+
+          renderClients();
+          showToast("Done! " + commitMsg + " (live within ~30s)", "ok");
+        } catch (err) {
+          showToast(err.message || "Sync failed", "error");
+        } finally {
+          busy = false;
+        }
+      }
+
+      // Event delegation for client cards
+      $("clientsList").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-act]");
+        if (!btn || !registryData) return;
+        var idx = Number(btn.getAttribute("data-idx"));
+        var act = btn.getAttribute("data-act");
+        var client = registryData.clients[idx];
+        if (!client) return;
+
+        if (act === "toggle-edit") {
+          var panel = $("editor-" + idx);
+          if (panel) panel.classList.toggle("open");
+          return;
+        }
+
+        if (act === "copy-snippet") {
+          var snippet = '<script src="https://veeranithin.github.io/Demo-sites/ngi-guard.js" data-client="' + client.id + '"><\/script>';
+          navigator.clipboard.writeText(snippet).then(function () {
+            showToast("Copied 1-line guard script for " + client.id, "ok");
+          });
+          return;
+        }
+
+        var copy = Object.assign({}, client);
+        if (act === "pause") {
+          copy.status = "suspended";
+          syncClientToGitHub(copy, "NGI Control: PAUSE " + copy.id);
+        } else if (act === "play") {
+          copy.status = copy.linkedLicenseFile ? "provisional" : "active";
+          if (copy.expiresOn && copy.expiresOn < todayIso()) {
+            copy.expiresOn = addDaysIso(todayIso(), 15);
+          }
+          syncClientToGitHub(copy, "NGI Control: PLAY " + copy.id);
+        } else if (act === "paid") {
+          copy.status = "paid";
+          syncClientToGitHub(copy, "NGI Control: MARK PAID " + copy.id);
+        } else if (act === "extend") {
+          var days = Number(btn.getAttribute("data-days") || 15);
+          copy.expiresOn = addDaysIso(copy.expiresOn, days);
+          if (copy.status === "suspended") copy.status = "provisional";
+          syncClientToGitHub(copy, "NGI Control: EXTEND +" + days + "d " + copy.id + " to " + copy.expiresOn);
+        } else if (act === "save-edit") {
+          copy.expiresOn = ($("ed-due-" + idx).value || "").trim();
+          copy.allowOfflineDays = Number($("ed-grace-" + idx).value || 3);
+          copy.lockTitle = ($("ed-title-" + idx).value || "").trim();
+          copy.message = ($("ed-msg-" + idx).value || "").trim();
+          copy.notes = ($("ed-notes-" + idx).value || "").trim();
+          syncClientToGitHub(copy, "NGI Control: UPDATE settings for " + copy.id);
+        }
+      });
+
+      // Auth handlers
+      $("savePatBtn").addEventListener("click", async function () {
+        var val = ($("patInput").value || "").trim();
+        if (!val) { showToast("Please paste a valid GitHub token.", "error"); return; }
+        setPat(val);
+        $("patInput").value = "";
+        await loadRegistry();
+        showToast("Control Key connected on this device.", "ok");
+      });
+
+      $("clearPatBtn").addEventListener("click", function () {
+        setPat("");
+        showToast("Control Key removed from this device.", "");
+      });
+
+      $("refreshBtn").addEventListener("click", function () {
+        loadRegistry().then(function () { showToast("Live state refreshed.", "ok"); });
+      });
+
+      // Add New Client modal
+      $("newName").addEventListener("input", function () {
+        var slug = $("newName").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        $("newId").value = slug;
+      });
+
+      $("openAddModalBtn").addEventListener("click", function () {
+        $("newDue").value = addDaysIso(todayIso(), 15);
+        $("addModal").classList.add("open");
+      });
+
+      $("closeAddModalBtn").addEventListener("click", function () {
+        $("addModal").classList.remove("open");
+      });
+
+      $("submitAddClientBtn").addEventListener("click", async function () {
+        var name = ($("newName").value || "").trim();
+        var id = ($("newId").value || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+        var product = ($("newProduct").value || "").trim();
+        if (!name || !id || !product) {
+          showToast("Business Name, Client ID, and Product Name are required.", "error");
+          return;
+        }
+        var newClient = {
+          id: id,
+          name: name,
+          product: product,
+          city: ($("newCity").value || "").trim(),
+          platform: $("newPlatform").value,
+          liveUrl: ($("newUrl").value || "").trim(),
+          status: $("newStatus").value,
+          expiresOn: ($("newDue").value || "").trim(),
+          allowOfflineDays: 3,
+          lockTitle: "Software License Verification Required",
+          message: ($("newMsg").value || "").trim(),
+          supportPhone: "+91 81878 27567",
+          notes: ($("newNotes").value || "").trim(),
+          updatedAt: todayIso()
+        };
+        await syncClientToGitHub(newClient, "NGI Control: ADD client " + id);
+        $("addModal").classList.remove("open");
+        $("newName").value = "";
+        $("newId").value = "";
+        $("newProduct").value = "";
+        $("newCity").value = "";
+        $("newUrl").value = "";
+        $("newNotes").value = "";
+      });
+
+      renderAuthState();
+      loadRegistry();
+    })();
+  </script>
+</body>
+</html>

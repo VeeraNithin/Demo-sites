@@ -1,0 +1,26 @@
+{
+  "organization": "Nithin Group of Industries (NGI)",
+  "website": "https://ngiai.me",
+  "supportPhone": "+91 81878 27567",
+  "supportWhatsApp": "918187827567",
+  "updatedAt": "2026-12-31T10:30:00Z",
+  "clients": [
+    {
+      "id": "mediyodha-kakinada",
+      "name": "Mediyodha Health Care Pvt. Ltd.",
+      "product": "MEDIYODHA™ 3-Office Healthcare Suite",
+      "city": "Kakinada, AP",
+      "platform": "Web + Windows Desktop EXE",
+      "liveUrl": "https://veeranithin.github.io/Demo-sites/mediyodha-suite.html",
+      "linkedLicenseFile": "mediyodha-license.json",
+      "status": "provisional",
+      "expiresOn": "2027-01-15",
+      "allowOfflineDays": 3,
+      "lockTitle": "Software License Verification Required",
+      "message": "Provisional access has paused pending final settlement with NGI. All your billing, inventory, and ITR records remain safely preserved.",
+      "supportPhone": "+91 81878 27567",
+      "notes": "Dr. Rammurthy — Pharmacy, Clinic & Agency 3-Office Suite + Google Sheets CRM.",
+      "updatedAt": "2026-12-31"
+    }
+  ]
+}
