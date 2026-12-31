@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="mediyodha-pos-core.js?v=1"></script>
+<script src="mediyodha-pos-core.js?v=2"></script>
 <style>
   :root {
     color-scheme: light;
@@ -130,7 +130,7 @@
   }
   .edit-banner.show { display: flex; }
 
-  /* SEARCH CARD (CONCENTRIC RADII: 14px outer, 10px inner, 4px pad delta) */
+  /* SEARCH CARD */
   .search-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-outer);
     padding: 10px 12px; flex-shrink: 0; position: relative; box-shadow: var(--shadow-card);
@@ -274,7 +274,8 @@
   .party-meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .tax-pills { display: inline-flex; background: #e2e8f0; border-radius: 6px; padding: 2px; gap: 2px; }
   .tax-pill { border: none; background: transparent; padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: 4px; cursor: pointer; color: #475569; }
-  .tax-pill.active { background: #fff; color: var(--b2b); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .tax-pill.active { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .b2b-theme .tax-pill.active { color: var(--b2b); }
 
   .summary-rows { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
   .sum-line { display: flex; justify-content: space-between; color: #475569; font-weight: 500; }
@@ -458,7 +459,10 @@
           <div class="dock-box">
             <div class="dock-label">
               <span>Bill Summary</span>
-              <span id="gstBasisTag" class="num" style="color:var(--brand)">MRP Incl. GST</span>
+              <div class="tax-pills" title="Direct Print Paper Size">
+                <button class="tax-pill active" id="dockFmtThermal" onclick="setDefaultPrintFmt('thermal')">80mm</button>
+                <button class="tax-pill" id="dockFmtA4" onclick="setDefaultPrintFmt('a4')">A4 GST</button>
+              </div>
             </div>
             <div class="summary-rows">
               <div class="sum-line"><span>Subtotal</span><span id="sumSub">₹0.00</span></div>
@@ -534,6 +538,10 @@
   </main>
 </div>
 
+<!-- HIDDEN DIRECT PRINT FRAME (1-CLICK PRINT, NO EXTRA MODAL) -->
+<iframe id="silentPrintFrame" title="Direct Print Frame" aria-hidden="true" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;pointer-events:none"></iframe>
+
+<!-- OPTIONAL PREVIEW MODAL (USED ONLY WHEN CLICKING 'PREVIEW' ON A SAVED BILL) -->
 <div class="modal-bg" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
   <div class="modal-box">
     <div class="modal-head">
@@ -543,7 +551,7 @@
         <button class="mini-btn" id="btnFmtA4" onclick="switchPrintFormat('a4')">A4 GST Invoice</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <button class="mini-btn" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="printIframeNow()">Print Now</button>
+        <button class="mini-btn" id="btnModalPrintNow" style="background:#0f766e;color:#fff;border-color:#0f766e" onclick="printIframeNow()">Print Now</button>
         <button class="mini-btn" aria-label="Close preview" onclick="closePrintModal()">Close</button>
       </div>
     </div>
@@ -569,6 +577,8 @@
   let ddMatches = [];
   let previewBill = null;
   let previewFormat = state.rules.defaultPrintFormat || 'thermal';
+  let activePrintFormat = state.rules.defaultPrintFormat || 'thermal';
+  let isPrinting = false;
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -577,6 +587,17 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
+
+  function syncPrintFmtPills() {
+    document.getElementById('dockFmtThermal').classList.toggle('active', activePrintFormat === 'thermal');
+    document.getElementById('dockFmtA4').classList.toggle('active', activePrintFormat === 'a4');
+  }
+
+  window.setDefaultPrintFmt = function (fmt) {
+    activePrintFormat = fmt;
+    syncPrintFmtPills();
+    toast('Print format set to ' + (fmt === 'a4' ? 'A4 GST Invoice' : '80mm Thermal'));
+  };
 
   function applyAdminConfigToUI() {
     document.getElementById('brandTitle').textContent = state.store.brandName;
@@ -610,6 +631,7 @@
     creditBtn.disabled = (mode === 'retail') || !state.rules.enableB2BCredit;
     if (creditBtn.disabled && payMode === 'Credit') setPayMode('Cash');
 
+    syncPrintFmtPills();
     renderCart();
     renderBillsTable();
     renderStockTable();
@@ -636,7 +658,8 @@
     document.getElementById('b2bPartyBox').style.display = isB2B ? 'block' : 'none';
     document.getElementById('taxModeBox').style.display = isB2B ? 'inline-flex' : 'none';
     document.getElementById('custBoxTitle').textContent = isB2B ? 'B2B Agency Party' : 'Patient / Walk-in Details';
-    document.getElementById('gstBasisTag').textContent = isB2B ? 'Rate Excl. GST' : 'MRP Incl. GST';
+    activePrintFormat = isB2B ? 'a4' : (state.rules.defaultPrintFormat || 'thermal');
+    syncPrintFmtPills();
     if (!isB2B) taxMode = 'intra';
 
     cart.forEach(function (it) {
@@ -839,7 +862,39 @@
 
   window.cancelEditMode = function () { clearCart(true); toast('Exited bill edit mode'); };
 
-  window.finalizeBill = function (openPrint) {
+  /* DIRECT 1-CLICK PRINT (NO EXTRA PREVIEW MODAL, WITH DOUBLE-TRIGGER LOCK) */
+  function printBillDirectly(bill, fmt) {
+    if (isPrinting) return;
+    isPrinting = true;
+    const frame = document.getElementById('silentPrintFrame');
+    const html = POS.buildPrintHtml(state, bill, fmt || activePrintFormat || 'thermal');
+
+    const release = function () {
+      isPrinting = false;
+      frame.onload = null;
+    };
+
+    frame.onload = function () {
+      frame.onload = null;
+      try {
+        const win = frame.contentWindow;
+        if (!win) { release(); return; }
+        win.onafterprint = function () {
+          win.onafterprint = null;
+          release();
+          searchInput.focus();
+        };
+        win.focus();
+        win.print();
+        setTimeout(release, 1800);
+      } catch (e) {
+        release();
+      }
+    };
+    frame.srcdoc = html;
+  }
+
+  window.finalizeBill = function (shouldPrint) {
     if (!cart.length) { toast('Add at least one medicine first'); return; }
     const isB2B = mode === 'b2b';
     let party = null;
@@ -880,7 +935,7 @@
       toast('Saved ' + bill.id + ' (' + POS.fmtINR(bill.grandTotal) + ')');
     }
     POS.saveState(state, 'counter'); POS.syncBillToSheets(state, bill); applyAdminConfigToUI(); clearCart(true);
-    if (openPrint) openPrintModal(bill, isB2B ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
+    if (shouldPrint) printBillDirectly(bill, activePrintFormat);
   };
 
   window.shareCurrentOnWhatsApp = function () {
@@ -911,7 +966,7 @@
           '<td><span class="badge ' + (b.type === 'b2b' ? 'badge-b2b' : 'badge-retail') + '">' + (b.type === 'b2b' ? 'B2B GST' : 'RETAIL') + '</span></td>' +
           '<td><div class="item-name">' + POS.escapeHtml(b.customerName) + '</div><div class="item-sub">' + POS.escapeHtml(b.customerPhone || '-') + '</div></td>' +
           '<td style="font-size:12px;color:var(--muted)">' + POS.fmtDate(b.date) + '</td><td style="font-weight:700;font-size:12px">' + POS.escapeHtml(b.paymentMode) + '</td>' +
-          '<td class="line-amt">' + POS.fmtINR(b.grandTotal) + '</td><td style="text-align:right;white-space:nowrap">' + editBtn + ' <button class="mini-btn" onclick="printSavedBill(\'' + b.id + '\')">Print</button></td></tr>';
+          '<td class="line-amt">' + POS.fmtINR(b.grandTotal) + '</td><td style="text-align:right;white-space:nowrap">' + editBtn + ' <button class="mini-btn" onclick="previewSavedBill(\'' + b.id + '\')">Preview</button> <button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="printSavedBill(\'' + b.id + '\')">Print</button></td></tr>';
       }).join('') + '</tbody></table>';
   };
 
@@ -927,6 +982,11 @@
   };
 
   window.printSavedBill = function (billId) {
+    const b = state.bills.find(function (x) { return x.id === billId; }); if (!b) return;
+    printBillDirectly(b, b.type === 'b2b' ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
+  };
+
+  window.previewSavedBill = function (billId) {
     const b = state.bills.find(function (x) { return x.id === billId; }); if (!b) return;
     openPrintModal(b, b.type === 'b2b' ? 'a4' : (state.rules.defaultPrintFormat || 'thermal'));
   };
@@ -961,7 +1021,27 @@
     document.getElementById('printFrame').srcdoc = POS.buildPrintHtml(state, previewBill, previewFormat);
   }
   window.switchPrintFormat = function (fmt) { previewFormat = fmt; renderPrintIframe(); };
-  window.printIframeNow = function () { const f = document.getElementById('printFrame'); if (f && f.contentWindow) f.contentWindow.print(); };
+  window.printIframeNow = function () {
+    if (isPrinting) return;
+    const f = document.getElementById('printFrame');
+    if (!f || !f.contentWindow) return;
+    isPrinting = true;
+    const done = function () {
+      isPrinting = false;
+      closePrintModal();
+    };
+    try {
+      f.contentWindow.onafterprint = function () {
+        f.contentWindow.onafterprint = null;
+        done();
+      };
+      f.contentWindow.focus();
+      f.contentWindow.print();
+      setTimeout(done, 1200);
+    } catch (e) {
+      done();
+    }
+  };
   window.closePrintModal = function () { document.getElementById('printModal').classList.remove('open'); };
 
   document.addEventListener('keydown', function (e) {
