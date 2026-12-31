@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="mediyodha-suite-core.js?v=3"></script>
+<script src="mediyodha-suite-core.js?v=4"></script>
 <style>
   :root {
     color-scheme: light; --bg: #f1f5f9; --surface: #fff; --surface-soft: #f8fafc;
@@ -25,33 +25,33 @@
   .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
 
-  .topbar { height: 56px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 10px; z-index: 30; }
-  .brand-wrap { display: flex; align-items: center; gap: 10px; }
-  .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#0369a1,#0284c7); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
-  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
-  .brand-sub { font-size: 11px; color: var(--brand); font-weight: 700; }
-  .nav-tabs { display: flex; align-items: center; gap: 4px; }
-  .nav-tab { border: none; background: transparent; padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .topbar { height: 54px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 8px; z-index: 30; }
+  .brand-wrap { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#0369a1,#0284c7); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-sub { font-size: 10px; color: var(--brand); font-weight: 800; white-space: nowrap; }
+  .nav-tabs { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .nav-tab { border: none; background: transparent; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
   .nav-tab:hover { background: var(--bg); color: var(--ink); }
-  .nav-tab.active { background: var(--brand-tint); color: var(--brand); font-weight: 700; }
-  .topbar-right { display: flex; align-items: center; gap: 8px; }
-  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 999px; }
-  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #0284c7; }
-  .cashier-sel { border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; }
-  .top-link { text-decoration: none; background: #0f172a; color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .nav-tab.active { background: var(--brand-tint); color: var(--brand); }
+  .topbar-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #0284c7; }
+  .cashier-sel { border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px; padding: 5px 8px; font-size: 11.5px; font-weight: 600; max-width: 130px; }
+  .top-link { text-decoration: none; background: #0f172a; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
   .top-link.ghost { background: #e2e8f0; color: var(--ink); }
 
   .workspace { flex: 1; min-height: 0; overflow: hidden; }
   .view-pane { height: 100%; width: 100%; display: none; overflow: hidden; }
   .view-pane.active { display: flex; }
-  .pos-grid { display: grid; grid-template-columns: 1fr 376px; width: 100%; height: 100%; overflow: hidden; }
+  .pos-grid { display: grid; grid-template-columns: 1fr 372px; width: 100%; height: 100%; overflow: hidden; }
   .pos-left { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 10px; overflow: hidden; }
 
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-card); }
   .card-pad { padding: 11px 13px; flex-shrink: 0; }
-  .sec-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .sec-title { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
   .grid-4 { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr 1.3fr; gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 8px; margin-top: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1.2fr 1fr 1.3fr; gap: 8px; margin-top: 8px; }
   .field-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; display: block; }
   .inp, .sel { width: 100%; height: 34px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 9px; font-size: 12.5px; font-weight: 500; background: #fff; }
   .inp:focus, .sel:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(3,105,161,0.12); }
@@ -67,7 +67,7 @@
   table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   table.tbl thead th { position: sticky; top: 0; background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); z-index: 2; }
   table.tbl tbody td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-  .mini-btn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .mini-btn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .mini-btn.pri { background: var(--brand); color: #fff; border-color: var(--brand); }
   .mini-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: #fda4af; }
   .del-btn { border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; width: 26px; height: 26px; border-radius: 6px; }
@@ -103,19 +103,19 @@
       <div class="brand-logo">M</div>
       <div>
         <div class="brand-title" id="brandTitle">MEDIYODHA™</div>
-        <div class="brand-sub">OFFICE 2 · CLINIC OP &amp; Rx DESK</div>
+        <div class="brand-sub">OFFICE 2 · CLINIC OP &amp; Rx</div>
       </div>
     </div>
     <nav class="nav-tabs">
-      <button class="nav-tab active" id="tabDesk" onclick="switchView('desk')">OP Registration &amp; Rx</button>
-      <button class="nav-tab" id="tabQueue" onclick="switchView('queue')">OP Queue &amp; Receipts (<span id="queueCount" class="num">0</span>)</button>
-      <button class="nav-tab" id="tabDoctors" onclick="switchView('doctors')">Doctors &amp; Fees (Live)</button>
+      <button class="nav-tab active" id="tabDesk" onclick="switchView('desk')">OP Desk &amp; Rx</button>
+      <button class="nav-tab" id="tabQueue" onclick="switchView('queue')">OP Queue (<span id="queueCount" class="num">0</span>)</button>
+      <button class="nav-tab" id="tabDoctors" onclick="switchView('doctors')">Doctors &amp; Fees</button>
     </nav>
     <div class="topbar-right">
-      <div class="sync-pill"><span class="sync-dot"></span>Doctors &amp; Fees Live from Admin</div>
+      <div class="sync-pill"><span class="sync-dot"></span>Live Sync</div>
       <select class="cashier-sel" id="cashierSelect" onchange="changeCashier(this.value)"></select>
-      <a class="top-link ghost" href="mediyodha-suite.html">All 3 Offices</a>
-      <a class="top-link" href="mediyodha-admin.html" target="_blank" rel="noopener">Admin Panel ↗</a>
+      <a class="top-link ghost" href="mediyodha-suite.html">Offices</a>
+      <a class="top-link" href="mediyodha-admin.html" target="_blank" rel="noopener">Admin ↗</a>
     </div>
   </header>
 
@@ -132,7 +132,7 @@
               <div><label class="field-lbl">Patient Name *</label><input class="inp" id="patName" placeholder="e.g. Srinivas Rao"></div>
               <div><label class="field-lbl">Mobile (WhatsApp)</label><input class="inp" id="patPhone" inputmode="tel" placeholder="98480XXXXX"></div>
               <div><label class="field-lbl">Age / Sex</label><input class="inp" id="patAgeSex" placeholder="42 / M"></div>
-              <div><label class="field-lbl">Consulting Doctor (Live Admin Fees)</label><select class="sel" id="docSelect" onchange="renderDock()"></select></div>
+              <div><label class="field-lbl">Consulting Doctor</label><select class="sel" id="docSelect" onchange="renderDock()"></select></div>
             </div>
             <div class="grid-3">
               <div><label class="field-lbl">Visit Type</label>
@@ -142,14 +142,14 @@
                 </select>
               </div>
               <div><label class="field-lbl">Vitals (BP / Temp / Weight)</label><input class="inp" id="patVitals" placeholder="BP 120/80 · 98.6°F · 68kg"></div>
-              <div><label class="field-lbl">Clinical Notes / Diagnosis</label><input class="inp" id="patDiag" placeholder="Viral fever, mild cough…"></div>
+              <div><label class="field-lbl">Clinical Notes / Diagnosis</label><input class="inp" id="patDiag" placeholder="Diagnosis / symptoms…"></div>
             </div>
             <div class="svc-bar" id="svcChips"></div>
           </div>
 
           <div class="card rx-card">
             <div class="rx-head">
-              <strong style="font-size:13px">℞ Prescription Builder (Connected to Live Pharmacy Stock)</strong>
+              <strong style="font-size:13px">℞ Prescription Builder (Live Pharmacy Stock)</strong>
               <button class="mini-btn danger" onclick="clearDesk()">Clear Form</button>
             </div>
             <div class="rx-builder">
@@ -184,10 +184,10 @@
           <div class="token-banner">
             <div>
               <div style="font-size:10.5px;font-weight:700;opacity:0.85;text-transform:uppercase">Next OP Token</div>
-              <div class="num" style="font-size:24px;font-weight:800" id="nextTokenDisplay">#14</div>
+              <div class="num" style="font-size:24px;font-weight:800" id="nextTokenDisplay">#1</div>
             </div>
             <div style="text-align:right">
-              <div style="font-size:11px;opacity:0.88" id="nextInvDisplay">MY-CL-504</div>
+              <div style="font-size:11px;opacity:0.88" id="nextInvDisplay">MY-CL-501</div>
               <div style="font-size:11px;font-weight:700;margin-top:2px" id="docFeeDisplay">Fee: ₹300</div>
             </div>
           </div>
@@ -240,7 +240,7 @@
       <div class="full-pane">
         <div class="pane-toolbar">
           <strong style="font-size:14px">Active Doctors, Fees &amp; Clinic Services</strong>
-          <a class="mini-btn pri" href="mediyodha-admin.html" target="_blank" rel="noopener" style="text-decoration:none">Edit Doctors &amp; Fees in Admin Panel ↗</a>
+          <a class="mini-btn pri" href="mediyodha-admin.html" target="_blank" rel="noopener" style="text-decoration:none">Edit in Admin Panel ↗</a>
         </div>
         <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;flex:1;min-height:0">
           <div class="card" style="overflow-y:auto" id="doctorsListWrap"></div>
@@ -259,24 +259,24 @@
   'use strict';
   const S = window.MediyodhaSuite;
   let state = S.loadState();
-  let payMode = 'Cash', selectedServices = [], rxList = [], isPrinting = false;
+  let activeView = 'desk', payMode = 'Cash', selectedServices = [], rxList = [], isPrinting = false;
+  let cashierId = (state.cashiers.find(c => /clinic/i.test(c.role)) || state.cashiers[0] || {}).id;
 
   function toast(m) {
     const el = document.getElementById('toast');
     el.textContent = m; el.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
-
   window.switchView = function (v) {
+    activeView = v;
     ['desk','queue','doctors'].forEach(k => {
       document.getElementById('view' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
       document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
     });
     if (v === 'queue') renderQueue();
-    if (v === 'doctors') renderDoctorsTab();
+    else if (v === 'doctors') renderDoctorsTab();
   };
-
-  window.changeCashier = function (id) { state.activeCashierId = id; S.saveState(state, 'clinic'); };
+  window.changeCashier = function (id) { cashierId = id; };
   window.setPayMode = function (p) {
     payMode = p;
     ['Cash','UPI','Card'].forEach(k => document.getElementById('pay' + k).classList.toggle('active', k === p));
@@ -287,15 +287,13 @@
     document.getElementById('upiIdDisplay').textContent = 'UPI: ' + state.store.upiId;
     document.getElementById('nextTokenDisplay').textContent = '#' + state.store.nextTokenNo;
     document.getElementById('nextInvDisplay').textContent = state.store.clinicPrefix + state.store.nextClinicNo;
-    const clBills = state.bills.filter(b => b.office === 'clinic');
-    document.getElementById('queueCount').textContent = clBills.length;
+    document.getElementById('queueCount').textContent = state.bills.filter(b => b.office === 'clinic').length;
 
     document.getElementById('cashierSelect').innerHTML = state.cashiers.filter(c => c.active).map(c =>
-      '<option value="' + c.id + '"' + (c.id === state.activeCashierId ? ' selected' : '') + '>' + S.escapeHtml(c.name) + '</option>'
+      '<option value="' + c.id + '"' + (c.id === cashierId ? ' selected' : '') + '>' + S.escapeHtml(c.name) + '</option>'
     ).join('');
 
-    const docSel = document.getElementById('docSelect');
-    const prevDoc = docSel.value;
+    const docSel = document.getElementById('docSelect'), prevDoc = docSel.value;
     const activeDocs = state.doctors.filter(d => d.active);
     docSel.innerHTML = activeDocs.map(d =>
       '<option value="' + d.id + '">' + S.escapeHtml(d.name) + ' · ' + S.escapeHtml(d.dept) + ' (₹' + d.fee + ' / F-Up ₹' + d.followupFee + ')</option>'
@@ -303,14 +301,16 @@
     if (prevDoc && activeDocs.some(d => d.id === prevDoc)) docSel.value = prevDoc;
 
     const svcs = state.clinicServices.filter(s => s.active);
-    document.getElementById('svcChips').innerHTML = '<span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">Add Clinic Service:</span>' +
+    document.getElementById('svcChips').innerHTML = '<span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">Services:</span>' +
       svcs.map(s => '<button class="svc-chip" onclick="addService(\'' + s.id + '\')">+ ' + S.escapeHtml(s.name) + ' (₹' + s.rate + ')</button>').join('');
 
     document.getElementById('rxMedSelect').innerHTML = state.medicines.map(m =>
       '<option value="' + m.id + '">' + S.escapeHtml(m.name) + ' (' + S.escapeHtml(m.pack) + ') — Stk: ' + m.stock + '</option>'
     ).join('');
 
-    renderDock(); renderRxTable(); renderQueue(); renderDoctorsTab();
+    if (activeView === 'desk') { renderDock(); renderRxTable(); }
+    else if (activeView === 'queue') renderQueue();
+    else if (activeView === 'doctors') renderDoctorsTab();
   }
 
   window.addService = function (sid) {
@@ -322,8 +322,7 @@
   window.removeService = function (idx) { selectedServices.splice(idx, 1); renderDock(); };
 
   window.addRxRow = function () {
-    const mid = document.getElementById('rxMedSelect').value;
-    const m = state.medicines.find(x => x.id === mid); if (!m) return;
+    const m = state.medicines.find(x => x.id === document.getElementById('rxMedSelect').value); if (!m) return;
     rxList.push({
       name: m.name,
       dose: document.getElementById('rxDose').value,
@@ -337,7 +336,7 @@
   function renderRxTable() {
     const wrap = document.getElementById('rxBody');
     if (!rxList.length) {
-      wrap.innerHTML = '<div class="empty">No medicines prescribed yet. Pick a medicine above and click <strong>+ Add ℞</strong> (optional — you can also print a blank Rx sheet).</div>';
+      wrap.innerHTML = '<div class="empty">No medicines prescribed yet. Pick a medicine above and click <strong>+ Add ℞</strong>.</div>';
       return;
     }
     wrap.innerHTML = '<table class="tbl"><thead><tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Duration</th><th>Instructions</th><th style="width:36px"></th></tr></thead><tbody>' +
@@ -346,13 +345,10 @@
   }
 
   function getActiveDoctor() {
-    const id = document.getElementById('docSelect').value;
-    return state.doctors.find(d => d.id === id) || state.doctors.find(d => d.active) || state.doctors[0];
+    return state.doctors.find(d => d.id === document.getElementById('docSelect').value) || state.doctors.find(d => d.active) || state.doctors[0];
   }
-
   function buildLineItems() {
-    const doc = getActiveDoctor();
-    const visit = document.getElementById('visitType').value;
+    const doc = getActiveDoctor(), visit = document.getElementById('visitType').value;
     const fee = doc ? (visit === 'Follow-up Visit' ? Number(doc.followupFee) : Number(doc.fee)) : 0;
     const items = [];
     if (doc) items.push({ name: 'Consultation — ' + doc.name + ' (' + (visit === 'Follow-up Visit' ? 'Follow-up' : 'New') + ')', qty: 1, rate: fee, lineTotal: fee, isDoc: true });
@@ -374,11 +370,7 @@
   };
 
   window.clearDesk = function (silent) {
-    document.getElementById('patName').value = '';
-    document.getElementById('patPhone').value = '';
-    document.getElementById('patAgeSex').value = '';
-    document.getElementById('patVitals').value = '';
-    document.getElementById('patDiag').value = '';
+    ['patName','patPhone','patAgeSex','patVitals','patDiag'].forEach(id => { document.getElementById(id).value = ''; });
     selectedServices = []; rxList = [];
     renderDock(); renderRxTable();
     if (!silent) toast('Cleared OP form');
@@ -391,12 +383,7 @@
     const release = () => { isPrinting = false; f.onload = null; };
     f.onload = function () {
       f.onload = null;
-      try {
-        f.contentWindow.onafterprint = release;
-        f.contentWindow.focus();
-        f.contentWindow.print();
-        setTimeout(release, 1800);
-      } catch (e) { release(); }
+      try { f.contentWindow.onafterprint = release; f.contentWindow.focus(); f.contentWindow.print(); setTimeout(release, 1800); } catch (e) { release(); }
     };
     f.srcdoc = S.buildClinicPrintHtml(state, bill, kind);
   }
@@ -405,7 +392,7 @@
     const patName = document.getElementById('patName').value.trim();
     if (!patName) { toast('Enter Patient Name first'); document.getElementById('patName').focus(); return; }
     const d = buildLineItems();
-    const cashier = state.cashiers.find(c => c.id === state.activeCashierId) || state.cashiers[0];
+    const cashier = state.cashiers.find(c => c.id === cashierId) || state.cashiers[0];
     const billId = state.store.clinicPrefix + state.store.nextClinicNo;
     const tokenNo = state.store.nextTokenNo;
     state.store.nextClinicNo += 1;
@@ -421,8 +408,7 @@
       doctorId: d.doc ? d.doc.id : '',
       doctorName: d.doc ? d.doc.name : 'Doctor',
       doctorDept: d.doc ? d.doc.dept : '',
-      visitType: d.visit,
-      paymentMode: payMode,
+      visitType: d.visit, paymentMode: payMode,
       vitals: document.getElementById('patVitals').value.trim(),
       diagnosis: document.getElementById('patDiag').value.trim(),
       items: d.items.map(x => ({ name: x.name, qty: x.qty, rate: x.rate, lineTotal: x.lineTotal })),
@@ -434,9 +420,8 @@
     S.addAudit(state, 'Clinic', bill.cashier, 'OP Token #' + tokenNo + ' (' + bill.id + ') — ' + bill.customerName + ' · ' + S.fmtINR(bill.grandTotal));
     S.saveState(state, 'clinic');
     S.syncToGoogleSheets(state, 'BILL', bill);
-    applyConfig();
-    clearDesk(true);
-    toast('Saved Token #' + tokenNo + ' · Synced to Sheets');
+    applyConfig(); clearDesk(true);
+    toast('Saved Token #' + tokenNo + ' · ITR Updated');
     printDirect(bill, printKind);
   };
 
@@ -478,12 +463,7 @@
     if (e.key === 'F9') { e.preventDefault(); saveClinicVisit('receipt'); }
     else if (e.key === 'F8') { e.preventDefault(); saveClinicVisit('rx'); }
   });
-
-  S.subscribeSync((newSt, src) => {
-    state = newSt; applyConfig();
-    if (src === 'admin') toast('Live Doctors / Fees / Services updated from Admin Panel');
-  });
-
+  S.subscribeSync((newSt, src) => { state = newSt; applyConfig(); if (src === 'admin') toast('Live Doctors & Fees synced from Admin'); });
   applyConfig(); setPayMode('Cash');
 })();
 </script>
