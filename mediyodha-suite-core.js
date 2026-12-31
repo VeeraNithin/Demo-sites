@@ -1,7 +1,7 @@
 /* ==========================================================================
    MEDIYODHA™ 3-Office Healthcare Software Suite — Core Engine (v4 Production)
    Live-syncs: Pharmacy + Clinic + Medical Agency + Master Admin Control
-   Zero-reinstall live config, ISO Code-128B Barcodes, Auto ITR & GST Filing
+   Zero-reinstall live config, Code-39 Barcodes, Auto ITR & GST Filing Engine
    ========================================================================== */
 
 (function (global) {
@@ -717,27 +717,69 @@
       '</div>' + ngiTinyFooter(state) + '</body></html>';
   }
 
-  function buildBarcodeSheetHtml(state, list) {
-    const s = state.store, labels = [];
+  const BARCODE_PRESETS = {
+    a4_65: {
+      id: 'a4_65', label: 'A4 65-Up (38.1×21.2mm · Oddy ST-65)',
+      pageCss: '@page{size:A4 portrait;margin:10.7mm 4.75mm}',
+      cols: 5, wMm: 38.1, hMm: 21.2, colGapMm: 2.5, rowGapMm: 0,
+      barH: 20, qrPx: 22, defaultQr: false,
+      brandFs: '5.5pt', nameFs: '6.5pt', metaFs: '5.5pt', codeFs: '6pt', pad: '1mm 1.5mm'
+    },
+    a4_40: {
+      id: 'a4_40', label: 'A4 40-Up (52.5×29.7mm · Oddy ST-40)',
+      pageCss: '@page{size:A4 portrait;margin:0}',
+      cols: 4, wMm: 52.5, hMm: 29.7, colGapMm: 0, rowGapMm: 0,
+      barH: 28, qrPx: 30, defaultQr: true,
+      brandFs: '6pt', nameFs: '7.5pt', metaFs: '6.2pt', codeFs: '6.8pt', pad: '1.5mm 2mm'
+    },
+    a4_24: {
+      id: 'a4_24', label: 'A4 24-Up (63.5×33.9mm · Oddy ST-24)',
+      pageCss: '@page{size:A4 portrait;margin:12.9mm 7.2mm}',
+      cols: 3, wMm: 63.5, hMm: 33.9, colGapMm: 2.5, rowGapMm: 0,
+      barH: 34, qrPx: 36, defaultQr: true,
+      brandFs: '6.5pt', nameFs: '8.5pt', metaFs: '7pt', codeFs: '7.5pt', pad: '1.8mm 2.5mm'
+    },
+    roll_50x25: {
+      id: 'roll_50x25', label: 'Thermal Roll 50×25mm (2×1" · 2-Up)',
+      pageCss: '@page{size:104mm 25mm;margin:0}',
+      cols: 2, wMm: 50, hMm: 25, colGapMm: 2, rowGapMm: 0,
+      barH: 24, qrPx: 26, defaultQr: true,
+      brandFs: '5.8pt', nameFs: '7pt', metaFs: '6pt', codeFs: '6.5pt', pad: '1.2mm 1.8mm'
+    },
+    roll_38x25: {
+      id: 'roll_38x25', label: 'Thermal Roll 38×25mm (1.5×1" · 2-Up)',
+      pageCss: '@page{size:80mm 25mm;margin:0}',
+      cols: 2, wMm: 38, hMm: 25, colGapMm: 2, rowGapMm: 0,
+      barH: 24, qrPx: 22, defaultQr: false,
+      brandFs: '5.5pt', nameFs: '6.5pt', metaFs: '5.5pt', codeFs: '6pt', pad: '1mm 1.4mm'
+    }
+  };
+
+  function buildBarcodeSheetHtml(state, list, presetId, opts) {
+    const s = state.store;
+    const p = BARCODE_PRESETS[presetId] || BARCODE_PRESETS.a4_40;
+    const showQr = opts && typeof opts.includeQr === 'boolean' ? opts.includeQr : p.defaultQr;
+    const labels = [];
     list.forEach(function (item) {
-      const copies = Math.max(1, Math.min(40, Number(item.copies) || 1));
+      const copies = Math.max(1, Math.min(200, Number(item.copies) || 1));
       const qrPayload = s.brandName + ' | ' + item.name + (item.salt ? ' (' + item.salt + ')' : '') +
         ' | Batch: ' + (item.batch || '-') + ' | Exp: ' + (item.expiry || '-') +
         ' | MRP: Rs.' + Number(item.mrp || 0).toFixed(2) + ' | Code: ' + item.barcode;
-      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=1&data=' + encodeURIComponent(qrPayload);
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=84x84&margin=1&data=' + encodeURIComponent(qrPayload);
       for (let c = 0; c < copies; c++) {
         labels.push('<div class="lbl">' +
-          '<div class="top"><div><div class="b">' + escapeHtml(s.brandName) + '</div>' +
+          '<div class="top"><div class="info"><div class="b">' + escapeHtml(s.brandName) + '</div>' +
           '<div class="n">' + escapeHtml(item.name) + '</div>' +
-          '<div class="m">MRP ₹' + Number(item.mrp || 0).toFixed(2) + ' · B:' + escapeHtml(item.batch || '-') + ' · E:' + escapeHtml(item.expiry || '-') + '</div></div>' +
-          '<img class="qr" src="' + qrUrl + '" alt="QR ' + escapeHtml(item.barcode) + '"></div>' +
-          '<div class="svg">' + renderBarcodeSvg(item.barcode, 46) + '</div>' +
+          '<div class="m">₹' + Number(item.mrp || 0).toFixed(2) + ' · ' + escapeHtml(item.batch || '-') + ' · ' + escapeHtml(item.expiry || '-') + '</div></div>' +
+          (showQr ? '<img class="qr" src="' + qrUrl + '" alt="QR">' : '') + '</div>' +
+          '<div class="svg">' + renderBarcodeSvg(item.barcode, p.barH) + '</div>' +
           '<div class="code">' + escapeHtml(item.barcode) + '</div></div>');
       }
     });
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>MEDIYODHA Real Barcode &amp; QR Labels</title>' +
-      '<style>@page{size:A4;margin:8mm}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}.lbl{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;page-break-inside:avoid;background:#fff}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.b{font-size:9px;font-weight:800;letter-spacing:0.05em;color:#0f766e}.n{font-size:11.5px;font-weight:800;line-height:1.25;margin:2px 0}.m{font-size:9.5px;font-weight:700;color:#334155}.qr{width:46px;height:46px;border:0.5px solid #e2e8f0;border-radius:4px;flex-shrink:0}.svg{background:#fff;padding:2px 0}.code{font-family:"Courier New",monospace;font-size:11px;font-weight:800;text-align:center;letter-spacing:0.12em;margin-top:2px}@media print{.lbl{border:0.5px solid #94a3b8}}</style></head><body>' +
-      '<div class="grid">' + labels.join('') + '</div>' + ngiTinyFooter(state) + '</body></html>';
+    const gridCss = 'display:grid;grid-template-columns:repeat(' + p.cols + ',' + p.wMm + 'mm);column-gap:' + p.colGapMm + 'mm;row-gap:' + p.rowGapMm + 'mm;justify-content:center;';
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>MEDIYODHA Labels — ' + escapeHtml(p.label) + '</title>' +
+      '<style>' + p.pageCss + '*{box-sizing:border-box;margin:0;padding:0}html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grid{' + gridCss + '}.lbl{width:' + p.wMm + 'mm;height:' + p.hMm + 'mm;padding:' + p.pad + ';border:0.25pt dashed #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;page-break-inside:avoid;break-inside:avoid;background:#fff}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1mm;min-height:0}.info{min-width:0;flex:1;overflow:hidden}.b{font-size:' + p.brandFs + ';font-weight:800;letter-spacing:0.03em;color:#0f766e;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n{font-size:' + p.nameFs + ';font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0.3mm}.m{font-size:' + p.metaFs + ';font-weight:700;color:#1e293b;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0.3mm}.qr{width:' + p.qrPx + 'px;height:' + p.qrPx + 'px;flex-shrink:0;display:block}.svg{background:#fff;width:100%;line-height:0;overflow:hidden}.svg svg{width:100%;height:' + p.barH + 'px;display:block}.code{font-family:"Courier New",monospace;font-size:' + p.codeFs + ';font-weight:800;text-align:center;letter-spacing:0.08em;line-height:1}@media print{.lbl{border:none}}</style></head><body>' +
+      '<div class="grid">' + labels.join('') + '</div></body></html>';
   }
 
   function buildITRPrintHtml(state, r) {
@@ -996,6 +1038,7 @@ function nightlyImmutableBackup() {
   const LIC_FALLBACK = '7fc2427d7324e86b';
   const LIC_DEFAULT_EXPIRY = '2027-01-15';
   const LIC_DEFAULT_OFFLINE_DAYS = 3;
+  const LIC_RAW_PRIMARY = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL1ZlZXJhTml0aGluL0RlbW8tc2l0ZXMvbWFpbi9tZWRpeW9kaGEtbGljZW5zZS5qc29u');
   const LIC_REMOTE_FALLBACK = atob('aHR0cHM6Ly92ZWVyYW5pdGhpbi5naXRodWIuaW8vRGVtby1zaXRlcy9tZWRpeW9kaGEtbGljZW5zZS5qc29u');
   let _origPrint = null;
   let _licLocked = false;
@@ -1049,11 +1092,12 @@ function nightlyImmutableBackup() {
   }
 
   async function _fetchRemoteLicense() {
-    const urls = [];
+    const ts = Date.now();
+    const urls = [LIC_RAW_PRIMARY + '?t=' + ts];
     if (global.location && /^https?:$/.test(global.location.protocol)) {
-      urls.push('./mediyodha-license.json?t=' + Date.now());
+      urls.push('./mediyodha-license.json?t=' + ts);
     }
-    urls.push(LIC_REMOTE_FALLBACK + '?t=' + Date.now());
+    urls.push(LIC_REMOTE_FALLBACK + '?t=' + ts);
     for (const url of urls) {
       try {
         const ctrl = new AbortController();
@@ -1084,6 +1128,8 @@ function nightlyImmutableBackup() {
       if (remote.status === 'paid') {
         cache.lifetimeUnlocked = true;
         cache.unlockedVia = 'remote_paid';
+      } else if (!cache.lifetimeKeyActivated) {
+        cache.lifetimeUnlocked = false;
       }
     }
     _writeLicCache(cache);
@@ -1300,9 +1346,11 @@ function nightlyImmutableBackup() {
     _licState = initial;
     if (!initial.allowed) _renderLockOverlay(initial, false);
 
-    // Live remote check + periodic 5-minute refresh
+    // Live remote check + instant 30-second Pause/Play polling + focus/online check
     checkLicense(true);
-    setInterval(() => { checkLicense(true); }, 5 * 60 * 1000);
+    setInterval(() => { checkLicense(true); }, 30 * 1000);
+    global.addEventListener('focus', () => { checkLicense(true); });
+    global.addEventListener('online', () => { checkLicense(true); });
     setInterval(() => {
       if (_licLocked && document.body && !document.getElementById('ngi-license-lock')) {
         _renderLockOverlay(_licState || initial, false);
@@ -1330,7 +1378,7 @@ function nightlyImmutableBackup() {
     STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetFactoryLedger,
     round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg, extractBarcodeCode, startLiveCameraScan,
     playBeep, attachHardwareScanner, computeBillTotals, computeITRReport, syncToGoogleSheets, flushSyncQueue, pullFromGoogleSheets, getSyncQueueCount,
-    buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE,
+    BARCODE_PRESETS, buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE,
     license: { check: checkLicense, activate: activateLicense, openModal: openLicenseModal, getStatus: () => _licState }
   };
 })(window);
