@@ -48,6 +48,9 @@
       lowStockThreshold: 25,
       expiryAlertDays: 90,
       sheetsWebhookUrl: '',
+      aiProvider: 'gemini',
+      aiApiKey: '',
+      aiModel: 'gemini-2.5-flash',
       driveBackupFolder: 'MEDIYODHA_BACKUPS / Auto Nightly 11:30 PM',
       lastBackupAt: new Date().toISOString()
     },
@@ -591,10 +594,349 @@ function nightlyImmutableBackup() {
   DriveApp.getFileById(ss.getId()).makeCopy('MEDIYODHA_BACKUP_' + stamp, root);
 }`;
 
+
+  /* === NGI LICENSE & PAYMENT PROTECTION GUARD === */
+  const LIC_STORAGE_KEY = 'mediyodha_ngi_license_v4';
+  const LIC_SALT = 'NGI::MEDIYODHA::V4::2027';
+  const LIC_SHA256 = '3249ea5dc5b8e30a098c8092092b7e3a3d80972f662f0a431215729e4c97ba6e';
+  const LIC_FALLBACK = '7fc2427d7324e86b';
+  const LIC_DEFAULT_EXPIRY = '2027-01-15';
+  const LIC_DEFAULT_OFFLINE_DAYS = 3;
+  const LIC_REMOTE_FALLBACK = atob('aHR0cHM6Ly92ZWVyYW5pdGhpbi5naXRodWIuaW8vRGVtby1zaXRlcy9tZWRpeW9kaGEtbGljZW5zZS5qc29u');
+  let _origPrint = null;
+  let _licLocked = false;
+  let _licObserver = null;
+  let _licState = null;
+
+  function _fnvPair(str) {
+    let h1 = 0x811c9dc5 >>> 0;
+    let h2 = 0x01000193 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (c + 31);
+      h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+    }
+    return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+  }
+
+  async function _verifyLifetimeKey(rawKey) {
+    const cleaned = String(rawKey || '').trim().toUpperCase();
+    if (!cleaned) return false;
+    const payload = LIC_SALT + '::' + cleaned;
+    if (_fnvPair(payload) !== LIC_FALLBACK) return false;
+    try {
+      if (global.crypto && global.crypto.subtle) {
+        const buf = new TextEncoder().encode(payload);
+        const hashBuf = await global.crypto.subtle.digest('SHA-256', buf);
+        const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return hex === LIC_SHA256;
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function _readLicCache() {
+    try {
+      const raw = localStorage.getItem(LIC_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) { return {}; }
+  }
+
+  function _writeLicCache(obj) {
+    try { localStorage.setItem(LIC_STORAGE_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function _parseDateEnd(ymd) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+    const parts = ymd.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999).getTime();
+  }
+
+  async function _fetchRemoteLicense() {
+    const urls = [];
+    if (global.location && /^https?:$/.test(global.location.protocol)) {
+      urls.push('./mediyodha-license.json?t=' + Date.now());
+    }
+    urls.push(LIC_REMOTE_FALLBACK + '?t=' + Date.now());
+    for (const url of urls) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object' && data.status) return data;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function _evaluateLicense(remote) {
+    const now = Date.now();
+    const cache = _readLicCache();
+
+    // Clock rollback detection (> 2 hours backward)
+    const maxSeen = Number(cache.maxSeenTs || 0);
+    const clockTampered = maxSeen > 0 && (now + 2 * 3600 * 1000 < maxSeen);
+    if (!clockTampered && now > maxSeen) cache.maxSeenTs = now;
+
+    if (remote) {
+      cache.remote = remote;
+      cache.lastVerifiedTs = now;
+      if (remote.status === 'paid') {
+        cache.lifetimeUnlocked = true;
+        cache.unlockedVia = 'remote_paid';
+      }
+    }
+    _writeLicCache(cache);
+
+    const cfg = Object.assign({
+      status: 'provisional',
+      expiresOn: LIC_DEFAULT_EXPIRY,
+      allowOfflineDays: LIC_DEFAULT_OFFLINE_DAYS,
+      lockTitle: 'Software License Verification Required',
+      lockMessage: 'Provisional access has paused pending final settlement with NGI. All your billing, inventory, and ITR records remain safely preserved.',
+      contactName: 'Nithin — NGI',
+      contactPhone: '+91 81878 27567',
+      contactWhatsApp: '918187827567',
+      website: 'https://ngiai.me'
+    }, cache.remote || {});
+
+    // Remote explicit suspension overrides provisional/cached state unless lifetime key was activated
+    if (cfg.status === 'suspended' && !cache.lifetimeKeyActivated) {
+      return { allowed: false, reason: 'suspended', cfg, cache };
+    }
+
+    // Permanent lifetime unlock (either remote 'paid' or verified key)
+    if (cache.lifetimeUnlocked || cfg.status === 'paid') {
+      return { allowed: true, reason: 'paid', cfg, cache };
+    }
+
+    if (clockTampered) {
+      return {
+        allowed: false,
+        reason: 'clock_tampered',
+        cfg: Object.assign({}, cfg, {
+          lockTitle: 'Device Date/Time Sync Required',
+          lockMessage: 'System clock mismatch detected. Please restore accurate date/time and reconnect to verify your MEDIYODHA™ license.'
+        }),
+        cache
+      };
+    }
+
+    // Expiry date check
+    const expTs = _parseDateEnd(cfg.expiresOn || LIC_DEFAULT_EXPIRY);
+    if (expTs && now > expTs) {
+      return { allowed: false, reason: 'expired', cfg, cache };
+    }
+
+    // Offline grace period check (prevents unplugging Wi-Fi forever to avoid remote kill-switch)
+    const lastVer = Number(cache.lastVerifiedTs || 0);
+    const maxOfflineMs = Math.max(1, Number(cfg.allowOfflineDays || LIC_DEFAULT_OFFLINE_DAYS)) * 86400000;
+    if (lastVer > 0 && !remote && (now - lastVer > maxOfflineMs)) {
+      return {
+        allowed: false,
+        reason: 'offline_expired',
+        cfg: Object.assign({}, cfg, {
+          lockTitle: 'Internet Verification Required',
+          lockMessage: 'Provisional license requires an internet check every ' + (cfg.allowOfflineDays || LIC_DEFAULT_OFFLINE_DAYS) + ' days. Connect to the internet and click Recheck, or enter your NGI Lifetime Activation Key.'
+        }),
+        cache
+      };
+    }
+
+    return { allowed: true, reason: 'provisional', cfg, cache };
+  }
+
+  function _removeLockOverlay() {
+    _licLocked = false;
+    if (_licObserver) { _licObserver.disconnect(); _licObserver = null; }
+    if (_origPrint) { global.print = _origPrint; _origPrint = null; }
+    const el = document.getElementById('ngi-license-lock');
+    if (el) el.remove();
+  }
+
+  function _renderLockOverlay(evalRes, isModalOnly) {
+    if (!document.body) return;
+    const existing = document.getElementById('ngi-license-lock');
+    if (existing) existing.remove();
+
+    const cfg = evalRes.cfg;
+    const isLocked = !evalRes.allowed && !isModalOnly;
+    _licLocked = isLocked;
+
+    if (isLocked && !_origPrint) {
+      _origPrint = global.print;
+      global.print = function () { return false; };
+    }
+
+    const wrap = document.createElement('div');
+    wrap.id = 'ngi-license-lock';
+    wrap.setAttribute('style',
+      'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);' +
+      'display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;'
+    );
+
+    const waText = encodeURIComponent('Hello Nithin (NGI), please help unlock our MEDIYODHA 3-Office Software license.');
+    const waLink = 'https://wa.me/' + String(cfg.contactWhatsApp || '918187827567').replace(/\D/g, '') + '?text=' + waText;
+    const statusLabel = evalRes.reason === 'paid'
+      ? '<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">LIFETIME LICENSE ACTIVE</span>'
+      : evalRes.allowed
+        ? '<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">PROVISIONAL · VALID TILL ' + escapeHtml(cfg.expiresOn || LIC_DEFAULT_EXPIRY) + '</span>'
+        : '<span style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">ACCESS PAUSED · PAYMENT VERIFICATION PENDING</span>';
+
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:460px;background:#ffffff;border-radius:18px;box-shadow:0 25px 60px rgba(0,0,0,0.45);overflow:hidden;border:1px solid #e2e8f0;color:#0f172a">' +
+        '<div style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:20px 24px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+          '<div>' +
+            '<div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#38bdf8;font-weight:700">MEDIYODHA™ 3-Office Suite</div>' +
+            '<div style="font-size:18px;font-weight:800;margin-top:2px">' + escapeHtml(isModalOnly ? 'Software License Status' : cfg.lockTitle) + '</div>' +
+          '</div>' +
+          (isModalOnly ? '<button id="ngi-lic-close" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700">✕</button>' : '') +
+        '</div>' +
+        '<div style="padding:22px 24px">' +
+          '<div style="margin-bottom:14px">' + statusLabel + '</div>' +
+          '<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#334155">' + escapeHtml(
+            evalRes.reason === 'paid'
+              ? 'This installation is permanently licensed for Mediyodha Health Care Pvt. Ltd. with lifetime offline & online access.'
+              : cfg.lockMessage
+          ) + '</p>' +
+          '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#1e293b">' +
+            '<div style="font-weight:700;margin-bottom:4px">Support &amp; Settlement Desk</div>' +
+            '<div>' + escapeHtml(cfg.contactName) + ' · <strong>' + escapeHtml(cfg.contactPhone) + '</strong></div>' +
+            '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+              '<a href="' + waLink + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:#16a34a;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12.5px">WhatsApp NGI</a>' +
+              '<button id="ngi-lic-recheck" style="background:#0f172a;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12.5px;cursor:pointer">Recheck License</button>' +
+            '</div>' +
+          '</div>' +
+          (evalRes.reason !== 'paid'
+            ? '<div style="border-top:1px solid #e2e8f0;padding-top:14px">' +
+                '<label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">Enter NGI Lifetime Activation Key</label>' +
+                '<div style="display:flex;gap:8px">' +
+                  '<input id="ngi-lic-key" type="text" placeholder="NGI-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:ui-monospace,monospace;text-transform:uppercase" />' +
+                  '<button id="ngi-lic-activate" style="background:#0284c7;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer">Unlock</button>' +
+                '</div>' +
+                '<div id="ngi-lic-msg" style="margin-top:8px;font-size:12px;min-height:16px;color:#dc2626;font-weight:600"></div>' +
+              '</div>'
+            : '') +
+          '<div style="margin-top:12px;text-align:center;font-size:11px;color:#94a3b8">All saved bills, stock &amp; ITR data remain 100% intact · ngiai.me</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+
+    const closeBtn = document.getElementById('ngi-lic-close');
+    if (closeBtn) closeBtn.onclick = () => wrap.remove();
+
+    const recheckBtn = document.getElementById('ngi-lic-recheck');
+    if (recheckBtn) recheckBtn.onclick = async () => {
+      recheckBtn.textContent = 'Checking...';
+      recheckBtn.disabled = true;
+      const res = await checkLicense(true);
+      if (res.allowed) {
+        _removeLockOverlay();
+      } else {
+        recheckBtn.textContent = 'Recheck License';
+        recheckBtn.disabled = false;
+        const msg = document.getElementById('ngi-lic-msg');
+        if (msg) msg.textContent = 'License is still paused. Contact NGI once payment is completed.';
+      }
+    };
+
+    const actBtn = document.getElementById('ngi-lic-activate');
+    if (actBtn) actBtn.onclick = async () => {
+      const inp = document.getElementById('ngi-lic-key');
+      const msg = document.getElementById('ngi-lic-msg');
+      const ok = await activateLicense(inp ? inp.value : '');
+      if (ok) {
+        if (msg) { msg.style.color = '#16a34a'; msg.textContent = 'Lifetime license activated! Unlocking...'; }
+        setTimeout(() => _removeLockOverlay(), 450);
+      } else {
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Invalid activation key. Please contact NGI (+91 81878 27567).'; }
+      }
+    };
+
+    if (isLocked && !_licObserver && global.MutationObserver) {
+      _licObserver = new MutationObserver(() => {
+        if (_licLocked && !document.getElementById('ngi-license-lock')) {
+          _renderLockOverlay(_licState || evalRes, false);
+        }
+      });
+      _licObserver.observe(document.body, { childList: true });
+    }
+  }
+
+  async function checkLicense(forceRemote) {
+    const remote = await _fetchRemoteLicense();
+    const res = _evaluateLicense(remote);
+    _licState = res;
+    if (!res.allowed) {
+      _renderLockOverlay(res, false);
+    } else if (_licLocked) {
+      _removeLockOverlay();
+    }
+    return res;
+  }
+
+  async function activateLicense(key) {
+    const valid = await _verifyLifetimeKey(key);
+    if (!valid) return false;
+    const cache = _readLicCache();
+    cache.lifetimeUnlocked = true;
+    cache.lifetimeKeyActivated = true;
+    cache.unlockedVia = 'activation_key';
+    cache.unlockedAt = new Date().toISOString();
+    _writeLicCache(cache);
+    _licState = _evaluateLicense(null);
+    return true;
+  }
+
+  function openLicenseModal() {
+    const res = _licState || _evaluateLicense(null);
+    _renderLockOverlay(res, res.allowed);
+  }
+
+  function _initLicenseGuard() {
+    // Fast immediate local check before remote response
+    const initial = _evaluateLicense(null);
+    _licState = initial;
+    if (!initial.allowed) _renderLockOverlay(initial, false);
+
+    // Live remote check + periodic 5-minute refresh
+    checkLicense(true);
+    setInterval(() => { checkLicense(true); }, 5 * 60 * 1000);
+    setInterval(() => {
+      if (_licLocked && document.body && !document.getElementById('ngi-license-lock')) {
+        _renderLockOverlay(_licState || initial, false);
+      }
+    }, 2000);
+
+    // Owner shortcut: Ctrl + Shift + L to view status or enter Lifetime Activation Key
+    global.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+        e.preventDefault();
+        openLicenseModal();
+      }
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', _initLicenseGuard);
+    } else {
+      _initLicenseGuard();
+    }
+  }
+
   global.MediyodhaSuite = {
     STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetFactoryLedger,
     round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg,
     playBeep, attachHardwareScanner, computeBillTotals, computeITRReport, syncToGoogleSheets,
-    buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE
+    buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE,
+    license: { check: checkLicense, activate: activateLicense, openModal: openLicenseModal, getStatus: () => _licState }
   };
 })(window);

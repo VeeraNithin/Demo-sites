@@ -1,0 +1,14 @@
+{
+  "client": "Mediyodha Health Care Pvt. Ltd.",
+  "product": "MEDIYODHA 3-Office Healthcare Suite",
+  "status": "provisional",
+  "expiresOn": "2027-01-15",
+  "allowOfflineDays": 3,
+  "lockTitle": "Software License Verification Required",
+  "lockMessage": "Provisional access has paused pending final settlement with NGI. All your billing, inventory, and ITR records remain safely preserved.",
+  "contactName": "Nithin — NGI",
+  "contactPhone": "+91 81878 27567",
+  "contactWhatsApp": "918187827567",
+  "website": "https://ngiai.me",
+  "updatedAt": "2026-12-31"
+}
