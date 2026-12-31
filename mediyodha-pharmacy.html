@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>MEDIYODHA™ — Office 1: Pharmacy Retail POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mediyodha-suite-core.js?v=3"></script>
+<style>
+  :root {
+    color-scheme: light; --bg: #f3f6f5; --surface: #fff; --surface-soft: #f8faf9;
+    --border: rgba(15,23,42,0.09); --border-strong: rgba(15,23,42,0.16);
+    --ink: #0f172a; --muted: #64748b; --brand: #0f766e; --brand-dark: #0b5d57;
+    --brand-soft: #ccfbf1; --brand-tint: #f0fdfa; --amber-soft: #fef3c7;
+    --danger: #e11d48; --danger-soft: #ffe4e6;
+    --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04);
+    --shadow-pop: 0 4px 12px rgba(15,23,42,0.08), 0 16px 36px rgba(15,23,42,0.12);
+    --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif; --font-mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100vh; width: 100vw; overflow: hidden; font-family: var(--font-ui); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+  input, select, button { font-family: inherit; touch-action: manipulation; }
+  input, select { user-select: text; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  .topbar { height: 56px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 10px; z-index: 30; }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#0f766e,#14b8a6); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--brand); font-weight: 700; }
+  .nav-tabs { display: flex; align-items: center; gap: 4px; }
+  .nav-tab { border: none; background: transparent; padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .nav-tab:hover { background: var(--bg); color: var(--ink); }
+  .nav-tab.active { background: var(--brand-tint); color: var(--brand); font-weight: 700; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; transition: transform 180ms; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+  .cashier-sel { border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; }
+  .top-link { text-decoration: none; background: #0f172a; color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .top-link.ghost { background: #eef2f1; color: var(--ink); }
+
+  .workspace { flex: 1; min-height: 0; overflow: hidden; }
+  .view-pane { height: 100%; width: 100%; display: none; overflow: hidden; }
+  .view-pane.active { display: flex; }
+  .pos-grid { display: grid; grid-template-columns: 1fr 376px; width: 100%; height: 100%; overflow: hidden; }
+  .pos-left { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 10px; overflow: hidden; }
+
+  .edit-banner { display: none; align-items: center; justify-content: space-between; background: var(--amber-soft); border: 1px solid #fcd34d; color: #92400e; padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+  .edit-banner.show { display: flex; }
+
+  .search-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; flex-shrink: 0; position: relative; box-shadow: var(--shadow-card); }
+  .search-row { display: flex; align-items: center; gap: 8px; }
+  .search-input-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+  .search-input { width: 100%; height: 42px; border: 1.5px solid var(--border-strong); border-radius: 10px; padding: 0 58px 0 38px; font-size: 14px; font-weight: 500; background: var(--surface-soft); }
+  .search-input:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(15,118,110,0.12); outline: none; }
+  .kbd-hint { position: absolute; right: 10px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--muted); background: #eef2f1; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; pointer-events: none; }
+  .scan-btn { height: 42px; padding: 0 13px; border: 1.5px solid var(--brand); background: var(--brand-tint); color: var(--brand); border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .scan-btn:hover { background: var(--brand-soft); }
+  .search-dropdown { position: absolute; top: 46px; left: 0; right: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-pop); max-height: 290px; overflow-y: auto; z-index: 50; display: none; }
+  .search-dropdown.open { display: block; }
+  .dd-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 9px 13px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .dd-item:hover, .dd-item.selected { background: var(--brand-tint); }
+  .dd-name { font-size: 13.5px; font-weight: 700; }
+  .dd-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .dd-stock { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #ecfdf5; color: #047857; }
+  .dd-stock.low { background: var(--amber-soft); color: #b45309; }
+  .dd-price { font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; color: var(--brand); text-align: right; }
+
+  .fav-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+  .fav-bar::-webkit-scrollbar { display: none; }
+  .fav-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; flex-shrink: 0; }
+  .fav-chip { border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--ink); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .fav-chip:hover { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+
+  .cart-card { flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-card); }
+  .cart-head { padding: 9px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface-soft); flex-shrink: 0; }
+  .cart-title { font-size: 13px; font-weight: 800; }
+  .rule-chip { font-size: 11px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; }
+  .mini-btn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .mini-btn:hover { background: var(--bg); }
+  .mini-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: #fda4af; }
+  .cart-body { flex: 1; min-height: 0; overflow-y: auto; }
+  table.pos-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.pos-table thead th { position: sticky; top: 0; background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); z-index: 2; }
+  table.pos-table tbody td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .item-name { font-weight: 700; font-size: 13px; }
+  .item-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-top: 1px; }
+  .qty-ctrl { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 7px; overflow: hidden; background: #fff; }
+  .qty-btn { width: 26px; height: 28px; border: none; background: #f8fafc; font-weight: 800; cursor: pointer; }
+  .qty-btn:hover { background: var(--brand-soft); color: var(--brand); }
+  .inline-num { width: 42px; height: 28px; border: none; text-align: center; font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; outline: none; }
+  .cell-input { width: 66px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-align: right; background: #fff; }
+  .cell-input.sm { width: 50px; }
+  .cell-input:disabled { background: #f1f5f9; color: var(--muted); }
+  .line-amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; text-align: right; }
+  .del-btn { border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; width: 28px; height: 28px; border-radius: 6px; }
+  .del-btn:hover { background: var(--danger-soft); color: var(--danger); }
+  .empty-cart { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 24px; gap: 8px; }
+
+  .checkout-dock { background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; gap: 8px; overflow: hidden; }
+  .dock-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; }
+  .dock-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dock-input, .dock-select { width: 100%; height: 33px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 9px; font-size: 12.5px; font-weight: 500; background: #fff; }
+  .tax-pills { display: inline-flex; background: #e2e8f0; border-radius: 6px; padding: 2px; gap: 2px; }
+  .tax-pill { border: none; background: transparent; padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: 4px; cursor: pointer; color: #475569; }
+  .tax-pill.active { background: #fff; color: var(--brand); }
+  .summary-rows { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .sum-line { display: flex; justify-content: space-between; color: #475569; font-weight: 500; }
+  .sum-line span:last-child { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+  .sum-line.disc span:last-child { color: #059669; }
+  .grand-box { margin-top: 7px; padding-top: 7px; border-top: 1.5px dashed var(--border-strong); display: flex; justify-content: space-between; align-items: baseline; }
+  .grand-val { font-family: var(--font-mono); font-size: 25px; font-weight: 800; color: var(--brand); }
+  .pay-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 7px; }
+  .pay-btn { border: 1.5px solid var(--border-strong); background: #fff; padding: 6px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .pay-btn.active { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+  .cash-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .change-val { font-family: var(--font-mono); font-weight: 800; color: #059669; font-size: 13.5px; }
+  .btn-primary { height: 42px; border: none; border-radius: 10px; background: linear-gradient(135deg,#0f766e,#0d9488); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 12px rgba(15,118,110,0.25); }
+  .cta-subrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .btn-sec { height: 34px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-wa { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+
+  .full-pane { flex: 1; display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; min-height: 0; overflow: hidden; }
+  .pane-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; flex-shrink: 0; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+  .badge-warn { background: var(--amber-soft); color: #b45309; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 14px; width: 520px; max-width: 96vw; overflow: hidden; box-shadow: var(--shadow-pop); }
+  .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface-soft); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px); background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 180ms; z-index: 200; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-title" id="brandTitle">MEDIYODHA™</div>
+        <div class="brand-sub">OFFICE 1 · PHARMACY RETAIL POS</div>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" id="tabPos" onclick="switchView('pos')">Counter POS</button>
+      <button class="nav-tab" id="tabBills" onclick="switchView('bills')">Pharmacy Bills (<span id="billCountBadge" class="num">0</span>)</button>
+      <button class="nav-tab" id="tabStock" onclick="switchView('stock')">Live Stock &amp; Barcodes</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="sync-pill" id="syncBadge"><span class="sync-dot"></span>USB Scanner + Admin Live</div>
+      <select class="cashier-sel" id="cashierSelect" onchange="changeCashier(this.value)"></select>
+      <a class="top-link ghost" href="mediyodha-suite.html">All 3 Offices</a>
+      <a class="top-link" href="mediyodha-admin.html" target="_blank" rel="noopener">Admin Panel ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="view-pane active" id="viewPos">
+      <div class="pos-grid">
+        <div class="pos-left">
+          <div class="edit-banner" id="editBanner">
+            <span id="editBannerText">Editing Saved Invoice</span>
+            <button class="mini-btn" onclick="cancelEditMode()">Cancel Edit</button>
+          </div>
+          <div class="search-card">
+            <div class="search-row">
+              <div class="search-input-wrap">
+                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="search-input" id="medSearchInput" placeholder="Scan barcode (e.g. MY8901001) or search medicine, salt, batch, rack…" autocomplete="off">
+                <span class="kbd-hint">F1</span>
+                <div class="search-dropdown" id="searchDropdown"></div>
+              </div>
+              <button class="scan-btn" onclick="openCameraScanner()" title="Scan barcode using webcam or phone camera">📷 Scan Barcode</button>
+            </div>
+            <div class="fav-bar" id="favChips"></div>
+          </div>
+
+          <div class="cart-card">
+            <div class="cart-head">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="cart-title" id="cartHeaderTitle">Bill Items (0)</span>
+                <span class="rule-chip" id="ruleHint">Max Disc: 15%</span>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="mini-btn" onclick="holdCurrentBill()">Hold Bill</button>
+                <button class="mini-btn" id="btnResumeHeld" onclick="resumeHeldBill()" style="display:none">Resume</button>
+                <button class="mini-btn danger" onclick="clearCart()">Clear (Esc)</button>
+              </div>
+            </div>
+            <div class="cart-body" id="cartBody"></div>
+          </div>
+        </div>
+
+        <aside class="checkout-dock">
+          <div class="dock-box">
+            <div class="dock-label"><span>Patient &amp; Live Offer</span><span id="offerBadge" style="color:var(--brand)"></span></div>
+            <div class="field-grid">
+              <input class="dock-input" id="custName" placeholder="Patient Name…">
+              <input class="dock-input" id="custPhone" inputmode="tel" placeholder="Mobile (WhatsApp)…">
+            </div>
+            <div class="field-grid" style="margin-top:6px">
+              <input class="dock-input" id="docName" placeholder="Doctor Name…">
+              <select class="dock-select" id="offerSelect" onchange="applySelectedOffer(this.value)"></select>
+            </div>
+          </div>
+
+          <div class="dock-box">
+            <div class="dock-label">
+              <span>Bill Summary</span>
+              <div class="tax-pills" title="Choose paper size before selecting printer">
+                <button class="tax-pill active" id="dockFmtThermal" onclick="setFmt('thermal')">80mm</button>
+                <button class="tax-pill" id="dockFmtA4" onclick="setFmt('a4')">A4</button>
+              </div>
+            </div>
+            <div class="summary-rows">
+              <div class="sum-line"><span>Subtotal (MRP Incl. GST)</span><span id="sumSub">₹0.00</span></div>
+              <div class="sum-line disc"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
+              <div class="sum-line"><span>Taxable Value</span><span id="sumTaxable">₹0.00</span></div>
+              <div class="sum-line"><span>CGST + SGST</span><span id="sumGstVal">₹0.00</span></div>
+              <div class="sum-line"><span>Round Off</span><span id="sumRound">₹0.00</span></div>
+            </div>
+            <div class="grand-box">
+              <span style="font-size:13px;font-weight:800">GRAND TOTAL</span>
+              <span class="grand-val" id="sumGrand">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="dock-box">
+            <div class="dock-label"><span>Payment Mode</span><span id="upiIdDisplay" class="num" style="color:var(--brand)"></span></div>
+            <div class="pay-modes">
+              <button class="pay-btn active" id="payCash" onclick="setPayMode('Cash')">Cash</button>
+              <button class="pay-btn" id="payUPI" onclick="setPayMode('UPI')">UPI</button>
+              <button class="pay-btn" id="payCard" onclick="setPayMode('Card')">Card</button>
+            </div>
+            <div class="cash-row" id="cashCalcBox">
+              <input class="dock-input" id="cashGiven" type="number" placeholder="Cash received ₹…" oninput="updateChange()" style="width:56%">
+              <div style="text-align:right">
+                <div style="font-size:10px;color:var(--muted);font-weight:700">CHANGE</div>
+                <div class="change-val" id="cashChange">₹0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="btn-primary" onclick="finalizeBill(true)">Save &amp; Print Bill (F9)</button>
+            <div class="cta-subrow">
+              <button class="btn-sec" onclick="finalizeBill(false)">Save Bill</button>
+              <button class="btn-sec btn-wa" onclick="shareWhatsApp()">WhatsApp Bill</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view-pane" id="viewBills">
+      <div class="full-pane">
+        <div class="pane-toolbar">
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong style="font-size:14px">Pharmacy Bills &amp; Quick Edit</strong>
+            <input class="dock-input" id="billSearchInput" placeholder="Search invoice #, patient, phone…" oninput="renderBillsTable()" style="width:260px">
+          </div>
+          <div class="num" style="font-size:12px;color:var(--muted);font-weight:600" id="billsSummaryLine"></div>
+        </div>
+        <div class="cart-card"><div class="cart-body" id="billsTableWrap"></div></div>
+      </div>
+    </section>
+
+    <section class="view-pane" id="viewStock">
+      <div class="full-pane">
+        <div class="pane-toolbar">
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong style="font-size:14px">Live Pharmacy Stock &amp; Barcodes</strong>
+            <input class="dock-input" id="stockSearchInput" placeholder="Filter by barcode, medicine, salt, rack…" oninput="renderStockTable()" style="width:300px">
+          </div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600">Auto-deducts on every bill · Managed live from Admin Panel</div>
+        </div>
+        <div class="cart-card"><div class="cart-body" id="stockTableWrap"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<iframe id="silentPrintFrame" aria-hidden="true" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"></iframe>
+
+<!-- CAMERA / MANUAL BARCODE SCANNER MODAL -->
+<div class="modal-bg" id="scanModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>📷 Barcode / QR Scanner</strong>
+      <button class="mini-btn" onclick="closeCameraScanner()">Close</button>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <video id="scanVideo" autoplay playsinline style="width:100%;height:240px;background:#0f172a;border-radius:10px;object-fit:cover"></video>
+      <div id="scanStatus" style="font-size:12px;color:var(--muted);text-align:center">Point camera at medicine barcode (or type/test a code below)</div>
+      <div style="display:flex;gap:8px">
+        <input class="dock-input" id="manualBarcodeInput" placeholder="Test scan barcode (e.g. MY8901001)…" onkeydown="if(event.key==='Enter') testBarcodeScan()">
+        <button class="mini-btn" style="background:var(--brand);color:#fff;border-color:var(--brand);padding:0 14px" onclick="testBarcodeScan()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  const S = window.MediyodhaSuite;
+  let state = S.loadState();
+  let payMode = 'Cash', cart = [], heldBills = [], editingBillId = null;
+  let ddIndex = -1, ddMatches = [], activeOffer = null;
+  let printFmt = state.rules.defaultPrintFormat || 'thermal', isPrinting = false;
+  let camStream = null, scanTimer = null;
+
+  function toast(m) {
+    const el = document.getElementById('toast');
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  window.setFmt = function (f) {
+    printFmt = f;
+    document.getElementById('dockFmtThermal').classList.toggle('active', f === 'thermal');
+    document.getElementById('dockFmtA4').classList.toggle('active', f === 'a4');
+  };
+
+  function applyConfig() {
+    document.getElementById('brandTitle').textContent = state.store.brandName;
+    document.getElementById('upiIdDisplay').textContent = 'UPI: ' + state.store.upiId;
+    const phBills = state.bills.filter(b => b.office === 'pharmacy');
+    document.getElementById('billCountBadge').textContent = phBills.length;
+    document.getElementById('ruleHint').textContent = 'Max Disc: ' + state.rules.maxCashierDiscount + '% · ' + (state.rules.allowRateEdit ? 'Rate Edit ON' : 'Rate Locked');
+
+    document.getElementById('cashierSelect').innerHTML = state.cashiers.filter(c => c.active).map(c =>
+      '<option value="' + c.id + '"' + (c.id === state.activeCashierId ? ' selected' : '') + '>' + S.escapeHtml(c.name) + '</option>'
+    ).join('');
+
+    const offers = state.offers.filter(o => o.active && (o.scope === 'pharmacy' || o.scope === 'all'));
+    const oSel = document.getElementById('offerSelect');
+    const prevO = oSel.value;
+    oSel.innerHTML = '<option value="">No Offer (' + state.rules.defaultRetailDiscount + '% Def)</option>' +
+      offers.map(o => '<option value="' + o.id + '">' + S.escapeHtml(o.name) + ' (' + o.discPct + '%)</option>').join('');
+    if (prevO) oSel.value = prevO;
+
+    const favs = state.medicines.filter(m => m.fav).slice(0, 8);
+    document.getElementById('favChips').innerHTML = '<span class="fav-label">Quick Add:</span>' +
+      favs.map(m => '<button class="fav-chip" onclick="addMed(\'' + m.id + '\')">+ ' + S.escapeHtml(m.name.split(' ').slice(0,2).join(' ')) + '</button>').join('');
+
+    renderCart(); renderBillsTable(); renderStockTable();
+  }
+
+  window.changeCashier = function (id) { state.activeCashierId = id; S.saveState(state, 'pharmacy'); };
+  window.switchView = function (v) {
+    ['pos','bills','stock'].forEach(k => {
+      document.getElementById('view' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
+      document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
+    });
+    if (v === 'bills') renderBillsTable();
+    if (v === 'stock') renderStockTable();
+  };
+
+  window.applySelectedOffer = function (oid) {
+    activeOffer = state.offers.find(o => o.id === oid) || null;
+    const disc = activeOffer ? Math.min(state.rules.maxCashierDiscount, activeOffer.discPct) : state.rules.defaultRetailDiscount;
+    document.getElementById('offerBadge').textContent = activeOffer ? ('Offer: ' + disc + '%') : '';
+    cart.forEach(it => { it.discPct = disc; });
+    renderCart();
+    if (activeOffer) toast('Applied ' + activeOffer.name);
+  };
+
+  window.setPayMode = function (p) {
+    payMode = p;
+    ['Cash','UPI','Card'].forEach(k => document.getElementById('pay' + k).classList.toggle('active', k === p));
+    document.getElementById('cashCalcBox').style.display = p === 'Cash' ? 'flex' : 'none';
+  };
+
+  const searchInput = document.getElementById('medSearchInput');
+  const dropdown = document.getElementById('searchDropdown');
+
+  function handleBarcodeHit(code) {
+    const clean = String(code || '').trim().toLowerCase();
+    if (!clean) return false;
+    const med = state.medicines.find(m => (m.barcode || '').toLowerCase() === clean || (m.batch || '').toLowerCase() === clean);
+    if (med) {
+      addMed(med.id);
+      S.playBeep(true);
+      toast('Scanned: ' + med.name + ' (' + med.barcode + ')');
+      return true;
+    }
+    S.playBeep(false);
+    toast('Barcode "' + code + '" not found in inventory');
+    return false;
+  }
+
+  S.attachHardwareScanner(handleBarcodeHit);
+
+  function renderDropdown(q) {
+    const query = (q || '').trim().toLowerCase();
+    if (!query) { dropdown.classList.remove('open'); ddMatches = []; ddIndex = -1; return; }
+    ddMatches = state.medicines.filter(m =>
+      m.name.toLowerCase().includes(query) || m.salt.toLowerCase().includes(query) ||
+      (m.barcode || '').toLowerCase().includes(query) || m.batch.toLowerCase().includes(query) || m.rack.toLowerCase().includes(query)
+    ).slice(0, 8);
+    if (!ddMatches.length) {
+      dropdown.innerHTML = '<div style="padding:12px;font-size:12.5px;color:var(--muted)">No medicine found. Scan purchase receipt or add in Admin Panel.</div>';
+      dropdown.classList.add('open'); ddIndex = -1; return;
+    }
+    ddIndex = 0; paintDropdown();
+  }
+
+  function paintDropdown() {
+    dropdown.innerHTML = ddMatches.map((m, i) =>
+      '<div class="dd-item' + (i === ddIndex ? ' selected' : '') + '" onmousedown="addMed(\'' + m.id + '\')">' +
+      '<div><div class="dd-name">' + S.escapeHtml(m.name) + ' <span style="font-weight:500;color:var(--muted);font-size:11px">(' + S.escapeHtml(m.pack) + ')</span></div>' +
+      '<div class="dd-meta">' + S.escapeHtml(m.barcode) + ' · ' + S.escapeHtml(m.salt) + ' · Rack ' + S.escapeHtml(m.rack) + ' · Exp:' + S.escapeHtml(m.expiry) + '</div></div>' +
+      '<span class="dd-stock' + (m.stock <= state.rules.lowStockThreshold ? ' low' : '') + '">Stk: ' + m.stock + '</span>' +
+      '<div class="dd-price">₹' + m.mrp.toFixed(2) + '</div></div>'
+    ).join('');
+    dropdown.classList.add('open');
+  }
+
+  searchInput.addEventListener('input', function () { renderDropdown(this.value); });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+      e.preventDefault();
+      if (ddMatches.length) { addMed(ddMatches[ddIndex >= 0 ? ddIndex : 0].id); return; }
+      handleBarcodeHit(this.value.trim()); this.value = ''; return;
+    }
+    if (!ddMatches.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); ddIndex = (ddIndex + 1) % ddMatches.length; paintDropdown(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); ddIndex = (ddIndex - 1 + ddMatches.length) % ddMatches.length; paintDropdown(); }
+    else if (e.key === 'Escape') { dropdown.classList.remove('open'); }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.search-input-wrap')) dropdown.classList.remove('open'); });
+
+  window.addMed = function (medId) {
+    const m = state.medicines.find(x => x.id === medId);
+    if (!m) return;
+    if (m.stock <= 0) { S.playBeep(false); toast(m.name + ' is OUT OF STOCK!'); return; }
+    const ex = cart.find(c => c.medId === medId);
+    if (ex) { ex.qty += 1; }
+    else {
+      const disc = activeOffer ? Math.min(state.rules.maxCashierDiscount, activeOffer.discPct) : state.rules.defaultRetailDiscount;
+      cart.push({ medId: m.id, name: m.name, hsn: m.hsn, batch: m.batch, expiry: m.expiry, qty: 1, freeQty: 0, rate: m.mrp, discPct: disc, gst: m.gst });
+    }
+    searchInput.value = ''; dropdown.classList.remove('open'); switchView('pos'); renderCart();
+  };
+
+  window.stepQty = function (i, d) { if (cart[i]) { cart[i].qty = Math.max(1, cart[i].qty + d); renderCart(); } };
+  window.removeItem = function (i) { cart.splice(i, 1); renderCart(); };
+  window.updateItem = function (i, f, v) {
+    const it = cart[i]; if (!it) return;
+    let n = Number(v); if (isNaN(n) || n < 0) n = 0;
+    if (f === 'qty') it.qty = Math.max(1, Math.round(n));
+    else if (f === 'rate') { if (!state.rules.allowRateEdit) { toast('Rate locked by Admin'); renderCart(); return; } it.rate = n; }
+    else if (f === 'discPct') { if (n > state.rules.maxCashierDiscount) { toast('Max discount cap is ' + state.rules.maxCashierDiscount + '%'); n = state.rules.maxCashierDiscount; } it.discPct = n; }
+    renderCart();
+  };
+
+  function renderCart() {
+    const body = document.getElementById('cartBody');
+    document.getElementById('cartHeaderTitle').textContent = 'Bill Items (' + cart.length + ')';
+    if (!cart.length) {
+      body.innerHTML = '<div class="empty-cart"><div style="font-size:15px;font-weight:800;color:var(--ink)">Ready for Pharmacy Billing</div><div style="font-size:12.5px">Scan a medicine barcode (USB gun or Camera) or type above to start instantly.</div></div>';
+      renderTotals(); return;
+    }
+    const calc = S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
+    const rd = state.rules.allowRateEdit ? '' : ' disabled';
+    body.innerHTML = '<table class="pos-table"><thead><tr><th>Medicine / Batch</th><th style="width:110px">Qty</th><th style="width:82px;text-align:right">MRP ₹</th><th style="width:66px;text-align:right">Disc %</th><th style="width:52px;text-align:right">GST</th><th style="width:90px;text-align:right">Amount</th><th style="width:34px"></th></tr></thead><tbody>' +
+      calc.items.map((it, idx) =>
+        '<tr><td><div class="item-name">' + S.escapeHtml(it.name) + '</div><div class="item-sub">B:' + S.escapeHtml(it.batch) + ' · Exp:' + S.escapeHtml(it.expiry) + '</div></td>' +
+        '<td><div class="qty-ctrl"><button class="qty-btn" onclick="stepQty(' + idx + ',-1)">−</button><input class="inline-num" type="number" min="1" value="' + it.qty + '" onchange="updateItem(' + idx + ',\'qty\',this.value)"><button class="qty-btn" onclick="stepQty(' + idx + ',1)">+</button></div></td>' +
+        '<td style="text-align:right"><input class="cell-input" type="number" step="0.05" value="' + it.rate.toFixed(2) + '"' + rd + ' onchange="updateItem(' + idx + ',\'rate\',this.value)"></td>' +
+        '<td style="text-align:right"><input class="cell-input sm" type="number" step="0.5" value="' + it.discPct + '" onchange="updateItem(' + idx + ',\'discPct\',this.value)"></td>' +
+        '<td style="text-align:right" class="num">' + it.gst + '%</td>' +
+        '<td class="line-amt">₹' + it.lineTotal.toFixed(2) + '</td>' +
+        '<td><button class="del-btn" onclick="removeItem(' + idx + ')">×</button></td></tr>'
+      ).join('') + '</tbody></table>';
+    renderTotals(calc);
+  }
+
+  function renderTotals(pre) {
+    const c = pre || S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
+    document.getElementById('sumSub').textContent = S.fmtINR(c.subtotal);
+    document.getElementById('sumDisc').textContent = '-' + S.fmtINR(c.discountTotal);
+    document.getElementById('sumTaxable').textContent = S.fmtINR(c.taxableTotal);
+    document.getElementById('sumGstVal').textContent = S.fmtINR(c.cgst) + ' + ' + S.fmtINR(c.sgst);
+    document.getElementById('sumRound').textContent = (c.roundOff >= 0 ? '+' : '') + c.roundOff.toFixed(2);
+    document.getElementById('sumGrand').textContent = S.fmtINR(c.grandTotal);
+    updateChange(c.grandTotal);
+  }
+
+  window.updateChange = function (g) {
+    const grand = g != null ? g : S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff).grandTotal;
+    const given = Number(document.getElementById('cashGiven').value) || 0;
+    document.getElementById('cashChange').textContent = S.fmtINR(given > 0 ? Math.max(0, given - grand) : 0);
+  };
+
+  window.holdCurrentBill = function () {
+    if (!cart.length) return;
+    heldBills.push({ cart: JSON.parse(JSON.stringify(cart)), custName: document.getElementById('custName').value, custPhone: document.getElementById('custPhone').value });
+    clearCart(true);
+    const btn = document.getElementById('btnResumeHeld'); btn.style.display = 'inline-block'; btn.textContent = 'Resume (' + heldBills.length + ')';
+    toast('Bill put on hold');
+  };
+  window.resumeHeldBill = function () {
+    if (!heldBills.length) return;
+    const b = heldBills.pop(); cart = b.cart;
+    document.getElementById('custName').value = b.custName || ''; document.getElementById('custPhone').value = b.custPhone || '';
+    const btn = document.getElementById('btnResumeHeld'); btn.style.display = heldBills.length ? 'inline-block' : 'none'; btn.textContent = 'Resume (' + heldBills.length + ')';
+    renderCart();
+  };
+  window.clearCart = function (silent) {
+    cart = []; editingBillId = null; document.getElementById('editBanner').classList.remove('show');
+    document.getElementById('custName').value = ''; document.getElementById('custPhone').value = '';
+    document.getElementById('docName').value = ''; document.getElementById('cashGiven').value = '';
+    renderCart(); if (!silent) toast('Cleared counter');
+  };
+  window.cancelEditMode = function () { clearCart(true); toast('Exited edit mode'); };
+
+  function printDirect(bill) {
+    if (isPrinting) return;
+    isPrinting = true;
+    const f = document.getElementById('silentPrintFrame');
+    const release = () => { isPrinting = false; f.onload = null; };
+    f.onload = function () {
+      f.onload = null;
+      try {
+        f.contentWindow.onafterprint = () => { release(); searchInput.focus(); };
+        f.contentWindow.focus();
+        f.contentWindow.print();
+        setTimeout(release, 1800);
+      } catch (e) { release(); }
+    };
+    f.srcdoc = S.buildPrintHtml(state, bill, printFmt);
+  }
+
+  window.finalizeBill = function (shouldPrint) {
+    if (!cart.length) { toast('Add at least one medicine first'); return; }
+    const calc = S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
+    const cashier = state.cashiers.find(c => c.id === state.activeCashierId) || state.cashiers[0];
+    let billId = editingBillId;
+    if (!billId) { billId = state.store.pharmacyPrefix + state.store.nextPharmacyNo; state.store.nextPharmacyNo += 1; }
+    const bill = {
+      id: billId, office: 'pharmacy', type: 'retail', date: new Date().toISOString(),
+      cashier: cashier ? cashier.name : 'Cashier',
+      customerName: document.getElementById('custName').value.trim() || 'Walk-in Customer',
+      customerPhone: document.getElementById('custPhone').value.trim(),
+      doctorName: document.getElementById('docName').value.trim(),
+      offerName: activeOffer ? activeOffer.name : '',
+      partyId: null, partyGstin: '', partyDl: '', taxMode: 'intra', paymentMode: payMode,
+      items: JSON.parse(JSON.stringify(cart)),
+      subtotal: calc.subtotal, discountTotal: calc.discountTotal, taxableTotal: calc.taxableTotal,
+      cgst: calc.cgst, sgst: calc.sgst, igst: 0, roundOff: calc.roundOff, grandTotal: calc.grandTotal, status: 'PAID'
+    };
+    if (editingBillId) {
+      const idx = state.bills.findIndex(b => b.id === editingBillId);
+      if (idx >= 0) state.bills[idx] = bill;
+      S.addAudit(state, 'Pharmacy', bill.cashier, 'Edited invoice ' + bill.id);
+      toast('Updated ' + bill.id);
+    } else {
+      state.bills.unshift(bill);
+      bill.items.forEach(it => {
+        const med = state.medicines.find(m => m.id === it.medId);
+        if (med) med.stock = Math.max(0, med.stock - it.qty);
+      });
+      S.addAudit(state, 'Pharmacy', bill.cashier, 'Billed ' + bill.id + ' (' + S.fmtINR(bill.grandTotal) + ') — Stock auto-deducted');
+      toast('Saved ' + bill.id + ' · Stock updated live in Admin');
+    }
+    S.saveState(state, 'pharmacy');
+    S.syncToGoogleSheets(state, 'BILL', bill);
+    applyConfig(); clearCart(true);
+    if (shouldPrint) printDirect(bill);
+  };
+
+  window.shareWhatsApp = function () {
+    if (!cart.length) { toast('Add items first'); return; }
+    const calc = S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
+    const digits = document.getElementById('custPhone').value.replace(/\D/g, '');
+    const text = ['*' + state.store.brandName + ' Pharmacy*', ...calc.items.map((i, n) => (n+1) + '. ' + i.name + ' x' + i.qty + ' = ₹' + i.lineTotal.toFixed(2)), 'Total: *' + S.fmtINR(calc.grandTotal) + '*', 'Thank you!'].join('\n');
+    window.open(digits ? ('https://wa.me/91' + digits.slice(-10) + '?text=' + encodeURIComponent(text)) : ('https://wa.me/?text=' + encodeURIComponent(text)), '_blank', 'noopener');
+  };
+
+  window.renderBillsTable = function () {
+    const q = (document.getElementById('billSearchInput').value || '').trim().toLowerCase();
+    const list = state.bills.filter(b => b.office === 'pharmacy' && (!q || b.id.toLowerCase().includes(q) || (b.customerName || '').toLowerCase().includes(q) || (b.customerPhone || '').includes(q)));
+    document.getElementById('billsSummaryLine').textContent = list.length + ' Bills · ' + S.fmtINR(list.reduce((a, b) => a + b.grandTotal, 0));
+    const wrap = document.getElementById('billsTableWrap');
+    if (!list.length) { wrap.innerHTML = '<div class="empty-cart">No pharmacy bills yet.</div>'; return; }
+    wrap.innerHTML = '<table class="pos-table"><thead><tr><th>Invoice</th><th>Patient</th><th>Date</th><th>Mode</th><th style="text-align:right">Total</th><th style="text-align:right">Actions</th></tr></thead><tbody>' +
+      list.map(b => '<tr><td class="num" style="font-weight:700">' + S.escapeHtml(b.id) + '</td><td><div class="item-name">' + S.escapeHtml(b.customerName) + '</div><div class="item-sub">' + S.escapeHtml(b.customerPhone || '-') + '</div></td><td style="font-size:12px;color:var(--muted)">' + S.fmtDate(b.date) + '</td><td style="font-weight:700">' + S.escapeHtml(b.paymentMode) + '</td><td class="line-amt">' + S.fmtINR(b.grandTotal) + '</td><td style="text-align:right">' +
+      (state.rules.allowBillEdit ? '<button class="mini-btn" onclick="editBill(\'' + b.id + '\')">Edit</button> ' : '') +
+      '<button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="reprintBill(\'' + b.id + '\')">Print</button></td></tr>').join('') + '</tbody></table>';
+  };
+
+  window.editBill = function (id) {
+    const b = state.bills.find(x => x.id === id); if (!b) return;
+    editingBillId = b.id; cart = JSON.parse(JSON.stringify(b.items));
+    document.getElementById('custName').value = b.customerName || ''; document.getElementById('custPhone').value = b.customerPhone || ''; document.getElementById('docName').value = b.doctorName || '';
+    document.getElementById('editBannerText').textContent = 'Editing ' + b.id; document.getElementById('editBanner').classList.add('show');
+    switchView('pos'); renderCart();
+  };
+  window.reprintBill = function (id) { const b = state.bills.find(x => x.id === id); if (b) printDirect(b); };
+
+  window.renderStockTable = function () {
+    const q = (document.getElementById('stockSearchInput').value || '').trim().toLowerCase();
+    const list = state.medicines.filter(m => !q || m.name.toLowerCase().includes(q) || (m.barcode || '').toLowerCase().includes(q) || m.salt.toLowerCase().includes(q) || m.rack.toLowerCase().includes(q));
+    document.getElementById('stockTableWrap').innerHTML = '<table class="pos-table"><thead><tr><th>Barcode</th><th>Medicine &amp; Salt</th><th>Rack</th><th>Batch / Exp</th><th style="text-align:right">MRP</th><th style="text-align:center">Remaining Stock</th><th style="text-align:right">Add</th></tr></thead><tbody>' +
+      list.map(m => '<tr><td class="num" style="font-weight:700;color:var(--brand)">' + S.escapeHtml(m.barcode) + '</td><td><div class="item-name">' + S.escapeHtml(m.name) + '</div><div class="item-sub">' + S.escapeHtml(m.salt) + '</div></td><td class="num">' + S.escapeHtml(m.rack) + '</td><td class="num" style="font-size:11.5px">' + S.escapeHtml(m.batch) + ' · ' + S.escapeHtml(m.expiry) + '</td><td class="line-amt">₹' + m.mrp.toFixed(2) + '</td><td style="text-align:center"><span class="badge ' + (m.stock <= state.rules.lowStockThreshold ? 'badge-warn' : 'badge-ok') + '">' + m.stock + '</span></td><td style="text-align:right"><button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="addMed(\'' + m.id + '\')">+ Bill</button></td></tr>').join('') + '</tbody></table>';
+  };
+
+  /* Camera Barcode Scanner */
+  window.openCameraScanner = async function () {
+    document.getElementById('scanModal').classList.add('open');
+    const video = document.getElementById('scanVideo');
+    const status = document.getElementById('scanStatus');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = camStream;
+      if ('BarcodeDetector' in window) {
+        const detector = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code'] });
+        status.textContent = 'Camera active — hold medicine barcode steady in frame…';
+        scanTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length && codes[0].rawValue) {
+              if (handleBarcodeHit(codes[0].rawValue)) closeCameraScanner();
+            }
+          } catch (e) {}
+        }, 350);
+      } else {
+        status.textContent = 'Camera live. (Use USB Barcode Gun or type barcode below — Chrome/Edge BarcodeDetector supported on desktop/Android)';
+      }
+    } catch (e) {
+      status.textContent = 'Camera permission unavailable. Type or scan a barcode below (e.g. MY8901001).';
+    }
+    setTimeout(() => document.getElementById('manualBarcodeInput').focus(), 120);
+  };
+  window.closeCameraScanner = function () {
+    document.getElementById('scanModal').classList.remove('open');
+    clearInterval(scanTimer);
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  };
+  window.testBarcodeScan = function () {
+    const inp = document.getElementById('manualBarcodeInput');
+    if (handleBarcodeHit(inp.value.trim())) { inp.value = ''; closeCameraScanner(); }
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F1') { e.preventDefault(); switchView('pos'); searchInput.focus(); searchInput.select(); }
+    else if (e.key === 'F9') { e.preventDefault(); finalizeBill(true); }
+    else if (e.key === 'Escape') { closeCameraScanner(); }
+  });
+
+  S.subscribeSync((newSt, src) => {
+    state = newSt; applyConfig();
+    if (src === 'admin') toast('Live update synced from Admin Panel');
+  });
+
+  applyConfig(); setPayMode('Cash'); searchInput.focus();
+})();
+</script>
+</body>
+</html>
