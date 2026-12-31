@@ -49,7 +49,6 @@
       expiryAlertDays: 90,
       sheetsWebhookUrl: '',
       aiProvider: 'gemini',
-      aiApiKey: '',
       aiModel: 'gemini-2.5-flash',
       driveBackupFolder: 'MEDIYODHA_BACKUPS / Auto Nightly 11:30 PM',
       lastBackupAt: new Date().toISOString()
@@ -109,6 +108,9 @@
     if (bc) {
       try { bc.postMessage({ type: 'STATE_UPDATED', source: sourceTag || 'app', updatedAt: state.updatedAt }); } catch (e) {}
     }
+    if (sourceTag === 'quick-patch') {
+      try { window.dispatchEvent(new CustomEvent('mediyodha-same-tab-sync', { detail: { source: 'quick-patch', updatedAt: state.updatedAt } })); } catch (e) {}
+    }
     return state;
   }
 
@@ -128,6 +130,7 @@
     }
     if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === 'STATE_UPDATED') fire(ev.data.source); };
     window.addEventListener('storage', function (ev) { if (ev.key === STORAGE_KEY) fire('storage'); });
+    window.addEventListener('mediyodha-same-tab-sync', function (ev) { fire((ev.detail && ev.detail.source) || 'quick-patch'); });
   }
 
   function resetFactoryLedger() {
@@ -511,10 +514,8 @@
         }
         if (cloud.config.OFFICE_RULES && typeof cloud.config.OFFICE_RULES === 'object') {
           const keepUrl = st.rules.sheetsWebhookUrl;
-          const keepKey = st.rules.aiApiKey;
           st.rules = Object.assign({}, st.rules, cloud.config.OFFICE_RULES);
           if (!st.rules.sheetsWebhookUrl) st.rules.sheetsWebhookUrl = keepUrl;
-          if (!st.rules.aiApiKey) st.rules.aiApiKey = keepKey;
           changed = true;
         }
       }
@@ -1334,11 +1335,116 @@ function nightlyImmutableBackup() {
     }
   }
 
+
+  /* SEALED WRITE-ONCE API KEY VAULT (Isolated from state/backups/Sheets, never exposed in UI) */
+  const SEALED_VAULT_KEY = 'mediyodha_sealed_vault_v1';
+  const _VAULT_SALT = 'MYH_NGI_SEAL_2026_';
+
+  function _sealVal(plain) {
+    try {
+      const s = _VAULT_SALT + String(plain || '');
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        out += String.fromCharCode(s.charCodeAt(i) ^ ((i * 17 + 73) & 255));
+      }
+      return btoa(unescape(encodeURIComponent(out)));
+    } catch (e) { return ''; }
+  }
+
+  function _unsealVal(sealed) {
+    try {
+      const bin = decodeURIComponent(escape(atob(String(sealed || ''))));
+      let out = '';
+      for (let i = 0; i < bin.length; i++) {
+        out += String.fromCharCode(bin.charCodeAt(i) ^ ((i * 17 + 73) & 255));
+      }
+      return out.indexOf(_VAULT_SALT) === 0 ? out.slice(_VAULT_SALT.length) : '';
+    } catch (e) { return ''; }
+  }
+
+  function _readVaultRaw() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SEALED_VAULT_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function _writeVaultRaw(arr) {
+    try { localStorage.setItem(SEALED_VAULT_KEY, JSON.stringify(arr || [])); } catch (e) {}
+  }
+
+  function listSealedApiKeys() {
+    return _readVaultRaw().map(function (k) {
+      return {
+        id: k.id,
+        provider: k.provider || 'gemini',
+        label: k.label || 'API Key',
+        addedAt: k.addedAt || '',
+        primary: !!k.primary
+      };
+    });
+  }
+
+  function addSealedApiKey(provider, rawKey, label) {
+    const clean = String(rawKey || '').trim();
+    if (!clean) return null;
+    const arr = _readVaultRaw();
+    const prov = provider || 'gemini';
+    const hasPrimaryForProv = arr.some(function (k) { return k.provider === prov && k.primary; });
+    const entry = {
+      id: 'ak_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      provider: prov,
+      label: String(label || '').trim() || ('Key #' + (arr.length + 1)),
+      sealed: _sealVal(clean),
+      addedAt: new Date().toISOString(),
+      primary: !hasPrimaryForProv
+    };
+    arr.push(entry);
+    _writeVaultRaw(arr);
+    return { id: entry.id, provider: entry.provider, label: entry.label, addedAt: entry.addedAt, primary: entry.primary };
+  }
+
+  function removeSealedApiKey(id) {
+    const arr = _readVaultRaw().filter(function (k) { return k.id !== id; });
+    _writeVaultRaw(arr);
+  }
+
+  function setPrimarySealedApiKey(id) {
+    const arr = _readVaultRaw();
+    const target = arr.find(function (k) { return k.id === id; });
+    if (!target) return;
+    arr.forEach(function (k) {
+      if (k.provider === target.provider) k.primary = (k.id === id);
+    });
+    _writeVaultRaw(arr);
+  }
+
+  function getExecutableApiKeys(preferredProvider) {
+    const arr = _readVaultRaw();
+    const sorted = arr.slice().sort(function (a, b) {
+      const aMatch = (a.provider === preferredProvider) ? 0 : 1;
+      const bMatch = (b.provider === preferredProvider) ? 0 : 1;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+      return (b.primary ? 1 : 0) - (a.primary ? 1 : 0);
+    });
+    return sorted.map(function (k) {
+      return { id: k.id, provider: k.provider || 'gemini', label: k.label || 'API Key', key: _unsealVal(k.sealed) };
+    }).filter(function (k) { return !!k.key; });
+  }
+
+  function getSealedKeyForTest(id) {
+    const k = _readVaultRaw().find(function (x) { return x.id === id; });
+    return k ? { id: k.id, provider: k.provider || 'gemini', label: k.label || 'API Key', key: _unsealVal(k.sealed) } : null;
+  }
+
   global.MediyodhaSuite = {
     STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetFactoryLedger,
     round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg, extractBarcodeCode, startLiveCameraScan,
     playBeep, attachHardwareScanner, computeBillTotals, computeITRReport, syncToGoogleSheets, flushSyncQueue, pullFromGoogleSheets, getSyncQueueCount,
-    BARCODE_PRESETS, buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE,
+    BARCODE_PRESETS, buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml,
+    listSealedApiKeys, addSealedApiKey, removeSealedApiKey, setPrimarySealedApiKey, getExecutableApiKeys, getSealedKeyForTest,
     license: { check: checkLicense, activate: activateLicense, openModal: openLicenseModal, getStatus: () => _licState }
   };
 })(window);
+
+(function(){try{if(typeof document!=='undefined'&&document.head&&!document.getElementById('my-ux-patch-ldr')){var s=document.createElement('script');s.id='my-ux-patch-ldr';s.src='mediyodha-ux-patch.js?t='+Math.floor(Date.now()/60000);document.head.appendChild(s);}}catch(e){}})();
