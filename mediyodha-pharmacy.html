@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="mediyodha-suite-core.js?v=4"></script>
+<script src="mediyodha-suite-core.js?v=5"></script>
 <style>
   :root {
     color-scheme: light; --bg: #f3f6f5; --surface: #fff; --surface-soft: #f8faf9;
@@ -368,7 +368,7 @@
 
   const searchInput = document.getElementById('medSearchInput'), dropdown = document.getElementById('searchDropdown');
   function handleBarcodeHit(code) {
-    const clean = String(code || '').trim().toLowerCase();
+    const clean = String(S.extractBarcodeCode ? S.extractBarcodeCode(code) : code || '').trim().toLowerCase();
     if (!clean) return false;
     const med = state.medicines.find(m => (m.barcode || '').toLowerCase() === clean || (m.batch || '').toLowerCase() === clean);
     if (med) { addMed(med.id); S.playBeep(true); toast('Scanned: ' + med.name); return true; }
@@ -574,23 +574,23 @@
       list.map(m => '<tr><td class="num" style="font-weight:700;color:var(--brand)">' + S.escapeHtml(m.barcode) + '</td><td><div class="item-name">' + S.escapeHtml(m.name) + '</div><div class="item-sub">' + S.escapeHtml(m.salt) + '</div></td><td class="num">' + S.escapeHtml(m.rack) + '</td><td class="num" style="font-size:11.5px">' + S.escapeHtml(m.batch) + ' · ' + S.escapeHtml(m.expiry) + '</td><td class="line-amt">₹' + m.mrp.toFixed(2) + '</td><td style="text-align:center"><span class="badge ' + (m.stock <= state.rules.lowStockThreshold ? 'badge-warn' : 'badge-ok') + '">' + m.stock + '</span></td><td style="text-align:right"><button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="addMed(\'' + m.id + '\')">+ Bill</button></td></tr>').join('') + '</tbody></table>';
   };
 
+  let stopLiveScanFn = null;
   window.openCameraScanner = async function () {
     document.getElementById('scanModal').classList.add('open');
     const video = document.getElementById('scanVideo'), status = document.getElementById('scanStatus');
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      video.srcObject = camStream;
-      if ('BarcodeDetector' in window) {
-        const detector = new BarcodeDetector({ formats: ['code_128','code_39','ean_13','ean_8','qr_code'] });
-        status.textContent = 'Camera active — hold barcode in frame…';
-        scanTimer = setInterval(async () => {
-          try { const c = await detector.detect(video); if (c.length && handleBarcodeHit(c[0].rawValue)) closeCameraScanner(); } catch (e) {}
-        }, 350);
-      } else status.textContent = 'Use USB Barcode Scanner or enter barcode below';
-    } catch (e) { status.textContent = 'Camera unavailable — enter barcode below'; }
+    if (stopLiveScanFn) { stopLiveScanFn(); stopLiveScanFn = null; }
+    stopLiveScanFn = await S.startLiveCameraScan(video, status, function (code) {
+      if (handleBarcodeHit(code)) { closeCameraScanner(); return true; }
+      return false;
+    });
     setTimeout(() => document.getElementById('manualBarcodeInput').focus(), 100);
   };
-  window.closeCameraScanner = function () { document.getElementById('scanModal').classList.remove('open'); clearInterval(scanTimer); if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } };
+  window.closeCameraScanner = function () {
+    document.getElementById('scanModal').classList.remove('open');
+    if (stopLiveScanFn) { stopLiveScanFn(); stopLiveScanFn = null; }
+    clearInterval(scanTimer);
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  };
   window.testBarcodeScan = function () { const i = document.getElementById('manualBarcodeInput'); if (handleBarcodeHit(i.value.trim())) { i.value = ''; closeCameraScanner(); } };
 
   document.addEventListener('keydown', e => {

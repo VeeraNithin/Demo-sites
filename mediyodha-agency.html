@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="mediyodha-suite-core.js?v=4"></script>
+<script src="mediyodha-suite-core.js?v=5"></script>
 <style>
   :root {
     color-scheme: light; --bg: #f1f5f9; --surface: #fff; --surface-soft: #f8fafc;
@@ -354,7 +354,7 @@
 
   const searchInput = document.getElementById('medSearchInput'), dropdown = document.getElementById('searchDropdown');
   function handleBarcodeHit(code) {
-    const clean = String(code || '').trim().toLowerCase();
+    const clean = String(S.extractBarcodeCode ? S.extractBarcodeCode(code) : code || '').trim().toLowerCase();
     const med = state.medicines.find(m => (m.barcode || '').toLowerCase() === clean || (m.batch || '').toLowerCase() === clean);
     if (med) { addMed(med.id); S.playBeep(true); toast('Scanned: ' + med.name); return true; }
     S.playBeep(false); toast('Barcode not found: ' + code); return false;
@@ -536,21 +536,23 @@
     S.saveState(state, 'agency'); applyConfig(); toast('Recorded payment ₹' + amt);
   };
 
+  let stopLiveScanFn = null;
   window.openCameraScanner = async function () {
     document.getElementById('scanModal').classList.add('open');
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      document.getElementById('scanVideo').srcObject = camStream;
-      if ('BarcodeDetector' in window) {
-        const det = new BarcodeDetector({ formats: ['code_128','code_39','ean_13','qr_code'] });
-        scanTimer = setInterval(async () => {
-          try { const c = await det.detect(document.getElementById('scanVideo')); if (c.length && handleBarcodeHit(c[0].rawValue)) closeCameraScanner(); } catch (e) {}
-        }, 350);
-      }
-    } catch (e) {}
+    const video = document.getElementById('scanVideo'), status = document.getElementById('scanStatus');
+    if (stopLiveScanFn) { stopLiveScanFn(); stopLiveScanFn = null; }
+    stopLiveScanFn = await S.startLiveCameraScan(video, status, function (code) {
+      if (handleBarcodeHit(code)) { closeCameraScanner(); return true; }
+      return false;
+    });
     setTimeout(() => document.getElementById('manualBarcodeInput').focus(), 100);
   };
-  window.closeCameraScanner = function () { document.getElementById('scanModal').classList.remove('open'); clearInterval(scanTimer); if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } };
+  window.closeCameraScanner = function () {
+    document.getElementById('scanModal').classList.remove('open');
+    if (stopLiveScanFn) { stopLiveScanFn(); stopLiveScanFn = null; }
+    clearInterval(scanTimer);
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  };
   window.testBarcodeScan = function () { const i = document.getElementById('manualBarcodeInput'); if (handleBarcodeHit(i.value.trim())) { i.value = ''; closeCameraScanner(); } };
 
   document.addEventListener('keydown', e => {
