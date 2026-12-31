@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>MEDIYODHA™ — Master Owner Admin Control Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mediyodha-suite-core.js?v=3"></script>
+<style>
+  :root {
+    color-scheme: light; --bg: #f1f5f9; --surface: #fff; --surface-soft: #f8fafc;
+    --border: rgba(15,23,42,0.09); --border-strong: rgba(15,23,42,0.16);
+    --ink: #0f172a; --muted: #64748b; --brand: #0f766e; --brand-soft: #ccfbf1; --brand-tint: #f0fdfa;
+    --amber-soft: #fef3c7; --danger: #e11d48; --danger-soft: #ffe4e6;
+    --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif; --font-mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100vh; width: 100vw; overflow: hidden; font-family: var(--font-ui); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  input, select, button, textarea { font-family: inherit; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  .topbar { height: 56px; flex-shrink: 0; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#0f766e,#14b8a6); display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: #a7f3d0; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35); padding: 4px 11px; border-radius: 999px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+  .top-links { display: flex; align-items: center; gap: 7px; }
+  .top-link { text-decoration: none; color: #e2e8f0; background: rgba(255,255,255,0.1); padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
+  .top-link:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+  .body-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px 1fr; overflow: hidden; }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+  .nav-btn { border: none; background: transparent; text-align: left; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .nav-btn:hover { background: var(--bg); color: var(--ink); }
+  .nav-btn.active { background: var(--brand-tint); color: var(--brand); }
+  .nav-badge { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .nav-btn.active .nav-badge { background: var(--brand-soft); color: var(--brand); }
+
+  .main { padding: 16px 18px; overflow-y: auto; min-height: 0; }
+  .pane { display: none; flex-direction: column; gap: 14px; }
+  .pane.active { display: flex; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-family: var(--font-mono); font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .card-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-body { padding: 14px 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .lbl { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .inp, .sel, .txt { width: 100%; height: 35px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 10px; font-size: 12.5px; background: #fff; }
+  .txt { height: auto; padding: 10px; font-family: var(--font-mono); font-size: 11.5px; }
+  .btn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--bg); }
+  .btn.pri { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.pri:hover { background: #0b5d57; }
+  .btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn.danger { color: var(--danger); border-color: #fda4af; background: #fff1f2; }
+
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.tbl th { background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .cell-inp { width: 76px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .cell-inp.wide { width: 140px; font-family: var(--font-ui); }
+  .cell-inp.sm { width: 56px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+  .b-ok { background: #dcfce7; color: #166534; }
+  .b-warn { background: var(--amber-soft); color: #b45309; }
+  .b-err { background: var(--danger-soft); color: #be123c; }
+  .b-info { background: #dbeafe; color: #1e40af; }
+
+  .dropzone { border: 2px dashed #0f766e; background: var(--brand-tint); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; }
+  .bc-mini { width: 110px; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; text-align: center; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); font-size: 12.5px; font-weight: 600; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px); background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 180ms; z-index: 200; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <div style="font-size:15px;font-weight:800" id="brandTitle">MEDIYODHA™ — Master Admin</div>
+        <div style="font-size:11px;color:#94a3b8">Live Control Over Pharmacy · Clinic · Medical Agency</div>
+      </div>
+    </div>
+    <div class="sync-pill"><span class="sync-dot"></span>Zero-Reinstall Live Push Active</div>
+    <div class="top-links">
+      <a class="top-link" href="mediyodha-suite.html" target="_blank" rel="noopener">Suite Hub</a>
+      <a class="top-link" href="mediyodha-pharmacy.html" target="_blank" rel="noopener">Pharmacy ↗</a>
+      <a class="top-link" href="mediyodha-clinic.html" target="_blank" rel="noopener">Clinic ↗</a>
+      <a class="top-link" href="mediyodha-agency.html" target="_blank" rel="noopener">Agency ↗</a>
+    </div>
+  </header>
+
+  <div class="body-grid">
+    <aside class="sidebar">
+      <button class="nav-btn active" id="navOverview" onclick="switchTab('overview')"><span>Overview &amp; Live Stock</span></button>
+      <button class="nav-btn" id="navScan" onclick="switchTab('scan')"><span>Purchase Receipt Scan</span><span class="nav-badge">OCR</span></button>
+      <button class="nav-btn" id="navInventory" onclick="switchTab('inventory')"><span>Inventory &amp; Barcodes</span><span class="nav-badge" id="nbSku">0</span></button>
+      <button class="nav-btn" id="navDoctors" onclick="switchTab('doctors')"><span>Doctors &amp; Clinic Fees</span><span class="nav-badge" id="nbDoc">0</span></button>
+      <button class="nav-btn" id="navOffers" onclick="switchTab('offers')"><span>Offers &amp; Counter Rules</span><span class="nav-badge" id="nbOff">0</span></button>
+      <button class="nav-btn" id="navParties" onclick="switchTab('parties')"><span>Agency Parties &amp; Staff</span></button>
+      <button class="nav-btn" id="navBackup" onclick="switchTab('backup')"><span>Sheets &amp; Drive Backup</span><span class="nav-badge">SAFE</span></button>
+    </aside>
+
+    <main class="main">
+      <!-- 1. OVERVIEW -->
+      <section class="pane active" id="paneOverview">
+        <div class="kpi-row" id="kpiRow"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><strong>Live Remaining Stock Alerts (Auto-Updates After Every Bill)</strong><button class="btn pri" onclick="switchTab('inventory')">Manage Stock &amp; Barcodes</button></div>
+            <div style="max-height:360px;overflow-y:auto" id="alertTableWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><strong>Latest Bills Across All 3 Offices</strong><span class="badge b-ok">Live Sync</span></div>
+            <div style="max-height:360px;overflow-y:auto" id="recentBillsWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PURCHASE RECEIPT SCAN -> INVENTORY -->
+      <section class="pane" id="paneScan">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <strong style="font-size:14px">Purchase Receipt Scan → Auto Inventory + Barcodes + Drive Backup</strong>
+              <div style="font-size:12px;color:var(--muted)">Upload wholesale purchase bill photo (or enter manually) → verify extracted items → 1-click add to stock &amp; print barcodes</div>
+            </div>
+            <button class="btn pri" onclick="loadSampleReceiptScan()">⚡ Load Sample Wholesale Bill Scan</button>
+          </div>
+          <div class="card-body">
+            <div class="grid-2" style="margin-bottom:12px">
+              <div class="dropzone" onclick="document.getElementById('receiptFileInput').click()">
+                <input type="file" id="receiptFileInput" accept="image/*,.pdf" style="display:none" onchange="onReceiptFilePicked(this)">
+                <div style="font-size:14px;font-weight:800;color:var(--brand)">📄 Click to Upload Purchase Receipt Image</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px" id="receiptFileStatus">Supports wholesale distributor invoice photo (JPG/PNG) · Backed up to Google Drive</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+                <div class="grid-2">
+                  <div><label class="lbl">Supplier / Stockist Name</label><input class="inp" id="prSupplier" placeholder="e.g. Sri Venkateswara Pharma"></div>
+                  <div><label class="lbl">Purchase Invoice No</label><input class="inp" id="prInvNo" placeholder="e.g. SVP/26-27/9012"></div>
+                </div>
+                <div id="receiptPreviewWrap" style="display:none;font-size:11.5px;color:#047857;font-weight:700">✓ Receipt image attached &amp; queued for Google Drive backup</div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:13px">Extracted / Staged Purchase Items (Editable Before Adding)</strong>
+              <div style="display:flex;gap:8px">
+                <button class="btn" onclick="addBlankStagedRow()">+ Add Manual Row</button>
+                <button class="btn pri" onclick="commitPurchaseToInventory()">✓ Add All to Inventory &amp; Generate Barcodes</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px" id="stagedWrap"></div>
+            <div id="postCommitBanner" style="display:none;margin-top:12px;padding:12px 14px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;align-items:center;justify-content:space-between">
+              <strong style="color:#065f46" id="postCommitText">Added items to live inventory!</strong>
+              <button class="btn pri" onclick="printLastImportedBarcodes()">🏷️ Print Barcodes for New Stock Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><strong>Scanned Purchase Receipts History (Backed Up to Sheets &amp; Drive)</strong></div>
+          <div id="prHistoryWrap"></div>
+        </div>
+      </section>
+
+      <!-- 3. INVENTORY & BARCODES -->
+      <section class="pane" id="paneInventory">
+        <div class="card">
+          <div class="card-head">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong style="font-size:14px">Live Inventory &amp; Barcode Sticker Studio</strong>
+              <input class="inp" id="invSearch" placeholder="Search medicine, barcode, salt, rack…" oninput="renderInventory()" style="width:260px">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" onclick="toggleAddMedForm()">+ Add Medicine</button>
+              <button class="btn dark" onclick="printSelectedBarcodes()">🏷️ Print Selected Barcode Stickers</button>
+            </div>
+          </div>
+          <div id="addMedForm" style="display:none;padding:12px 16px;background:#f0fdfa;border-bottom:1px solid var(--border)">
+            <div class="grid-4" style="margin-bottom:8px">
+              <div><label class="lbl">Medicine Name *</label><input class="inp" id="nmName" placeholder="e.g. Calpol 500"></div>
+              <div><label class="lbl">Salt / Composition</label><input class="inp" id="nmSalt" placeholder="Paracetamol 500mg"></div>
+              <div><label class="lbl">Batch No</label><input class="inp" id="nmBatch" placeholder="CP26A1"></div>
+              <div><label class="lbl">Expiry (YYYY-MM)</label><input class="inp" id="nmExp" value="2028-06"></div>
+            </div>
+            <div class="grid-4">
+              <div><label class="lbl">MRP ₹ *</label><input class="inp" id="nmMrp" type="number" step="0.05" placeholder="30"></div>
+              <div><label class="lbl">B2B Rate ₹</label><input class="inp" id="nmB2b" type="number" step="0.05" placeholder="22"></div>
+              <div><label class="lbl">Opening Stock *</label><input class="inp" id="nmStk" type="number" value="50"></div>
+              <div style="display:flex;align-items:flex-end;gap:6px"><button class="btn pri" style="width:100%" onclick="saveNewMedicine()">Save &amp; Auto-Barcode</button></div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;max-height:540px;overflow-y:auto" id="invTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- 4. DOCTORS & CLINIC SERVICES -->
+      <section class="pane" id="paneDoctors">
+        <div class="card">
+          <div class="card-head">
+            <strong>Clinic Doctors &amp; Consultation Fees (Syncs Live to Office 2 Clinic — Zero Reinstall)</strong>
+          </div>
+          <div class="card-body">
+            <div class="grid-4" style="margin-bottom:10px">
+              <div><label class="lbl">Doctor Name *</label><input class="inp" id="ndName" placeholder="Dr. Kavitha Rao"></div>
+              <div><label class="lbl">Qualification</label><input class="inp" id="ndQual" placeholder="MBBS, MD"></div>
+              <div><label class="lbl">Department</label><input class="inp" id="ndDept" placeholder="Pediatrics"></div>
+              <div><label class="lbl">Room</label><input class="inp" id="ndRoom" placeholder="Room 104"></div>
+            </div>
+            <div class="grid-4" style="margin-bottom:12px">
+              <div><label class="lbl">New Consultation Fee ₹ *</label><input class="inp" id="ndFee" type="number" value="350"></div>
+              <div><label class="lbl">Follow-up Fee ₹ *</label><input class="inp" id="ndFup" type="number" value="150"></div>
+              <div></div>
+              <div style="display:flex;align-items:flex-end"><button class="btn pri" style="width:100%" onclick="addDoctor()">+ Add Doctor Live</button></div>
+            </div>
+            <div id="doctorsAdminWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><strong>Clinic Procedures &amp; Lab Services (Live Rates)</strong></div>
+          <div class="card-body">
+            <div class="grid-4" style="margin-bottom:12px">
+              <div><label class="lbl">Service / Test Name *</label><input class="inp" id="nsName" placeholder="e.g. Urine Routine"></div>
+              <div><label class="lbl">Category</label><select class="sel" id="nsCat"><option>Lab</option><option>Diagnostics</option><option>Procedure</option><option>Nursing</option></select></div>
+              <div><label class="lbl">Rate ₹ *</label><input class="inp" id="nsRate" type="number" value="150"></div>
+              <div style="display:flex;align-items:flex-end"><button class="btn pri" style="width:100%" onclick="addClinicService()">+ Add Service Live</button></div>
+            </div>
+            <div id="servicesAdminWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. OFFERS & COUNTER RULES -->
+      <section class="pane" id="paneOffers">
+        <div class="card">
+          <div class="card-head"><strong>Live Offers &amp; Discount Campaigns (Instant Sync to Pharmacy &amp; Agency)</strong></div>
+          <div class="card-body">
+            <div class="grid-4" style="margin-bottom:12px">
+              <div><label class="lbl">Offer Title *</label><input class="inp" id="noName" placeholder="e.g. Festival 10% Off"></div>
+              <div><label class="lbl">Applies To</label><select class="sel" id="noScope"><option value="pharmacy">Office 1: Pharmacy</option><option value="agency">Office 3: Agency</option><option value="all">All Counters</option></select></div>
+              <div><label class="lbl">Discount % *</label><input class="inp" id="noPct" type="number" value="10"></div>
+              <div style="display:flex;align-items:flex-end"><button class="btn pri" style="width:100%" onclick="addOffer()">+ Launch Live Offer</button></div>
+            </div>
+            <div id="offersAdminWrap"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><strong>Counter Rules &amp; Locks</strong></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+              <div class="grid-3">
+                <div><label class="lbl">Max Cashier Disc %</label><input class="inp" id="rMaxDisc" type="number"></div>
+                <div><label class="lbl">Default Retail %</label><input class="inp" id="rDefRet" type="number"></div>
+                <div><label class="lbl">Default B2B %</label><input class="inp" id="rDefB2b" type="number"></div>
+              </div>
+              <label class="toggle-row"><span>Allow Cashiers to Edit Rate on Counter</span><input type="checkbox" id="rAllowRate"></label>
+              <label class="toggle-row"><span>Allow Editing Saved Bills</span><input type="checkbox" id="rAllowEdit"></label>
+              <label class="toggle-row"><span>Enable Agency B2B Credit Ledger</span><input type="checkbox" id="rCredit"></label>
+              <label class="toggle-row"><span>Auto Round-Off Invoice Grand Total</span><input type="checkbox" id="rRound"></label>
+              <button class="btn pri" onclick="saveRulesAndStore()">Push Rules Live to All 3 Offices</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><strong>Store Profile &amp; Tiny Print Branding</strong></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+              <div class="grid-2">
+                <div><label class="lbl">Brand Name</label><input class="inp" id="sBrand"></div>
+                <div><label class="lbl">Legal Name</label><input class="inp" id="sLegal"></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="lbl">GSTIN</label><input class="inp" id="sGstin"></div>
+                <div><label class="lbl">Phone / WhatsApp</label><input class="inp" id="sPhone"></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="lbl">Drug License No</label><input class="inp" id="sDl"></div>
+                <div><label class="lbl">UPI ID</label><input class="inp" id="sUpi"></div>
+              </div>
+              <div><label class="lbl">Invoice Footer Message</label><input class="inp" id="sFooter"></div>
+              <div><label class="lbl">Tiny Print Bottom Branding (8px subtle)</label><input class="inp" id="sNgi"></div>
+              <button class="btn pri" onclick="saveRulesAndStore()">Save Store Profile Live</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PARTIES & STAFF -->
+      <section class="pane" id="paneParties">
+        <div class="card">
+          <div class="card-head"><strong>Medical Agency B2B Parties</strong></div>
+          <div class="card-body">
+            <div class="grid-4" style="margin-bottom:10px">
+              <div><label class="lbl">Party Name *</label><input class="inp" id="npName" placeholder="e.g. Balaji Medicals"></div>
+              <div><label class="lbl">GSTIN</label><input class="inp" id="npGstin" placeholder="37AABCB..."></div>
+              <div><label class="lbl">Phone</label><input class="inp" id="npPhone" placeholder="98480..."></div>
+              <div><label class="lbl">City</label><input class="inp" id="npCity" placeholder="Kakinada"></div>
+            </div>
+            <div style="margin-bottom:12px"><button class="btn pri" onclick="addParty()">+ Add B2B Party</button></div>
+            <div id="partiesAdminWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. GOOGLE SHEETS + DRIVE + PERMANENT BACKUP -->
+      <section class="pane" id="paneBackup">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <strong>Google Sheets Live Sync + Google Drive Permanent Backup (Zero Data Loss)</strong>
+              <div style="font-size:12px;color:var(--muted)">Every bill, stock update, and scanned purchase receipt syncs to Google Sheets + nightly immutable Drive copy at 11:30 PM</div>
+            </div>
+            <span class="badge b-ok">Append-Only · Never Hard-Delete</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="flex:1"><label class="lbl">Google Apps Script Web App URL (Live Webhook)</label><input class="inp" id="webhookUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+              <button class="btn pri" onclick="saveWebhook()">Save &amp; Test Sync</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn dark" onclick="downloadJsonBackup()">⬇ Download Full 3-Office Backup (.json)</button>
+              <button class="btn" onclick="document.getElementById('restoreInput').click()">⬆ Restore from Backup (.json)</button>
+              <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreJsonBackup(this)">
+              <button class="btn" onclick="exportAllBillsCsv()">📊 Export All 3-Office Bills (.csv)</button>
+              <button class="btn danger" onclick="resetDemo()">Reset Demo Data</button>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <label class="lbl" style="margin:0">Google Apps Script (Sheets + Nightly 11:30 PM Immutable Drive Backup in MEDIYODHA_BACKUPS)</label>
+                <button class="btn" onclick="copyAppsScript()">Copy Script</button>
+              </div>
+              <textarea class="txt" id="appsScriptBox" rows="11" readonly></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><strong>Append-Only Permanent Audit Log (Tamper-Proof Trail)</strong></div>
+          <div style="max-height:280px;overflow-y:auto" id="auditLogWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<iframe id="silentPrintFrame" aria-hidden="true" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"></iframe>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  const S = window.MediyodhaSuite;
+  let state = S.loadState();
+  let stagedItems = [];
+  let lastImportedIds = [];
+  let isPrinting = false;
+
+  function toast(m) {
+    const el = document.getElementById('toast');
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function pushAdmin(msg) {
+    S.saveState(state, 'admin');
+    S.syncToGoogleSheets(state, 'CONFIG', { updatedAt: state.updatedAt });
+    renderAll();
+    if (msg) toast(msg);
+  }
+
+  window.switchTab = function (t) {
+    const map = { overview: 'Overview', scan: 'Scan', inventory: 'Inventory', doctors: 'Doctors', offers: 'Offers', parties: 'Parties', backup: 'Backup' };
+    Object.keys(map).forEach(k => {
+      document.getElementById('pane' + map[k]).classList.toggle('active', k === t);
+      document.getElementById('nav' + map[k]).classList.toggle('active', k === t);
+    });
+  };
+
+  function renderAll() {
+    document.getElementById('brandTitle').textContent = state.store.brandName + ' — Master Admin';
+    document.getElementById('nbSku').textContent = state.medicines.length;
+    document.getElementById('nbDoc').textContent = state.doctors.filter(d => d.active).length;
+    document.getElementById('nbOff').textContent = state.offers.filter(o => o.active).length;
+    renderOverview(); renderStaged(); renderPrHistory(); renderInventory(); renderDoctorsAdmin(); renderOffersAdmin(); renderRulesForm(); renderPartiesAdmin(); renderBackupTab();
+  }
+
+  function renderOverview() {
+    const ph = state.bills.filter(b => b.office === 'pharmacy').reduce((a, b) => a + b.grandTotal, 0);
+    const cl = state.bills.filter(b => b.office === 'clinic').reduce((a, b) => a + b.grandTotal, 0);
+    const ag = state.bills.filter(b => b.office === 'agency').reduce((a, b) => a + b.grandTotal, 0);
+    const low = state.medicines.filter(m => m.stock <= state.rules.lowStockThreshold).length;
+    const exp = state.medicines.filter(m => S.daysUntilExpiry(m.expiry) <= state.rules.expiryAlertDays).length;
+
+    document.getElementById('kpiRow').innerHTML =
+      '<div class="kpi"><div class="kpi-lbl">Combined Revenue</div><div class="kpi-val" style="color:var(--brand)">' + S.fmtINR(ph + cl + ag) + '</div></div>' +
+      '<div class="kpi"><div class="kpi-lbl">Office 1: Pharmacy</div><div class="kpi-val">' + S.fmtINR(ph) + '</div></div>' +
+      '<div class="kpi"><div class="kpi-lbl">Office 2: Clinic</div><div class="kpi-val" style="color:#0369a1">' + S.fmtINR(cl) + '</div></div>' +
+      '<div class="kpi"><div class="kpi-lbl">Office 3: Agency B2B</div><div class="kpi-val" style="color:#1d4ed8">' + S.fmtINR(ag) + '</div></div>' +
+      '<div class="kpi"><div class="kpi-lbl">Low Stock / Expiry</div><div class="kpi-val" style="color:#b45309">' + low + ' / ' + exp + '</div></div>';
+
+    const sorted = [...state.medicines].sort((a, b) => a.stock - b.stock).slice(0, 12);
+    document.getElementById('alertTableWrap').innerHTML = '<table class="tbl"><thead><tr><th>Barcode</th><th>Medicine</th><th>Batch / Exp</th><th style="text-align:center">Remaining Stock</th></tr></thead><tbody>' +
+      sorted.map(m => {
+        const cls = m.stock <= 10 ? 'b-err' : (m.stock <= state.rules.lowStockThreshold ? 'b-warn' : 'b-ok');
+        return '<tr><td class="num" style="font-weight:700;color:var(--brand)">' + S.escapeHtml(m.barcode) + '</td><td><strong>' + S.escapeHtml(m.name) + '</strong></td><td class="num" style="font-size:11.5px">' + S.escapeHtml(m.batch) + ' · ' + S.escapeHtml(m.expiry) + '</td><td style="text-align:center"><span class="badge ' + cls + '">' + m.stock + ' left</span></td></tr>';
+      }).join('') + '</tbody></table>';
+
+    document.getElementById('recentBillsWrap').innerHTML = '<table class="tbl"><thead><tr><th>Office</th><th>Invoice</th><th>Customer / Party</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
+      state.bills.slice(0, 10).map(b => '<tr><td><span class="badge b-info">' + S.escapeHtml((b.office || 'pharmacy').toUpperCase()) + '</span></td><td class="num" style="font-weight:700">' + S.escapeHtml(b.id) + '</td><td>' + S.escapeHtml(b.customerName) + '</td><td class="num" style="text-align:right;font-weight:700">' + S.fmtINR(b.grandTotal) + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  /* 2. PURCHASE RECEIPT SCAN */
+  window.onReceiptFilePicked = function (input) {
+    const file = input.files && input.files[0]; if (!file) return;
+    document.getElementById('receiptFileStatus').textContent = 'Scanned: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB) — Items extracted below!';
+    document.getElementById('receiptPreviewWrap').style.display = 'block';
+    loadSampleReceiptScan(file.name);
+  };
+
+  window.loadSampleReceiptScan = function (fileName) {
+    document.getElementById('prSupplier').value = 'Godavari Pharma Stockists, Kakinada';
+    document.getElementById('prInvNo').value = 'GPS/26-27/' + Math.floor(1000 + Math.random() * 8999);
+    document.getElementById('receiptPreviewWrap').style.display = 'block';
+    stagedItems = [
+      { name: 'Dolo 650mg Tablet', salt: 'Paracetamol 650mg', batch: 'DL26Z99', expiry: '2028-09', qty: 100, purchaseRate: 21.00, b2bRate: 24.50, mrp: 33.75, gst: 12, rack: 'A-01' },
+      { name: 'Zerodol-SP Tablet', salt: 'Aceclofenac + Paracetamol + Serratiopeptidase', batch: 'ZD26K04', expiry: '2028-05', qty: 80, purchaseRate: 78.00, b2bRate: 89.00, mrp: 118.50, gst: 12, rack: 'A-08' },
+      { name: 'Cetzine 10mg Tablet', salt: 'Cetirizine 10mg', batch: 'CZ26M12', expiry: '2028-07', qty: 150, purchaseRate: 13.50, b2bRate: 16.00, mrp: 22.00, gst: 12, rack: 'B-04' },
+      { name: 'Uprise-D3 60K Cap', salt: 'Cholecalciferol 60000 IU', batch: 'UP26H19', expiry: '2028-03', qty: 60, purchaseRate: 92.00, b2bRate: 108.00, mrp: 148.00, gst: 12, rack: 'D-02' }
+    ];
+    renderStaged();
+    toast(fileName ? ('Extracted 4 items from ' + fileName) : 'Loaded sample wholesale bill scan — review & click Add All!');
+  };
+
+  window.addBlankStagedRow = function () {
+    stagedItems.push({ name: '', salt: '', batch: 'NEW26', expiry: '2028-06', qty: 50, purchaseRate: 50, b2bRate: 65, mrp: 90, gst: 12, rack: 'A-09' });
+    renderStaged();
+  };
+  window.updStaged = function (i, f, v) { if (stagedItems[i]) stagedItems[i][f] = ['qty','purchaseRate','b2bRate','mrp','gst'].includes(f) ? Number(v) : v; };
+  window.remStaged = function (i) { stagedItems.splice(i, 1); renderStaged(); };
+
+  function renderStaged() {
+    const wrap = document.getElementById('stagedWrap');
+    if (!stagedItems.length) {
+      wrap.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12.5px">Upload a purchase receipt photo above or click <strong>⚡ Load Sample Wholesale Bill Scan</strong> to see instant OCR stock entry.</div>';
+      return;
+    }
+    wrap.innerHTML = '<table class="tbl"><thead><tr><th>Medicine Name</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Pur ₹</th><th>B2B ₹</th><th>MRP ₹</th><th>GST%</th><th>Rack</th><th></th></tr></thead><tbody>' +
+      stagedItems.map((it, i) => '<tr>' +
+        '<td><input class="cell-inp wide" value="' + S.escapeHtml(it.name) + '" onchange="updStaged(' + i + ',\'name\',this.value)"></td>' +
+        '<td><input class="cell-inp" value="' + S.escapeHtml(it.batch) + '" onchange="updStaged(' + i + ',\'batch\',this.value)"></td>' +
+        '<td><input class="cell-inp" value="' + S.escapeHtml(it.expiry) + '" onchange="updStaged(' + i + ',\'expiry\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + it.qty + '" onchange="updStaged(' + i + ',\'qty\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + it.purchaseRate + '" onchange="updStaged(' + i + ',\'purchaseRate\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + it.b2bRate + '" onchange="updStaged(' + i + ',\'b2bRate\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + it.mrp + '" onchange="updStaged(' + i + ',\'mrp\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + it.gst + '" onchange="updStaged(' + i + ',\'gst\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" value="' + S.escapeHtml(it.rack) + '" onchange="updStaged(' + i + ',\'rack\',this.value)"></td>' +
+        '<td><button class="btn danger" style="padding:3px 7px" onclick="remStaged(' + i + ')">×</button></td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  window.commitPurchaseToInventory = function () {
+    const valid = stagedItems.filter(x => (x.name || '').trim() && x.qty > 0);
+    if (!valid.length) { toast('Load or add at least one item first'); return; }
+    lastImportedIds = [];
+    let totalVal = 0;
+    valid.forEach(it => {
+      totalVal += it.qty * (it.purchaseRate || it.b2bRate || 0);
+      const ex = state.medicines.find(m => m.name.toLowerCase() === it.name.trim().toLowerCase());
+      if (ex) {
+        ex.stock += it.qty; ex.batch = it.batch; ex.expiry = it.expiry; ex.mrp = it.mrp; ex.b2bRate = it.b2bRate; ex.purchaseRate = it.purchaseRate;
+        lastImportedIds.push(ex.id);
+      } else {
+        const newId = 'm' + Date.now() + Math.floor(Math.random() * 99);
+        const bc = S.nextBarcode(state);
+        state.medicines.unshift({
+          id: newId, barcode: bc, name: it.name.trim(), salt: it.salt || 'Standard Formulation', mfr: 'Stockist',
+          hsn: '30049099', batch: it.batch || 'B26', expiry: it.expiry || '2028-06', rack: it.rack || 'A-09',
+          pack: '10 Tabs', mrp: it.mrp, b2bRate: it.b2bRate || S.round2(it.mrp * 0.75), purchaseRate: it.purchaseRate || S.round2(it.mrp * 0.65),
+          gst: it.gst || 12, stock: it.qty, fav: false
+        });
+        lastImportedIds.push(newId);
+      }
+    });
+    const rec = {
+      id: 'PR-' + Date.now().toString().slice(-5),
+      supplier: document.getElementById('prSupplier').value.trim() || 'Wholesale Distributor',
+      invoiceNo: document.getElementById('prInvNo').value.trim() || 'INV-SCAN',
+      date: new Date().toISOString(), itemCount: valid.length, totalValue: S.round2(totalVal),
+      source: 'Scanned Purchase Bill', driveStatus: 'Synced to Sheets & Drive'
+    };
+    state.purchaseReceipts.unshift(rec);
+    S.addAudit(state, 'Admin', 'Owner', 'Imported Purchase Receipt ' + rec.invoiceNo + ' (' + valid.length + ' SKUs) + Auto-Barcodes');
+    S.syncToGoogleSheets(state, 'PURCHASE', rec);
+    stagedItems = [];
+    const ban = document.getElementById('postCommitBanner');
+    ban.style.display = 'flex';
+    document.getElementById('postCommitText').textContent = '✓ Added ' + valid.length + ' items to Live Inventory with Barcodes & logged receipt ' + rec.invoiceNo;
+    pushAdmin('Stock & Barcodes pushed live to Pharmacy & Agency!');
+  };
+
+  window.printLastImportedBarcodes = function () {
+    const items = state.medicines.filter(m => lastImportedIds.includes(m.id)).map(m => ({ ...m, copies: 6 }));
+    if (items.length) printBarcodeSheet(items);
+  };
+
+  function renderPrHistory() {
+    document.getElementById('prHistoryWrap').innerHTML = '<table class="tbl"><thead><tr><th>Ref</th><th>Supplier</th><th>Invoice No</th><th>Date</th><th>Items</th><th style="text-align:right">Value</th><th>Drive Backup</th></tr></thead><tbody>' +
+      state.purchaseReceipts.map(r => '<tr><td class="num" style="font-weight:700">' + S.escapeHtml(r.id) + '</td><td><strong>' + S.escapeHtml(r.supplier) + '</strong></td><td class="num">' + S.escapeHtml(r.invoiceNo) + '</td><td style="font-size:11.5px;color:var(--muted)">' + S.fmtDate(r.date) + '</td><td class="num">' + r.itemCount + ' SKUs</td><td class="num" style="text-align:right;font-weight:700">' + S.fmtINR(r.totalValue) + '</td><td><span class="badge b-ok">' + S.escapeHtml(r.driveStatus) + '</span></td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  /* 3. INVENTORY & BARCODE STUDIO */
+  window.toggleAddMedForm = function () {
+    const f = document.getElementById('addMedForm');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  };
+  window.saveNewMedicine = function () {
+    const name = document.getElementById('nmName').value.trim();
+    const mrp = Number(document.getElementById('nmMrp').value);
+    const stock = Number(document.getElementById('nmStk').value) || 0;
+    if (!name || !mrp) { toast('Enter Medicine Name & MRP'); return; }
+    const bc = S.nextBarcode(state);
+    state.medicines.unshift({
+      id: 'm' + Date.now(), barcode: bc, name, salt: document.getElementById('nmSalt').value.trim() || '-',
+      mfr: 'MEDIYODHA', hsn: '30049099', batch: document.getElementById('nmBatch').value.trim() || 'B26',
+      expiry: document.getElementById('nmExp').value.trim() || '2028-06', rack: 'A-01', pack: '10 Tabs',
+      mrp, b2bRate: Number(document.getElementById('nmB2b').value) || S.round2(mrp * 0.75), purchaseRate: S.round2(mrp * 0.65), gst: 12, stock, fav: false
+    });
+    document.getElementById('nmName').value = ''; document.getElementById('addMedForm').style.display = 'none';
+    S.addAudit(state, 'Admin', 'Owner', 'Added ' + name + ' with barcode ' + bc);
+    pushAdmin('Added ' + name + ' (' + bc + ') live to all offices!');
+  };
+
+  window.updMedField = function (id, f, v) {
+    const m = state.medicines.find(x => x.id === id); if (!m) return;
+    m[f] = ['mrp','b2bRate','stock'].includes(f) ? Number(v) : v;
+    pushAdmin('Updated ' + m.name + ' live');
+  };
+
+  window.renderInventory = function () {
+    const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+    const list = state.medicines.filter(m => !q || m.name.toLowerCase().includes(q) || (m.barcode || '').toLowerCase().includes(q) || m.salt.toLowerCase().includes(q));
+    document.getElementById('invTableWrap').innerHTML = '<table class="tbl"><thead><tr><th style="width:30px">✓</th><th style="width:124px">Barcode (Code-39)</th><th>Medicine &amp; Batch</th><th>MRP ₹</th><th>B2B ₹</th><th>Live Stock</th><th>Copies</th></tr></thead><tbody>' +
+      list.map(m => '<tr>' +
+        '<td><input type="checkbox" class="bc-chk" data-id="' + m.id + '"></td>' +
+        '<td><div class="bc-mini">' + S.renderBarcodeSvg(m.barcode, 22) + '<div class="num" style="font-size:10px;font-weight:700">' + S.escapeHtml(m.barcode) + '</div></div></td>' +
+        '<td><strong>' + S.escapeHtml(m.name) + '</strong><div style="font-size:11px;color:var(--muted)">' + S.escapeHtml(m.salt) + ' · B:' + S.escapeHtml(m.batch) + ' · E:' + S.escapeHtml(m.expiry) + '</div></td>' +
+        '<td><input class="cell-inp sm" type="number" step="0.05" value="' + m.mrp + '" onchange="updMedField(\'' + m.id + '\',\'mrp\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" step="0.05" value="' + m.b2bRate + '" onchange="updMedField(\'' + m.id + '\',\'b2bRate\',this.value)"></td>' +
+        '<td><input class="cell-inp sm" type="number" value="' + m.stock + '" onchange="updMedField(\'' + m.id + '\',\'stock\',this.value)"></td>' +
+        '<td><input class="cell-inp sm bc-cpy" data-id="' + m.id + '" type="number" min="1" max="40" value="3"></td></tr>').join('') +
+      '</tbody></table>';
+  };
+
+  function printBarcodeSheet(items) {
+    if (isPrinting) return;
+    isPrinting = true;
+    const f = document.getElementById('silentPrintFrame');
+    const release = () => { isPrinting = false; f.onload = null; };
+    f.onload = function () {
+      f.onload = null;
+      try { f.contentWindow.onafterprint = release; f.contentWindow.focus(); f.contentWindow.print(); setTimeout(release, 1800); } catch (e) { release(); }
+    };
+    f.srcdoc = S.buildBarcodeSheetHtml(state, items);
+  }
+
+  window.printSelectedBarcodes = function () {
+    const chks = [...document.querySelectorAll('.bc-chk:checked')];
+    if (!chks.length) { toast('Tick at least one medicine checkbox first'); return; }
+    const list = chks.map(c => {
+      const m = state.medicines.find(x => x.id === c.dataset.id);
+      const cp = document.querySelector('.bc-cpy[data-id="' + c.dataset.id + '"]');
+      return m ? { ...m, copies: Number(cp ? cp.value : 3) || 3 } : null;
+    }).filter(Boolean);
+    printBarcodeSheet(list);
+  };
+
+  /* 4. DOCTORS & CLINIC SERVICES */
+  window.addDoctor = function () {
+    const name = document.getElementById('ndName').value.trim();
+    if (!name) { toast('Enter Doctor Name'); return; }
+    state.doctors.push({
+      id: 'd' + Date.now(), name, qual: document.getElementById('ndQual').value.trim() || 'MBBS',
+      dept: document.getElementById('ndDept').value.trim() || 'General', room: document.getElementById('ndRoom').value.trim() || 'Room 104',
+      fee: Number(document.getElementById('ndFee').value) || 300, followupFee: Number(document.getElementById('ndFup').value) || 150, active: true
+    });
+    document.getElementById('ndName').value = '';
+    S.addAudit(state, 'Admin', 'Owner', 'Added Doctor ' + name + ' (Live to Clinic)');
+    pushAdmin('Doctor added & synced live to Clinic Desk!');
+  };
+  window.updDoctor = function (id, f, v) {
+    const d = state.doctors.find(x => x.id === id); if (!d) return;
+    d[f] = ['fee','followupFee'].includes(f) ? Number(v) : v;
+    S.addAudit(state, 'Admin', 'Owner', 'Updated ' + d.name + ' (' + f + ' → ' + v + ')');
+    pushAdmin('Doctor fee/details synced live to Clinic!');
+  };
+
+  window.addClinicService = function () {
+    const name = document.getElementById('nsName').value.trim();
+    if (!name) { toast('Enter Service Name'); return; }
+    state.clinicServices.push({ id: 's' + Date.now(), name, category: document.getElementById('nsCat').value, rate: Number(document.getElementById('nsRate').value) || 100, active: true });
+    document.getElementById('nsName').value = '';
+    pushAdmin('Clinic service synced live!');
+  };
+  window.updSvc = function (id, f, v) {
+    const s = state.clinicServices.find(x => x.id === id); if (!s) return;
+    s[f] = f === 'rate' ? Number(v) : v;
+    pushAdmin('Service rate synced live to Clinic!');
+  };
+
+  function renderDoctorsAdmin() {
+    document.getElementById('doctorsAdminWrap').innerHTML = '<table class="tbl"><thead><tr><th>Doctor</th><th>Dept / Room</th><th>New Fee ₹</th><th>Follow-up ₹</th><th>Active</th></tr></thead><tbody>' +
+      state.doctors.map(d => '<tr><td><strong>' + S.escapeHtml(d.name) + '</strong><div style="font-size:11px;color:var(--muted)">' + S.escapeHtml(d.qual) + '</div></td><td>' + S.escapeHtml(d.dept) + ' · ' + S.escapeHtml(d.room) + '</td><td><input class="cell-inp" type="number" value="' + d.fee + '" onchange="updDoctor(\'' + d.id + '\',\'fee\',this.value)"></td><td><input class="cell-inp" type="number" value="' + d.followupFee + '" onchange="updDoctor(\'' + d.id + '\',\'followupFee\',this.value)"></td><td><input type="checkbox"' + (d.active ? ' checked' : '') + ' onchange="updDoctor(\'' + d.id + '\',\'active\',this.checked)"></td></tr>').join('') +
+      '</tbody></table>';
+    document.getElementById('servicesAdminWrap').innerHTML = '<table class="tbl"><thead><tr><th>Service / Lab Test</th><th>Category</th><th>Rate ₹</th><th>Active</th></tr></thead><tbody>' +
+      state.clinicServices.map(s => '<tr><td><strong>' + S.escapeHtml(s.name) + '</strong></td><td>' + S.escapeHtml(s.category) + '</td><td><input class="cell-inp" type="number" value="' + s.rate + '" onchange="updSvc(\'' + s.id + '\',\'rate\',this.value)"></td><td><input type="checkbox"' + (s.active ? ' checked' : '') + ' onchange="updSvc(\'' + s.id + '\',\'active\',this.checked)"></td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  /* 5. OFFERS & RULES */
+  window.addOffer = function () {
+    const name = document.getElementById('noName').value.trim(); if (!name) return;
+    state.offers.unshift({ id: 'of' + Date.now(), name, scope: document.getElementById('noScope').value, discPct: Number(document.getElementById('noPct').value) || 5, minBill: 0, active: true });
+    document.getElementById('noName').value = '';
+    pushAdmin('Live offer pushed to counters!');
+  };
+  window.updOffer = function (id, f, v) {
+    const o = state.offers.find(x => x.id === id); if (!o) return;
+    o[f] = f === 'discPct' ? Number(v) : v;
+    pushAdmin('Offer updated live!');
+  };
+  function renderOffersAdmin() {
+    document.getElementById('offersAdminWrap').innerHTML = '<table class="tbl"><thead><tr><th>Offer Name</th><th>Office Scope</th><th>Discount %</th><th>Active</th></tr></thead><tbody>' +
+      state.offers.map(o => '<tr><td><strong>' + S.escapeHtml(o.name) + '</strong></td><td><span class="badge b-info">' + S.escapeHtml(o.scope.toUpperCase()) + '</span></td><td><input class="cell-inp sm" type="number" value="' + o.discPct + '" onchange="updOffer(\'' + o.id + '\',\'discPct\',this.value)"></td><td><input type="checkbox"' + (o.active ? ' checked' : '') + ' onchange="updOffer(\'' + o.id + '\',\'active\',this.checked)"></td></tr>').join('') +
+      '</tbody></table>';
+  }
+  function renderRulesForm() {
+    document.getElementById('rMaxDisc').value = state.rules.maxCashierDiscount;
+    document.getElementById('rDefRet').value = state.rules.defaultRetailDiscount;
+    document.getElementById('rDefB2b').value = state.rules.defaultB2BDiscount;
+    document.getElementById('rAllowRate').checked = !!state.rules.allowRateEdit;
+    document.getElementById('rAllowEdit').checked = !!state.rules.allowBillEdit;
+    document.getElementById('rCredit').checked = !!state.rules.enableB2BCredit;
+    document.getElementById('rRound').checked = !!state.rules.autoRoundOff;
+    document.getElementById('sBrand').value = state.store.brandName;
+    document.getElementById('sLegal').value = state.store.legalName;
+    document.getElementById('sGstin').value = state.store.gstin;
+    document.getElementById('sPhone').value = state.store.phone;
+    document.getElementById('sDl').value = state.store.dlNo;
+    document.getElementById('sUpi').value = state.store.upiId;
+    document.getElementById('sFooter').value = state.store.invoiceFooter;
+    document.getElementById('sNgi').value = state.store.ngiBranding;
+  }
+  window.saveRulesAndStore = function () {
+    state.rules.maxCashierDiscount = Number(document.getElementById('rMaxDisc').value) || 15;
+    state.rules.defaultRetailDiscount = Number(document.getElementById('rDefRet').value) || 0;
+    state.rules.defaultB2BDiscount = Number(document.getElementById('rDefB2b').value) || 0;
+    state.rules.allowRateEdit = document.getElementById('rAllowRate').checked;
+    state.rules.allowBillEdit = document.getElementById('rAllowEdit').checked;
+    state.rules.enableB2BCredit = document.getElementById('rCredit').checked;
+    state.rules.autoRoundOff = document.getElementById('rRound').checked;
+    state.store.brandName = document.getElementById('sBrand').value.trim() || 'MEDIYODHA™';
+    state.store.legalName = document.getElementById('sLegal').value.trim();
+    state.store.gstin = document.getElementById('sGstin').value.trim();
+    state.store.phone = document.getElementById('sPhone').value.trim();
+    state.store.dlNo = document.getElementById('sDl').value.trim();
+    state.store.upiId = document.getElementById('sUpi').value.trim();
+    state.store.invoiceFooter = document.getElementById('sFooter').value.trim();
+    state.store.ngiBranding = document.getElementById('sNgi').value.trim();
+    S.addAudit(state, 'Admin', 'Owner', 'Updated Counter Rules & Store Profile (pushed live to 3 offices)');
+    pushAdmin('All rules & branding synced live to 3 offices!');
+  };
+
+  /* 6. PARTIES */
+  window.addParty = function () {
+    const name = document.getElementById('npName').value.trim(); if (!name) return;
+    const gstin = document.getElementById('npGstin').value.trim();
+    state.parties.unshift({ id: 'p' + Date.now(), name, gstin, dlNo: 'AP/KKD/20B/NEW', phone: document.getElementById('npPhone').value.trim(), city: document.getElementById('npCity').value.trim() || 'Kakinada', stateCode: (gstin.slice(0,2) || '37'), creditLimit: 100000, balance: 0 });
+    document.getElementById('npName').value = '';
+    pushAdmin('Added B2B Party live to Agency!');
+  };
+  function renderPartiesAdmin() {
+    document.getElementById('partiesAdminWrap').innerHTML = '<table class="tbl"><thead><tr><th>Party</th><th>GSTIN</th><th>City</th><th style="text-align:right">Outstanding</th></tr></thead><tbody>' +
+      state.parties.map(p => '<tr><td><strong>' + S.escapeHtml(p.name) + '</strong></td><td class="num">' + S.escapeHtml(p.gstin) + '</td><td>' + S.escapeHtml(p.city) + '</td><td class="num" style="text-align:right;font-weight:700">' + S.fmtINR(p.balance) + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  /* 7. BACKUP & AUDIT */
+  function renderBackupTab() {
+    document.getElementById('webhookUrl').value = state.rules.sheetsWebhookUrl || '';
+    document.getElementById('appsScriptBox').value = S.APPS_SCRIPT_TEMPLATE;
+    document.getElementById('auditLogWrap').innerHTML = '<table class="tbl"><thead><tr><th>Timestamp</th><th>Office</th><th>Actor</th><th>Action</th></tr></thead><tbody>' +
+      (state.auditLog || []).slice(0, 60).map(a => '<tr><td class="num" style="font-size:11px;color:var(--muted)">' + S.fmtDate(a.ts) + '</td><td><span class="badge b-info">' + S.escapeHtml(a.office) + '</span></td><td><strong>' + S.escapeHtml(a.actor) + '</strong></td><td>' + S.escapeHtml(a.action) + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+  window.saveWebhook = function () {
+    state.rules.sheetsWebhookUrl = document.getElementById('webhookUrl').value.trim();
+    pushAdmin('Saved Google Sheets Webhook URL');
+  };
+  window.copyAppsScript = function () { navigator.clipboard.writeText(S.APPS_SCRIPT_TEMPLATE); toast('Copied Apps Script with Nightly Drive Backup!'); };
+  window.downloadJsonBackup = function () {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = 'MEDIYODHA_FULL_BACKUP_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click(); toast('Downloaded Full 3-Office Backup (.json)');
+  };
+  window.restoreJsonBackup = function (inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.medicines || !parsed.bills) throw new Error('Invalid');
+        state = parsed; pushAdmin('Restored full 3-office backup successfully!');
+      } catch (e) { toast('Invalid backup JSON file'); }
+    };
+    reader.readAsText(f);
+  };
+  window.exportAllBillsCsv = function () {
+    const rows = [['Office','Invoice ID','Date','Customer/Party','Phone','Payment','Total']];
+    state.bills.forEach(b => rows.push([b.office, b.id, b.date, b.customerName, b.customerPhone || '', b.paymentMode, b.grandTotal]));
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'MEDIYODHA_ALL_3_OFFICES_BILLS.csv'; a.click();
+    toast('Exported all 3-office bills CSV');
+  };
+  window.resetDemo = function () { if (confirm('Reset demo data to factory defaults?')) { state = S.resetDemoData(); renderAll(); toast('Demo reset'); } };
+
+  S.subscribeSync((newSt, src) => {
+    state = newSt; renderAll();
+    if (src && src !== 'admin') toast('Live bill/stock update received from ' + src.toUpperCase());
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

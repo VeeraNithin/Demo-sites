@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0369a1">
+<title>MEDIYODHA™ — Office 2: Clinic OP &amp; Rx Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mediyodha-suite-core.js?v=3"></script>
+<style>
+  :root {
+    color-scheme: light; --bg: #f1f5f9; --surface: #fff; --surface-soft: #f8fafc;
+    --border: rgba(15,23,42,0.09); --border-strong: rgba(15,23,42,0.16);
+    --ink: #0f172a; --muted: #64748b; --brand: #0369a1; --brand-dark: #075985;
+    --brand-soft: #e0f2fe; --brand-tint: #f0f9ff; --danger: #e11d48; --danger-soft: #ffe4e6;
+    --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04);
+    --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif; --font-mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100vh; width: 100vw; overflow: hidden; font-family: var(--font-ui); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+  input, select, button, textarea { font-family: inherit; touch-action: manipulation; }
+  input, select, textarea { user-select: text; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+  .topbar { height: 56px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 10px; z-index: 30; }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#0369a1,#0284c7); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--brand); font-weight: 700; }
+  .nav-tabs { display: flex; align-items: center; gap: 4px; }
+  .nav-tab { border: none; background: transparent; padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .nav-tab:hover { background: var(--bg); color: var(--ink); }
+  .nav-tab.active { background: var(--brand-tint); color: var(--brand); font-weight: 700; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 999px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #0284c7; }
+  .cashier-sel { border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; }
+  .top-link { text-decoration: none; background: #0f172a; color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .top-link.ghost { background: #e2e8f0; color: var(--ink); }
+
+  .workspace { flex: 1; min-height: 0; overflow: hidden; }
+  .view-pane { height: 100%; width: 100%; display: none; overflow: hidden; }
+  .view-pane.active { display: flex; }
+  .pos-grid { display: grid; grid-template-columns: 1fr 376px; width: 100%; height: 100%; overflow: hidden; }
+  .pos-left { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 10px; overflow: hidden; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-card); }
+  .card-pad { padding: 11px 13px; flex-shrink: 0; }
+  .sec-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .grid-4 { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr 1.3fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 8px; margin-top: 8px; }
+  .field-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; display: block; }
+  .inp, .sel { width: 100%; height: 34px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 9px; font-size: 12.5px; font-weight: 500; background: #fff; }
+  .inp:focus, .sel:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(3,105,161,0.12); }
+
+  .svc-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .svc-chip { border: 1px solid #bae6fd; background: var(--brand-tint); color: var(--brand-dark); padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .svc-chip:hover { background: var(--brand-soft); }
+
+  .rx-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .rx-head { padding: 9px 13px; border-bottom: 1px solid var(--border); background: var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .rx-builder { display: grid; grid-template-columns: 1.8fr 0.9fr 0.8fr 1.1fr auto; gap: 7px; padding: 9px 13px; border-bottom: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+  .rx-body { flex: 1; min-height: 0; overflow-y: auto; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.tbl thead th { position: sticky; top: 0; background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); z-index: 2; }
+  table.tbl tbody td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .mini-btn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .mini-btn.pri { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .mini-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: #fda4af; }
+  .del-btn { border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; width: 26px; height: 26px; border-radius: 6px; }
+  .del-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+  .checkout-dock { background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; gap: 8px; overflow: hidden; }
+  .dock-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .token-banner { background: linear-gradient(135deg,#0369a1,#0284c7); color: #fff; border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; }
+  .bill-lines { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .bill-line { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 5px 7px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+  .grand-box { margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed var(--border-strong); display: flex; justify-content: space-between; align-items: baseline; }
+  .grand-val { font-family: var(--font-mono); font-size: 25px; font-weight: 800; color: var(--brand); }
+  .pay-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pay-btn { border: 1.5px solid var(--border-strong); background: #fff; padding: 7px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .pay-btn.active { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+  .btn-primary { height: 42px; border: none; border-radius: 10px; background: linear-gradient(135deg,#0369a1,#0284c7); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 12px rgba(3,105,161,0.25); }
+  .cta-subrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .btn-sec { height: 35px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-wa { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+
+  .full-pane { flex: 1; display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; min-height: 0; overflow: hidden; }
+  .pane-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; flex-shrink: 0; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); background: var(--brand-soft); color: var(--brand-dark); }
+  .empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); padding: 24px; text-align: center; font-size: 12.5px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px); background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 180ms; z-index: 200; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-title" id="brandTitle">MEDIYODHA™</div>
+        <div class="brand-sub">OFFICE 2 · CLINIC OP &amp; Rx DESK</div>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" id="tabDesk" onclick="switchView('desk')">OP Registration &amp; Rx</button>
+      <button class="nav-tab" id="tabQueue" onclick="switchView('queue')">OP Queue &amp; Receipts (<span id="queueCount" class="num">0</span>)</button>
+      <button class="nav-tab" id="tabDoctors" onclick="switchView('doctors')">Doctors &amp; Fees (Live)</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="sync-pill"><span class="sync-dot"></span>Doctors &amp; Fees Live from Admin</div>
+      <select class="cashier-sel" id="cashierSelect" onchange="changeCashier(this.value)"></select>
+      <a class="top-link ghost" href="mediyodha-suite.html">All 3 Offices</a>
+      <a class="top-link" href="mediyodha-admin.html" target="_blank" rel="noopener">Admin Panel ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="view-pane active" id="viewDesk">
+      <div class="pos-grid">
+        <div class="pos-left">
+          <div class="card card-pad">
+            <div class="sec-title">
+              <span>Patient Registration &amp; Doctor Selection</span>
+              <span style="color:var(--brand)" id="doctorRoomBadge">Room 101</span>
+            </div>
+            <div class="grid-4">
+              <div><label class="field-lbl">Patient Name *</label><input class="inp" id="patName" placeholder="e.g. Srinivas Rao"></div>
+              <div><label class="field-lbl">Mobile (WhatsApp)</label><input class="inp" id="patPhone" inputmode="tel" placeholder="98480XXXXX"></div>
+              <div><label class="field-lbl">Age / Sex</label><input class="inp" id="patAgeSex" placeholder="42 / M"></div>
+              <div><label class="field-lbl">Consulting Doctor (Live Admin Fees)</label><select class="sel" id="docSelect" onchange="renderDock()"></select></div>
+            </div>
+            <div class="grid-3">
+              <div><label class="field-lbl">Visit Type</label>
+                <select class="sel" id="visitType" onchange="renderDock()">
+                  <option value="New Consultation">New Consultation</option>
+                  <option value="Follow-up Visit">Follow-up Visit</option>
+                </select>
+              </div>
+              <div><label class="field-lbl">Vitals (BP / Temp / Weight)</label><input class="inp" id="patVitals" placeholder="BP 120/80 · 98.6°F · 68kg"></div>
+              <div><label class="field-lbl">Clinical Notes / Diagnosis</label><input class="inp" id="patDiag" placeholder="Viral fever, mild cough…"></div>
+            </div>
+            <div class="svc-bar" id="svcChips"></div>
+          </div>
+
+          <div class="card rx-card">
+            <div class="rx-head">
+              <strong style="font-size:13px">℞ Prescription Builder (Connected to Live Pharmacy Stock)</strong>
+              <button class="mini-btn danger" onclick="clearDesk()">Clear Form</button>
+            </div>
+            <div class="rx-builder">
+              <select class="sel" id="rxMedSelect"></select>
+              <select class="sel" id="rxDose">
+                <option value="1-0-1">1-0-1 (Morn-Night)</option>
+                <option value="1-0-0">1-0-0 (Morning)</option>
+                <option value="0-0-1">0-0-1 (Night)</option>
+                <option value="1-1-1">1-1-1 (3 Times)</option>
+                <option value="SOS">SOS (If needed)</option>
+              </select>
+              <select class="sel" id="rxDays">
+                <option value="3 Days">3 Days</option>
+                <option value="5 Days" selected>5 Days</option>
+                <option value="7 Days">7 Days</option>
+                <option value="15 Days">15 Days</option>
+                <option value="30 Days">30 Days</option>
+              </select>
+              <select class="sel" id="rxTiming">
+                <option value="After Food">After Food</option>
+                <option value="Before Breakfast">Before Breakfast</option>
+                <option value="Before Food">Before Food</option>
+                <option value="At Bedtime">At Bedtime</option>
+              </select>
+              <button class="mini-btn pri" onclick="addRxRow()">+ Add ℞</button>
+            </div>
+            <div class="rx-body" id="rxBody"></div>
+          </div>
+        </div>
+
+        <aside class="checkout-dock">
+          <div class="token-banner">
+            <div>
+              <div style="font-size:10.5px;font-weight:700;opacity:0.85;text-transform:uppercase">Next OP Token</div>
+              <div class="num" style="font-size:24px;font-weight:800" id="nextTokenDisplay">#14</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;opacity:0.88" id="nextInvDisplay">MY-CL-504</div>
+              <div style="font-size:11px;font-weight:700;margin-top:2px" id="docFeeDisplay">Fee: ₹300</div>
+            </div>
+          </div>
+
+          <div class="dock-box" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0">
+            <div>
+              <div class="sec-title" style="margin-bottom:6px"><span>OP Fee &amp; Clinic Services</span><span id="svcCountLbl">1 item</span></div>
+              <div class="bill-lines" id="billLines"></div>
+            </div>
+            <div class="grand-box">
+              <span style="font-size:13px;font-weight:800">TOTAL PAYABLE</span>
+              <span class="grand-val" id="grandVal">₹300.00</span>
+            </div>
+          </div>
+
+          <div class="dock-box">
+            <div class="sec-title" style="margin-bottom:6px"><span>Payment Mode</span><span class="num" id="upiIdDisplay" style="color:var(--brand)"></span></div>
+            <div class="pay-modes">
+              <button class="pay-btn active" id="payCash" onclick="setPayMode('Cash')">Cash</button>
+              <button class="pay-btn" id="payUPI" onclick="setPayMode('UPI')">UPI</button>
+              <button class="pay-btn" id="payCard" onclick="setPayMode('Card')">Card</button>
+            </div>
+          </div>
+
+          <div>
+            <button class="btn-primary" onclick="saveClinicVisit('receipt')">Save &amp; Print OP Receipt (F9)</button>
+            <div class="cta-subrow">
+              <button class="btn-sec" style="color:var(--brand);border-color:var(--brand)" onclick="saveClinicVisit('rx')">Save &amp; Print ℞ (F8)</button>
+              <button class="btn-sec btn-wa" onclick="shareClinicWhatsApp()">WhatsApp OP</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view-pane" id="viewQueue">
+      <div class="full-pane">
+        <div class="pane-toolbar">
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong style="font-size:14px">Clinic OP Token Queue &amp; Receipts</strong>
+            <input class="inp" id="queueSearch" placeholder="Search token, patient, doctor…" oninput="renderQueue()" style="width:270px">
+          </div>
+          <div class="num" style="font-size:12px;color:var(--muted);font-weight:600" id="queueSummary"></div>
+        </div>
+        <div class="card" style="flex:1;min-height:0;overflow-y:auto" id="queueWrap"></div>
+      </div>
+    </section>
+
+    <section class="view-pane" id="viewDoctors">
+      <div class="full-pane">
+        <div class="pane-toolbar">
+          <strong style="font-size:14px">Active Doctors, Fees &amp; Clinic Services</strong>
+          <a class="mini-btn pri" href="mediyodha-admin.html" target="_blank" rel="noopener" style="text-decoration:none">Edit Doctors &amp; Fees in Admin Panel ↗</a>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;flex:1;min-height:0">
+          <div class="card" style="overflow-y:auto" id="doctorsListWrap"></div>
+          <div class="card" style="overflow-y:auto" id="servicesListWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<iframe id="silentPrintFrame" aria-hidden="true" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"></iframe>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  const S = window.MediyodhaSuite;
+  let state = S.loadState();
+  let payMode = 'Cash', selectedServices = [], rxList = [], isPrinting = false;
+
+  function toast(m) {
+    const el = document.getElementById('toast');
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  window.switchView = function (v) {
+    ['desk','queue','doctors'].forEach(k => {
+      document.getElementById('view' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
+      document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v);
+    });
+    if (v === 'queue') renderQueue();
+    if (v === 'doctors') renderDoctorsTab();
+  };
+
+  window.changeCashier = function (id) { state.activeCashierId = id; S.saveState(state, 'clinic'); };
+  window.setPayMode = function (p) {
+    payMode = p;
+    ['Cash','UPI','Card'].forEach(k => document.getElementById('pay' + k).classList.toggle('active', k === p));
+  };
+
+  function applyConfig() {
+    document.getElementById('brandTitle').textContent = state.store.brandName;
+    document.getElementById('upiIdDisplay').textContent = 'UPI: ' + state.store.upiId;
+    document.getElementById('nextTokenDisplay').textContent = '#' + state.store.nextTokenNo;
+    document.getElementById('nextInvDisplay').textContent = state.store.clinicPrefix + state.store.nextClinicNo;
+    const clBills = state.bills.filter(b => b.office === 'clinic');
+    document.getElementById('queueCount').textContent = clBills.length;
+
+    document.getElementById('cashierSelect').innerHTML = state.cashiers.filter(c => c.active).map(c =>
+      '<option value="' + c.id + '"' + (c.id === state.activeCashierId ? ' selected' : '') + '>' + S.escapeHtml(c.name) + '</option>'
+    ).join('');
+
+    const docSel = document.getElementById('docSelect');
+    const prevDoc = docSel.value;
+    const activeDocs = state.doctors.filter(d => d.active);
+    docSel.innerHTML = activeDocs.map(d =>
+      '<option value="' + d.id + '">' + S.escapeHtml(d.name) + ' · ' + S.escapeHtml(d.dept) + ' (₹' + d.fee + ' / F-Up ₹' + d.followupFee + ')</option>'
+    ).join('');
+    if (prevDoc && activeDocs.some(d => d.id === prevDoc)) docSel.value = prevDoc;
+
+    const svcs = state.clinicServices.filter(s => s.active);
+    document.getElementById('svcChips').innerHTML = '<span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase">Add Clinic Service:</span>' +
+      svcs.map(s => '<button class="svc-chip" onclick="addService(\'' + s.id + '\')">+ ' + S.escapeHtml(s.name) + ' (₹' + s.rate + ')</button>').join('');
+
+    document.getElementById('rxMedSelect').innerHTML = state.medicines.map(m =>
+      '<option value="' + m.id + '">' + S.escapeHtml(m.name) + ' (' + S.escapeHtml(m.pack) + ') — Stk: ' + m.stock + '</option>'
+    ).join('');
+
+    renderDock(); renderRxTable(); renderQueue(); renderDoctorsTab();
+  }
+
+  window.addService = function (sid) {
+    const s = state.clinicServices.find(x => x.id === sid); if (!s) return;
+    const ex = selectedServices.find(x => x.id === sid);
+    if (ex) ex.qty += 1; else selectedServices.push({ id: s.id, name: s.name, rate: s.rate, qty: 1 });
+    renderDock();
+  };
+  window.removeService = function (idx) { selectedServices.splice(idx, 1); renderDock(); };
+
+  window.addRxRow = function () {
+    const mid = document.getElementById('rxMedSelect').value;
+    const m = state.medicines.find(x => x.id === mid); if (!m) return;
+    rxList.push({
+      name: m.name,
+      dose: document.getElementById('rxDose').value,
+      days: document.getElementById('rxDays').value,
+      timing: document.getElementById('rxTiming').value
+    });
+    renderRxTable();
+  };
+  window.removeRx = function (i) { rxList.splice(i, 1); renderRxTable(); };
+
+  function renderRxTable() {
+    const wrap = document.getElementById('rxBody');
+    if (!rxList.length) {
+      wrap.innerHTML = '<div class="empty">No medicines prescribed yet. Pick a medicine above and click <strong>+ Add ℞</strong> (optional — you can also print a blank Rx sheet).</div>';
+      return;
+    }
+    wrap.innerHTML = '<table class="tbl"><thead><tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Duration</th><th>Instructions</th><th style="width:36px"></th></tr></thead><tbody>' +
+      rxList.map((r, i) => '<tr><td class="num">' + (i + 1) + '</td><td><strong>' + S.escapeHtml(r.name) + '</strong></td><td class="num">' + S.escapeHtml(r.dose) + '</td><td>' + S.escapeHtml(r.days) + '</td><td>' + S.escapeHtml(r.timing) + '</td><td><button class="del-btn" onclick="removeRx(' + i + ')">×</button></td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  function getActiveDoctor() {
+    const id = document.getElementById('docSelect').value;
+    return state.doctors.find(d => d.id === id) || state.doctors.find(d => d.active) || state.doctors[0];
+  }
+
+  function buildLineItems() {
+    const doc = getActiveDoctor();
+    const visit = document.getElementById('visitType').value;
+    const fee = doc ? (visit === 'Follow-up Visit' ? Number(doc.followupFee) : Number(doc.fee)) : 0;
+    const items = [];
+    if (doc) items.push({ name: 'Consultation — ' + doc.name + ' (' + (visit === 'Follow-up Visit' ? 'Follow-up' : 'New') + ')', qty: 1, rate: fee, lineTotal: fee, isDoc: true });
+    selectedServices.forEach((s, idx) => items.push({ name: s.name, qty: s.qty, rate: s.rate, lineTotal: s.qty * s.rate, svcIdx: idx }));
+    return { doc, visit, fee, items, total: items.reduce((a, b) => a + b.lineTotal, 0) };
+  }
+
+  window.renderDock = function () {
+    const d = buildLineItems();
+    document.getElementById('doctorRoomBadge').textContent = d.doc ? (d.doc.room + ' · ' + d.doc.dept) : '-';
+    document.getElementById('docFeeDisplay').textContent = 'Fee: ₹' + d.fee;
+    document.getElementById('svcCountLbl').textContent = d.items.length + ' item' + (d.items.length === 1 ? '' : 's');
+    document.getElementById('grandVal').textContent = S.fmtINR(d.total);
+    document.getElementById('billLines').innerHTML = d.items.map(it =>
+      '<div class="bill-line"><div><strong>' + S.escapeHtml(it.name) + '</strong>' + (it.qty > 1 ? ' ×' + it.qty : '') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px"><span class="num" style="font-weight:700">₹' + it.lineTotal.toFixed(0) + '</span>' +
+      (it.isDoc ? '' : '<button class="del-btn" onclick="removeService(' + it.svcIdx + ')">×</button>') + '</div></div>'
+    ).join('');
+  };
+
+  window.clearDesk = function (silent) {
+    document.getElementById('patName').value = '';
+    document.getElementById('patPhone').value = '';
+    document.getElementById('patAgeSex').value = '';
+    document.getElementById('patVitals').value = '';
+    document.getElementById('patDiag').value = '';
+    selectedServices = []; rxList = [];
+    renderDock(); renderRxTable();
+    if (!silent) toast('Cleared OP form');
+  };
+
+  function printDirect(bill, kind) {
+    if (isPrinting) return;
+    isPrinting = true;
+    const f = document.getElementById('silentPrintFrame');
+    const release = () => { isPrinting = false; f.onload = null; };
+    f.onload = function () {
+      f.onload = null;
+      try {
+        f.contentWindow.onafterprint = release;
+        f.contentWindow.focus();
+        f.contentWindow.print();
+        setTimeout(release, 1800);
+      } catch (e) { release(); }
+    };
+    f.srcdoc = S.buildClinicPrintHtml(state, bill, kind);
+  }
+
+  window.saveClinicVisit = function (printKind) {
+    const patName = document.getElementById('patName').value.trim();
+    if (!patName) { toast('Enter Patient Name first'); document.getElementById('patName').focus(); return; }
+    const d = buildLineItems();
+    const cashier = state.cashiers.find(c => c.id === state.activeCashierId) || state.cashiers[0];
+    const billId = state.store.clinicPrefix + state.store.nextClinicNo;
+    const tokenNo = state.store.nextTokenNo;
+    state.store.nextClinicNo += 1;
+    state.store.nextTokenNo += 1;
+
+    const bill = {
+      id: billId, office: 'clinic', type: 'clinic', tokenNo,
+      date: new Date().toISOString(),
+      cashier: cashier ? cashier.name : 'Clinic Desk',
+      customerName: patName,
+      customerPhone: document.getElementById('patPhone').value.trim(),
+      ageSex: document.getElementById('patAgeSex').value.trim(),
+      doctorId: d.doc ? d.doc.id : '',
+      doctorName: d.doc ? d.doc.name : 'Doctor',
+      doctorDept: d.doc ? d.doc.dept : '',
+      visitType: d.visit,
+      paymentMode: payMode,
+      vitals: document.getElementById('patVitals').value.trim(),
+      diagnosis: document.getElementById('patDiag').value.trim(),
+      items: d.items.map(x => ({ name: x.name, qty: x.qty, rate: x.rate, lineTotal: x.lineTotal })),
+      rxList: JSON.parse(JSON.stringify(rxList)),
+      subtotal: d.total, discountTotal: 0, taxableTotal: d.total, cgst: 0, sgst: 0, igst: 0, roundOff: 0, grandTotal: d.total, status: 'PAID'
+    };
+
+    state.bills.unshift(bill);
+    S.addAudit(state, 'Clinic', bill.cashier, 'OP Token #' + tokenNo + ' (' + bill.id + ') — ' + bill.customerName + ' · ' + S.fmtINR(bill.grandTotal));
+    S.saveState(state, 'clinic');
+    S.syncToGoogleSheets(state, 'BILL', bill);
+    applyConfig();
+    clearDesk(true);
+    toast('Saved Token #' + tokenNo + ' · Synced to Sheets');
+    printDirect(bill, printKind);
+  };
+
+  window.shareClinicWhatsApp = function () {
+    const patName = document.getElementById('patName').value.trim() || 'Patient';
+    const d = buildLineItems();
+    const digits = document.getElementById('patPhone').value.replace(/\D/g, '');
+    const txt = ['*' + state.store.brandName + ' Clinic*', 'Patient: ' + patName, 'Doctor: ' + (d.doc ? d.doc.name : '-'), 'Token: #' + state.store.nextTokenNo, 'Total Paid: *' + S.fmtINR(d.total) + '*', 'Wishing you a speedy recovery!'].join('\n');
+    window.open(digits ? ('https://wa.me/91' + digits.slice(-10) + '?text=' + encodeURIComponent(txt)) : ('https://wa.me/?text=' + encodeURIComponent(txt)), '_blank', 'noopener');
+  };
+
+  window.renderQueue = function () {
+    const q = (document.getElementById('queueSearch').value || '').trim().toLowerCase();
+    const list = state.bills.filter(b => b.office === 'clinic' && (!q || b.id.toLowerCase().includes(q) || String(b.tokenNo || '').includes(q) || (b.customerName || '').toLowerCase().includes(q) || (b.doctorName || '').toLowerCase().includes(q)));
+    document.getElementById('queueSummary').textContent = list.length + ' OP Visits · ' + S.fmtINR(list.reduce((a, b) => a + b.grandTotal, 0));
+    const wrap = document.getElementById('queueWrap');
+    if (!list.length) { wrap.innerHTML = '<div class="empty">No OP visits recorded yet.</div>'; return; }
+    wrap.innerHTML = '<table class="tbl"><thead><tr><th>Token / ID</th><th>Patient</th><th>Doctor</th><th>Diagnosis / Rx</th><th style="text-align:right">Paid</th><th style="text-align:right">Print</th></tr></thead><tbody>' +
+      list.map(b => '<tr><td><span class="badge">#' + S.escapeHtml(b.tokenNo || '-') + '</span> <span class="num" style="font-size:11.5px;color:var(--muted)">' + S.escapeHtml(b.id) + '</span></td>' +
+        '<td><strong>' + S.escapeHtml(b.customerName) + '</strong><div style="font-size:11px;color:var(--muted)">' + S.escapeHtml(b.ageSex || '-') + ' · ' + S.escapeHtml(b.customerPhone || '-') + '</div></td>' +
+        '<td><strong>' + S.escapeHtml(b.doctorName) + '</strong><div style="font-size:11px;color:var(--muted)">' + S.escapeHtml(b.visitType || '') + '</div></td>' +
+        '<td style="font-size:12px">' + S.escapeHtml(b.diagnosis || '-') + ' <span class="badge">' + ((b.rxList || []).length) + ' Rx</span></td>' +
+        '<td class="num" style="text-align:right;font-weight:700">' + S.fmtINR(b.grandTotal) + '</td>' +
+        '<td style="text-align:right"><button class="mini-btn" onclick="reprintClinic(\'' + b.id + '\',\'receipt\')">Receipt</button> <button class="mini-btn pri" onclick="reprintClinic(\'' + b.id + '\',\'rx\')">℞ Print</button></td></tr>').join('') +
+      '</tbody></table>';
+  };
+  window.reprintClinic = function (id, kind) { const b = state.bills.find(x => x.id === id); if (b) printDirect(b, kind); };
+
+  function renderDoctorsTab() {
+    document.getElementById('doctorsListWrap').innerHTML = '<table class="tbl"><thead><tr><th>Doctor</th><th>Dept / Room</th><th style="text-align:right">New Fee</th><th style="text-align:right">Follow-up</th></tr></thead><tbody>' +
+      state.doctors.filter(d => d.active).map(d => '<tr><td><strong>' + S.escapeHtml(d.name) + '</strong><div style="font-size:11px;color:var(--muted)">' + S.escapeHtml(d.qual) + '</div></td><td>' + S.escapeHtml(d.dept) + ' · ' + S.escapeHtml(d.room) + '</td><td class="num" style="text-align:right;font-weight:700">₹' + d.fee + '</td><td class="num" style="text-align:right;font-weight:700">₹' + d.followupFee + '</td></tr>').join('') +
+      '</tbody></table>';
+    document.getElementById('servicesListWrap').innerHTML = '<table class="tbl"><thead><tr><th>Clinic Service / Test</th><th>Category</th><th style="text-align:right">Rate ₹</th></tr></thead><tbody>' +
+      state.clinicServices.filter(s => s.active).map(s => '<tr><td><strong>' + S.escapeHtml(s.name) + '</strong></td><td><span class="badge">' + S.escapeHtml(s.category) + '</span></td><td class="num" style="text-align:right;font-weight:700">₹' + s.rate + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F9') { e.preventDefault(); saveClinicVisit('receipt'); }
+    else if (e.key === 'F8') { e.preventDefault(); saveClinicVisit('rx'); }
+  });
+
+  S.subscribeSync((newSt, src) => {
+    state = newSt; applyConfig();
+    if (src === 'admin') toast('Live Doctors / Fees / Services updated from Admin Panel');
+  });
+
+  applyConfig(); setPayMode('Cash');
+})();
+</script>
+</body>
+</html>
