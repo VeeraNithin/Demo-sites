@@ -1,7 +1,7 @@
 /* ==========================================================================
    MEDIYODHA™ 3-Office Healthcare Software Suite — Core Engine (v4 Production)
    Live-syncs: Pharmacy + Clinic + Medical Agency + Master Admin Control
-   Zero-reinstall live config, Code-39 Barcodes, Auto ITR & GST Filing Engine
+   Zero-reinstall live config, ISO Code-128B Barcodes, Auto ITR & GST Filing
    ========================================================================== */
 
 (function (global) {
@@ -204,31 +204,133 @@
     return 'MY' + (maxNum + 1);
   }
 
-  const CODE39 = {
-    '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
-    '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
-    'A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn',
-    'F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn',
-    'K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn',
-    'P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn',
-    'U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn',
-    'Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'
-  };
+  /* True ISO/IEC 15417 Code-128B Vector Barcode Engine (Modulo-103 Checksum + 12-Module Quiet Zones) */
+  const CODE128 = [
+    '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+    '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+    '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+    '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+    '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+    '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+    '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+    '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+    '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+    '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+    '114131','311141','411131','211412','211214','211232','2331112'
+  ];
 
   function renderBarcodeSvg(code, height) {
-    const h = height || 36;
-    const clean = '*' + String(code || 'MY8901001').toUpperCase().replace(/[^0-9A-Z\-\. ]/g, '') + '*';
-    let x = 6, rects = '';
-    for (let i = 0; i < clean.length; i++) {
-      const pat = CODE39[clean[i]] || CODE39['0'];
+    const h = Math.max(42, Number(height) || 48);
+    const raw = String(code || 'MY8901001').trim().replace(/[^\x20-\x7E]/g, '');
+    const text = raw || 'MY8901001';
+    const codes = [104]; // START B
+    let checksum = 104;
+    for (let i = 0; i < text.length; i++) {
+      const val = text.charCodeAt(i) - 32;
+      if (val >= 0 && val <= 94) {
+        codes.push(val);
+        checksum += val * (i + 1);
+      }
+    }
+    codes.push(checksum % 103);
+    codes.push(106); // STOP
+
+    const modW = 2; // 2px per narrow module for sharp high-DPI & camera scanning
+    const quiet = 12 * modW;
+    let x = quiet, rects = '';
+    for (let i = 0; i < codes.length; i++) {
+      const pat = CODE128[codes[i]] || CODE128[0];
       for (let j = 0; j < pat.length; j++) {
-        const w = pat[j] === 'w' ? 3 : 1;
-        if (j % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + w + '" height="' + h + '" fill="#000"/>';
+        const w = Number(pat[j]) * modW;
+        if (j % 2 === 0) {
+          rects += '<rect x="' + x + '" y="4" width="' + w + '" height="' + h + '" fill="#000000"/>';
+        }
         x += w;
       }
-      x += 2;
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (x + 4) + ' ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + rects + '</svg>';
+    const totalW = x + quiet;
+    const totalH = h + 8;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalW + ' ' + totalH + '" width="100%" height="' + totalH + '" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" style="display:block;max-width:100%;background:#ffffff">' +
+      '<rect x="0" y="0" width="' + totalW + '" height="' + totalH + '" fill="#ffffff"/>' + rects + '</svg>';
+  }
+
+  function extractBarcodeCode(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    // Support scanning MEDIYODHA Info QR codes ("... | Code: MY8901001")
+    const m = str.match(/Code:\s*([A-Za-z0-9\-]+)/i);
+    if (m && m[1]) return m[1].trim();
+    return str;
+  }
+
+  let _zxingPromise = null;
+  function _loadZxingLib() {
+    if (global.ZXing && global.ZXing.BrowserMultiFormatReader) return Promise.resolve(global.ZXing);
+    if (_zxingPromise) return _zxingPromise;
+    _zxingPromise = new Promise(function (resolve, reject) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.async = true;
+      s.onload = function () { resolve(global.ZXing); };
+      s.onerror = function () { reject(new Error('ZXing load failed')); };
+      document.head.appendChild(s);
+    });
+    return _zxingPromise;
+  }
+
+  async function startLiveCameraScan(videoEl, statusEl, onMatch) {
+    let stopped = false;
+    let stream = null;
+    let timer = null;
+    let zxingReader = null;
+    const stop = function () {
+      stopped = true;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (zxingReader) { try { zxingReader.reset(); } catch (_) {} zxingReader = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (videoEl) videoEl.srcObject = null;
+    };
+
+    try {
+      if ('BarcodeDetector' in global) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (stopped) { stop(); return stop; }
+        videoEl.srcObject = stream;
+        const detector = new global.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'qr_code'] });
+        if (statusEl) statusEl.textContent = 'Live Camera Scanner active — hold Code-128 / EAN / QR in frame…';
+        timer = setInterval(async function () {
+          if (stopped || !videoEl || videoEl.readyState < 2) return;
+          try {
+            const hits = await detector.detect(videoEl);
+            if (hits && hits.length) {
+              const code = extractBarcodeCode(hits[0].rawValue);
+              if (code && onMatch(code)) stop();
+            }
+          } catch (_) {}
+        }, 280);
+        return stop;
+      }
+
+      // Cross-browser ZXing-JS live scanner (Windows Chrome/Edge, Firefox, Safari, iOS)
+      if (statusEl) statusEl.textContent = 'Starting universal camera barcode scanner…';
+      const ZXing = await _loadZxingLib();
+      if (stopped) return stop;
+      zxingReader = new ZXing.BrowserMultiFormatReader();
+      if (statusEl) statusEl.textContent = 'Camera active — hold Code-128 / EAN-13 / QR steady in frame…';
+      await zxingReader.decodeFromConstraints(
+        { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
+        videoEl,
+        function (result) {
+          if (stopped || !result) return;
+          const code = extractBarcodeCode(result.getText ? result.getText() : String(result));
+          if (code && onMatch(code)) stop();
+        }
+      );
+      return stop;
+    } catch (e) {
+      if (statusEl) statusEl.textContent = 'Camera unavailable — use USB Barcode Scanner or type code below';
+      return stop;
+    }
   }
 
   function playBeep(ok) {
@@ -619,16 +721,22 @@
     const s = state.store, labels = [];
     list.forEach(function (item) {
       const copies = Math.max(1, Math.min(40, Number(item.copies) || 1));
+      const qrPayload = s.brandName + ' | ' + item.name + (item.salt ? ' (' + item.salt + ')' : '') +
+        ' | Batch: ' + (item.batch || '-') + ' | Exp: ' + (item.expiry || '-') +
+        ' | MRP: Rs.' + Number(item.mrp || 0).toFixed(2) + ' | Code: ' + item.barcode;
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=1&data=' + encodeURIComponent(qrPayload);
       for (let c = 0; c < copies; c++) {
-        labels.push('<div class="lbl"><div class="b">' + escapeHtml(s.brandName) + '</div>' +
+        labels.push('<div class="lbl">' +
+          '<div class="top"><div><div class="b">' + escapeHtml(s.brandName) + '</div>' +
           '<div class="n">' + escapeHtml(item.name) + '</div>' +
-          '<div class="svg">' + renderBarcodeSvg(item.barcode, 34) + '</div>' +
-          '<div class="code">' + escapeHtml(item.barcode) + '</div>' +
-          '<div class="m"><span>MRP ₹' + Number(item.mrp).toFixed(2) + '</span><span>B:' + escapeHtml(item.batch) + ' E:' + escapeHtml(item.expiry) + '</span></div></div>');
+          '<div class="m">MRP ₹' + Number(item.mrp || 0).toFixed(2) + ' · B:' + escapeHtml(item.batch || '-') + ' · E:' + escapeHtml(item.expiry || '-') + '</div></div>' +
+          '<img class="qr" src="' + qrUrl + '" alt="QR ' + escapeHtml(item.barcode) + '"></div>' +
+          '<div class="svg">' + renderBarcodeSvg(item.barcode, 46) + '</div>' +
+          '<div class="code">' + escapeHtml(item.barcode) + '</div></div>');
       }
     });
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>MEDIYODHA Barcode Labels</title>' +
-      '<style>@page{size:A4;margin:8mm}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;color:#000}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}.lbl{border:1px dashed #94a3b8;border-radius:6px;padding:7px 8px;page-break-inside:avoid;background:#fff}.b{font-size:9px;font-weight:800;letter-spacing:0.04em;text-align:center}.n{font-size:10.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px}.svg{padding:0 4px}.code{font-family:"Courier New",monospace;font-size:10px;font-weight:700;text-align:center;letter-spacing:0.08em;margin-top:2px}.m{display:flex;justify-content:space-between;font-size:9px;font-weight:700;margin-top:3px;border-top:0.5px solid #cbd5e1;padding-top:2px}@media print{.lbl{border:0.5px solid #e2e8f0}}</style></head><body>' +
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>MEDIYODHA Real Barcode &amp; QR Labels</title>' +
+      '<style>@page{size:A4;margin:8mm}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}.lbl{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;page-break-inside:avoid;background:#fff}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.b{font-size:9px;font-weight:800;letter-spacing:0.05em;color:#0f766e}.n{font-size:11.5px;font-weight:800;line-height:1.25;margin:2px 0}.m{font-size:9.5px;font-weight:700;color:#334155}.qr{width:46px;height:46px;border:0.5px solid #e2e8f0;border-radius:4px;flex-shrink:0}.svg{background:#fff;padding:2px 0}.code{font-family:"Courier New",monospace;font-size:11px;font-weight:800;text-align:center;letter-spacing:0.12em;margin-top:2px}@media print{.lbl{border:0.5px solid #94a3b8}}</style></head><body>' +
       '<div class="grid">' + labels.join('') + '</div>' + ngiTinyFooter(state) + '</body></html>';
   }
 
@@ -1220,7 +1328,7 @@ function nightlyImmutableBackup() {
 
   global.MediyodhaSuite = {
     STORAGE_KEY, DEFAULT_STATE, loadState, saveState, addAudit, subscribeSync, resetFactoryLedger,
-    round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg,
+    round2, fmtINR, fmtDate, daysUntilExpiry, escapeHtml, nextBarcode, renderBarcodeSvg, extractBarcodeCode, startLiveCameraScan,
     playBeep, attachHardwareScanner, computeBillTotals, computeITRReport, syncToGoogleSheets, flushSyncQueue, pullFromGoogleSheets, getSyncQueueCount,
     buildPrintHtml, buildClinicPrintHtml, buildBarcodeSheetHtml, buildITRPrintHtml, APPS_SCRIPT_TEMPLATE,
     license: { check: checkLicense, activate: activateLicense, openModal: openLicenseModal, getStatus: () => _licState }
