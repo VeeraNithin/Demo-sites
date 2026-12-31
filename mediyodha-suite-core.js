@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'mediyodha_suite_v4';
+  const STORAGE_KEY = 'mediyodha_suite_v4_live';
   const CHANNEL_NAME = 'mediyodha_suite_sync_v4';
 
   const DEFAULT_STATE = {
@@ -29,9 +29,9 @@
       pharmacyPrefix: 'MY-PH-',
       clinicPrefix: 'MY-CL-',
       agencyPrefix: 'MY-AG-',
-      nextPharmacyNo: 1001,
-      nextClinicNo: 501,
-      nextAgencyNo: 2001,
+      nextPharmacyNo: 1,
+      nextClinicNo: 1,
+      nextAgencyNo: 1,
       nextTokenNo: 1,
       invoiceFooter: 'Get well soon! Medicines once sold will not be taken back without original invoice.',
       ngiBranding: 'Software by NGI · ngiai.me'
@@ -54,57 +54,17 @@
       driveBackupFolder: 'MEDIYODHA_BACKUPS / Auto Nightly 11:30 PM',
       lastBackupAt: new Date().toISOString()
     },
-    offers: [
-      { id: 'of1', name: 'Regular Pharmacy 5% Off', scope: 'pharmacy', discPct: 5, minBill: 0, active: true },
-      { id: 'of2', name: 'Senior Citizen 10% Off', scope: 'pharmacy', discPct: 10, minBill: 200, active: true },
-      { id: 'of3', name: 'Health Camp Flat 12% Off', scope: 'all', discPct: 12, minBill: 500, active: true },
-      { id: 'of4', name: 'Agency Bulk Extra 2% Off', scope: 'agency', discPct: 12, minBill: 5000, active: true }
-    ],
+    offers: [],
     doctors: [
-      { id: 'd1', name: 'Dr. Rammurthy', qual: 'MBBS, MD (General Medicine)', dept: 'General Physician', fee: 300, followupFee: 150, room: 'Room 101', active: true },
-      { id: 'd2', name: 'Dr. Priya Sharma', qual: 'MBBS, MS (OBG)', dept: 'Gynecology', fee: 400, followupFee: 200, room: 'Room 102', active: true },
-      { id: 'd3', name: 'Dr. Suresh Reddy', qual: 'MBBS, D.Ortho', dept: 'Orthopedics', fee: 400, followupFee: 200, room: 'Room 103', active: true }
+      { id: 'd1', name: 'Dr. Rammurthy', qual: 'MBBS, MD (General Medicine)', dept: 'General Physician', fee: 300, followupFee: 150, room: 'Room 101', active: true }
     ],
-    clinicServices: [
-      { id: 's1', name: 'Blood Sugar (RBS)', category: 'Lab', rate: 80, active: true },
-      { id: 's2', name: 'ECG (12-Lead)', category: 'Diagnostics', rate: 250, active: true },
-      { id: 's3', name: 'Nebulization', category: 'Procedure', rate: 120, active: true },
-      { id: 's4', name: 'Wound Dressing', category: 'Procedure', rate: 150, active: true },
-      { id: 's5', name: 'IM / IV Injection', category: 'Nursing', rate: 60, active: true },
-      { id: 's6', name: 'CBC Blood Test', category: 'Lab', rate: 300, active: true }
-    ],
+    clinicServices: [],
     cashiers: [
-      { id: 'c1', name: 'Siva Kumar', role: 'Pharmacy Counter', active: true },
-      { id: 'c2', name: 'Anjali Devi', role: 'Clinic Desk', active: true },
-      { id: 'c3', name: 'Raju Naidu', role: 'Agency Billing', active: true },
-      { id: 'c4', name: 'Dr. Rammurthy', role: 'Owner / Admin', active: true }
+      { id: 'c1', name: 'Dr. Rammurthy', role: 'Owner / Admin', active: true }
     ],
     activeCashierId: 'c1',
-    medicines: [
-      { id: 'm1', barcode: 'MY8901001', name: 'Dolo 650mg Tablet', salt: 'Paracetamol 650mg', mfr: 'Micro Labs', hsn: '30049099', batch: 'DL26A14', expiry: '2028-04', rack: 'A-01', pack: '15 Tabs', mrp: 33.75, b2bRate: 24.50, purchaseRate: 21.00, gst: 12, stock: 240, fav: true },
-      { id: 'm2', barcode: 'MY8901002', name: 'Augmentin 625 Duo', salt: 'Amoxycillin 500mg + Clavulanic Acid 125mg', mfr: 'GSK', hsn: '30041030', batch: 'AG26C09', expiry: '2027-09', rack: 'A-04', pack: '10 Tabs', mrp: 223.00, b2bRate: 168.00, purchaseRate: 152.00, gst: 12, stock: 95, fav: true },
-      { id: 'm3', barcode: 'MY8901003', name: 'Pan-D Capsule PR', salt: 'Pantoprazole 40mg + Domperidone 30mg', mfr: 'Alkem', hsn: '30049099', batch: 'PD26F22', expiry: '2027-11', rack: 'B-02', pack: '15 Caps', mrp: 199.00, b2bRate: 146.00, purchaseRate: 130.00, gst: 12, stock: 160, fav: true },
-      { id: 'm4', barcode: 'MY8901004', name: 'Azithral 500 Tablet', salt: 'Azithromycin 500mg', mfr: 'Alembic', hsn: '30042064', batch: 'AZ26D11', expiry: '2027-08', rack: 'A-06', pack: '5 Tabs', mrp: 132.00, b2bRate: 96.00, purchaseRate: 84.00, gst: 12, stock: 88, fav: true },
-      { id: 'm5', barcode: 'MY8901005', name: 'Telma 40 Tablet', salt: 'Telmisartan 40mg', mfr: 'Glenmark', hsn: '30049099', batch: 'TM26B07', expiry: '2028-01', rack: 'C-01', pack: '15 Tabs', mrp: 248.00, b2bRate: 184.00, purchaseRate: 165.00, gst: 12, stock: 120, fav: false },
-      { id: 'm6', barcode: 'MY8901006', name: 'Glycomet-GP 2 Tablet', salt: 'Glimepiride 2mg + Metformin 500mg', mfr: 'USV', hsn: '30049099', batch: 'GG26E18', expiry: '2027-10', rack: 'C-03', pack: '15 Tabs', mrp: 186.50, b2bRate: 139.00, purchaseRate: 124.00, gst: 12, stock: 74, fav: false },
-      { id: 'm7', barcode: 'MY8901007', name: 'Allegra 120mg Tablet', salt: 'Fexofenadine 120mg', mfr: 'Sanofi', hsn: '30049099', batch: 'AL26A03', expiry: '2027-03', rack: 'B-05', pack: '10 Tabs', mrp: 215.00, b2bRate: 162.00, purchaseRate: 145.00, gst: 12, stock: 18, fav: false },
-      { id: 'm8', barcode: 'MY8901008', name: 'Shelcal 500 Tablet', salt: 'Calcium 500mg + Vitamin D3 250IU', mfr: 'Torrent', hsn: '30045090', batch: 'SH26G04', expiry: '2028-02', rack: 'D-01', pack: '15 Tabs', mrp: 144.00, b2bRate: 105.00, purchaseRate: 92.00, gst: 12, stock: 150, fav: true },
-      { id: 'm9', barcode: 'MY8901009', name: 'Ecosprin 75 Tablet', salt: 'Aspirin 75mg', mfr: 'USV', hsn: '30049099', batch: 'EC26C19', expiry: '2028-05', rack: 'C-02', pack: '14 Tabs', mrp: 5.50, b2bRate: 4.10, purchaseRate: 3.50, gst: 12, stock: 420, fav: false },
-      { id: 'm10', barcode: 'MY8901010', name: 'Montair LC Tablet', salt: 'Montelukast 10mg + Levocetirizine 5mg', mfr: 'Cipla', hsn: '30049099', batch: 'ML26B12', expiry: '2027-02', rack: 'B-06', pack: '15 Tabs', mrp: 298.00, b2bRate: 224.00, purchaseRate: 202.00, gst: 12, stock: 22, fav: false },
-      { id: 'm11', barcode: 'MY8901011', name: 'Thyronorm 50mcg', salt: 'Levothyroxine Sodium 50mcg', mfr: 'Abbott', hsn: '30043919', batch: 'TH26H01', expiry: '2028-03', rack: 'C-05', pack: '120 Tabs', mrp: 218.00, b2bRate: 164.00, purchaseRate: 148.00, gst: 5, stock: 64, fav: false },
-      { id: 'm12', barcode: 'MY8901012', name: 'Omez 20 Capsule', salt: 'Omeprazole 20mg', mfr: 'Dr. Reddys', hsn: '30049099', batch: 'OM26D06', expiry: '2027-12', rack: 'B-01', pack: '20 Caps', mrp: 68.00, b2bRate: 49.00, purchaseRate: 42.00, gst: 12, stock: 190, fav: false },
-      { id: 'm13', barcode: 'MY8901013', name: 'Becosules Z Capsule', salt: 'B-Complex + Vitamin C + Zinc', mfr: 'Pfizer', hsn: '30045090', batch: 'BZ26E15', expiry: '2028-01', rack: 'D-03', pack: '20 Caps', mrp: 54.60, b2bRate: 41.00, purchaseRate: 36.00, gst: 12, stock: 210, fav: true },
-      { id: 'm14', barcode: 'MY8901014', name: 'Electral ORS Sachet', salt: 'WHO Oral Rehydration Salts', mfr: 'FDC', hsn: '30049099', batch: 'EL26F08', expiry: '2028-06', rack: 'E-02', pack: '21.8g', mrp: 22.50, b2bRate: 16.50, purchaseRate: 14.00, gst: 5, stock: 310, fav: true },
-      { id: 'm15', barcode: 'MY8901015', name: 'Volini Pain Relief Gel', salt: 'Diclofenac + Methyl Salicylate', mfr: 'Sun Pharma', hsn: '30049099', batch: 'VL26C21', expiry: '2027-07', rack: 'E-05', pack: '30g Tube', mrp: 145.00, b2bRate: 108.00, purchaseRate: 95.00, gst: 12, stock: 46, fav: false },
-      { id: 'm16', barcode: 'MY8901016', name: 'Accu-Chek Active Strips', salt: 'Blood Glucose Test Strips', mfr: 'Roche', hsn: '38220090', batch: 'AC26A27', expiry: '2027-06', rack: 'F-01', pack: '50 Strips', mrp: 1049.00, b2bRate: 830.00, purchaseRate: 760.00, gst: 12, stock: 19, fav: false }
-    ],
-    parties: [
-      { id: 'p1', name: 'Sri Sai Medicals', gstin: '37AAHFS3291L1Z8', dlNo: 'AP/KKD/20B/4412', phone: '9848123456', city: 'Kakinada', stateCode: '37', creditLimit: 100000, balance: 0 },
-      { id: 'p2', name: 'Godavari Pharma Distributors', gstin: '37AABCG9812D1Z2', dlNo: 'AP/KKD/20B/3109', phone: '9440198765', city: 'Kakinada', stateCode: '37', creditLimit: 250000, balance: 0 },
-      { id: 'p3', name: 'Lakshmi Nursing Home Pharmacy', gstin: '37AADCL7741M1Z4', dlNo: 'AP/EG/20B/2188', phone: '9989045612', city: 'Samalkot', stateCode: '37', creditLimit: 150000, balance: 0 },
-      { id: 'p4', name: 'City Care Hospital Pharmacy', gstin: '37AAFCC5512N1Z9', dlNo: 'AP/RJY/20B/8821', phone: '9701234987', city: 'Rajahmundry', stateCode: '37', creditLimit: 200000, balance: 0 },
-      { id: 'p5', name: 'Deccan Medicos (Telangana)', gstin: '36AABCD4410K1Z1', dlNo: 'TS/HYD/20B/6614', phone: '9000188221', city: 'Hyderabad', stateCode: '36', creditLimit: 300000, balance: 0 }
-    ],
+    medicines: [],
+    parties: [],
     purchaseReceipts: [],
     expenses: [],
     bills: [],
