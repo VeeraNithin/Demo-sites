@@ -391,8 +391,309 @@
     }
   }
 
+  /* ============================================================
+   * KEYBOARD-FIRST NAVIGATION ENGINE (Tally / Marg Style)
+   * Enter -> Next Field | Shift+Enter -> Prev | Arrows -> Control
+   * F1 Search | F2 +Stock | F4 +Party/Customer | F9/Ctrl+Enter Save
+   * ============================================================ */
+  function initKeyboardEngine() {
+    if (window.__myhKbInit) return;
+    window.__myhKbInit = true;
+
+    if (!document.getElementById('myh-kb-css')) {
+      var ks = document.createElement('style');
+      ks.id = 'myh-kb-css';
+      ks.textContent = [
+        '.dd-item.myh-kb-active, #myDdQuickAdd.myh-kb-active { background:#e0f2fe !important; outline:2px solid #0ea5e9 !important; color:#0f172a !important; }',
+        '.card.myh-kb-card { transform:translateY(-3px); border-color:#0ea5e9 !important; box-shadow:0 0 0 3px rgba(14,165,233,0.32) !important; outline:none; }',
+        'input:focus, select:focus, textarea:focus, button:focus-visible { outline:2px solid #0ea5e9 !important; outline-offset:1px; }',
+        '#myh-kb-bar { position:fixed; left:12px; bottom:10px; z-index:9980; background:rgba(15,23,42,0.88); color:#e2e8f0; border:1px solid rgba(148,163,184,0.28); border-radius:999px; padding:4px 11px; font:600 10.5px/1.3 system-ui,sans-serif; display:flex; align-items:center; gap:8px; backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(0,0,0,0.22); }',
+        '#myh-kb-bar kbd { background:rgba(255,255,255,0.14); color:#fff; padding:1px 5px; border-radius:4px; font-family:inherit; font-size:10px; }',
+        '@media (max-width:900px), print { #myh-kb-bar { display:none !important; } }'
+      ].join('\n');
+      document.head.appendChild(ks);
+    }
+
+    var pathLower = (window.location.pathname || '').toLowerCase();
+    var isSuite = pathLower.indexOf('suite') !== -1 || !!document.querySelector('.grid .card');
+    var isAdmin = pathLower.indexOf('admin') !== -1 || !!document.getElementById('paneScan');
+    var isAgency = pathLower.indexOf('agency') !== -1;
+    var isPharmacy = pathLower.indexOf('pharmacy') !== -1;
+
+    if (!document.getElementById('myh-kb-bar')) {
+      var bar = document.createElement('div');
+      bar.id = 'myh-kb-bar';
+      bar.innerHTML = isSuite
+        ? '<span><kbd>←</kbd><kbd>→</kbd> Select Office</span><span><kbd>Enter</kbd> Open</span>'
+        : '<span><kbd>Enter</kbd> Next</span><span><kbd>↑↓←→</kbd> Move</span>' +
+          ((isPharmacy || isAgency) ? '<span><kbd>F1</kbd> Search</span><span><kbd>F2</kbd> +Stock</span>' : '') +
+          (isAgency ? '<span><kbd>F4</kbd> +Party</span>' : '') +
+          '<span><kbd>Ctrl+Enter</kbd> Save</span><span><kbd>Esc</kbd> Back</span>';
+      document.body.appendChild(bar);
+    }
+
+    function isVisible(el) {
+      if (!el || el.disabled || el.type === 'hidden') return false;
+      if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    function getActiveScope() {
+      var modals = document.querySelectorAll('.qa-modal-bg.open, .my-qa-bg.open, .modal-bg.open, .modal.open');
+      if (modals.length) return modals[modals.length - 1];
+      return document.body;
+    }
+
+    function getFocusableFields(scope) {
+      var sel = 'input:not([type="hidden"]):not([type="file"]):not([disabled]), select:not([disabled]), textarea:not([disabled])';
+      var list = Array.prototype.slice.call((scope || document.body).querySelectorAll(sel));
+      return list.filter(function (el) {
+        if (!isVisible(el)) return false;
+        if (el.closest && el.closest('#myh-kb-bar')) return false;
+        return true;
+      });
+    }
+
+    function focusField(el) {
+      if (!el) return;
+      el.focus();
+      if (el.tagName === 'INPUT' && typeof el.select === 'function') {
+        try { el.select(); } catch (_) {}
+      }
+      if (typeof el.scrollIntoView === 'function') {
+        try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+      }
+    }
+
+    function moveLinear(current, delta) {
+      var scope = getActiveScope();
+      var fields = getFocusableFields(scope);
+      if (!fields.length) return false;
+      var idx = fields.indexOf(current);
+      if (idx === -1) {
+        focusField(fields[delta > 0 ? 0 : fields.length - 1]);
+        return true;
+      }
+      var nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < fields.length) {
+        focusField(fields[nextIdx]);
+        return true;
+      }
+      if (delta > 0 && scope !== document.body) {
+        var btns = Array.prototype.slice.call(scope.querySelectorAll('button')).filter(isVisible);
+        var primary = btns.reverse().find(function (b) { return /save|add|confirm|submit|bill/i.test(b.textContent || ''); });
+        if (primary) { primary.focus(); primary.click(); return true; }
+      }
+      if (delta > 0 && isAdmin && current.closest && current.closest('#stagedWrap')) {
+        if (typeof window.addBlankStagedRow === 'function') {
+          window.addBlankStagedRow();
+          setTimeout(function () {
+            var rows = document.querySelectorAll('#stagedWrap tbody tr');
+            var last = rows[rows.length - 1];
+            if (last) {
+              var firstInp = last.querySelector('input, select');
+              if (firstInp) focusField(firstInp);
+            }
+          }, 40);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function moveTableVertical(current, rowDelta) {
+      var td = current.closest && current.closest('td');
+      var tr = td && td.closest('tr');
+      var tbody = tr && tr.parentElement;
+      if (!td || !tr || !tbody) return false;
+      var colIdx = Array.prototype.indexOf.call(tr.children, td);
+      var rows = Array.prototype.slice.call(tbody.children).filter(function (r) { return r.tagName === 'TR'; });
+      var rIdx = rows.indexOf(tr);
+      var targetRow = rows[rIdx + rowDelta];
+      if (!targetRow) return false;
+      var targetCell = targetRow.children[colIdx];
+      var targetInp = targetCell && targetCell.querySelector('input:not([disabled]), select:not([disabled])');
+      if (targetInp && isVisible(targetInp)) {
+        focusField(targetInp);
+        return true;
+      }
+      return false;
+    }
+
+    function atCaretEdge(el, dir) {
+      if (!el || el.tagName !== 'INPUT') return true;
+      var t = (el.type || 'text').toLowerCase();
+      if (t === 'number' || t === 'date' || t === 'checkbox' || t === 'radio') return true;
+      try {
+        var s = el.selectionStart, e = el.selectionEnd, len = (el.value || '').length;
+        if (s === null || e === null) return true;
+        if (s !== e) return false;
+        return dir > 0 ? e >= len : s <= 0;
+      } catch (_) { return true; }
+    }
+
+    if (isSuite) {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.grid .card'));
+      var cardIdx = 0;
+      function highlightCard(i) {
+        if (!cards.length) return;
+        cardIdx = (i + cards.length) % cards.length;
+        cards.forEach(function (c, idx) { c.classList.toggle('myh-kb-card', idx === cardIdx); });
+        cards[cardIdx].focus();
+      }
+      if (cards.length) {
+        cards.forEach(function (c, idx) {
+          c.setAttribute('tabindex', '0');
+          c.addEventListener('focus', function () {
+            cardIdx = idx;
+            cards.forEach(function (x, j) { x.classList.toggle('myh-kb-card', j === idx); });
+          });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); highlightCard(cardIdx + 1); }
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); highlightCard(cardIdx - 1); }
+          else if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('card')) {
+            e.preventDefault();
+            document.activeElement.click();
+          }
+        });
+      }
+      return;
+    }
+
+    var ddActiveIdx = -1;
+    function getDropdownItems() {
+      var dd = document.getElementById('searchDropdown');
+      if (!dd || !dd.classList.contains('open')) return [];
+      var items = Array.prototype.slice.call(dd.querySelectorAll('.dd-item'));
+      if (!items.length) {
+        var qa = dd.querySelector('#myDdQuickAdd, button');
+        if (qa && isVisible(qa)) items = [qa];
+      }
+      return items;
+    }
+    function setDropdownActive(idx) {
+      var items = getDropdownItems();
+      if (!items.length) { ddActiveIdx = -1; return; }
+      ddActiveIdx = (idx + items.length) % items.length;
+      items.forEach(function (el, i) { el.classList.toggle('myh-kb-active', i === ddActiveIdx); });
+      if (items[ddActiveIdx].scrollIntoView) {
+        try { items[ddActiveIdx].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+    }
+    var searchEl = document.getElementById('medSearchInput');
+    if (searchEl) {
+      searchEl.addEventListener('input', function () { ddActiveIdx = -1; });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var active = document.activeElement;
+      var key = e.key;
+
+      if (key === 'F2' && typeof window.openQuickAddMed === 'function') {
+        e.preventDefault(); window.openQuickAddMed(''); return;
+      }
+      if (key === 'F4') {
+        if (isAgency && typeof window.openQuickAddParty === 'function') {
+          e.preventDefault(); window.openQuickAddParty(); return;
+        }
+        var cust = document.getElementById('custName') || document.getElementById('pName');
+        if (cust && isVisible(cust)) { e.preventDefault(); focusField(cust); return; }
+      }
+      if (e.ctrlKey && key === 'Enter') {
+        e.preventDefault();
+        var scope = getActiveScope();
+        if (scope !== document.body) {
+          var btns = Array.prototype.slice.call(scope.querySelectorAll('button')).filter(isVisible);
+          var pBtn = btns.reverse().find(function (b) { return /save|add|bill|confirm/i.test(b.textContent || ''); });
+          if (pBtn) { pBtn.click(); return; }
+        }
+        if (typeof window.finalizeBill === 'function') { window.finalizeBill(true); return; }
+        if (typeof window.commitPurchaseToInventory === 'function' && document.getElementById('paneScan') && isVisible(document.getElementById('paneScan'))) {
+          window.commitPurchaseToInventory(); return;
+        }
+        if (typeof window.saveClinicVisit === 'function') { window.saveClinicVisit('bill'); return; }
+      }
+      if (e.altKey && isAdmin && /^[1-9]$/.test(key)) {
+        var navs = Array.prototype.slice.call(document.querySelectorAll('.nav-btn')).filter(isVisible);
+        var targetNav = navs[Number(key) - 1];
+        if (targetNav) { e.preventDefault(); targetNav.click(); return; }
+      }
+      if (key === 'Escape') {
+        var modals = document.querySelectorAll('.qa-modal-bg.open, .my-qa-bg.open');
+        if (modals.length) {
+          e.preventDefault();
+          modals[modals.length - 1].classList.remove('open');
+          var si = document.getElementById('medSearchInput');
+          if (si && isVisible(si)) focusField(si);
+          return;
+        }
+        var dd = document.getElementById('searchDropdown');
+        if (dd && dd.classList.contains('open')) {
+          dd.classList.remove('open');
+          ddActiveIdx = -1;
+          return;
+        }
+      }
+
+      if (active && active.id === 'medSearchInput') {
+        var ddItems = getDropdownItems();
+        if (ddItems.length) {
+          if (key === 'ArrowDown') { e.preventDefault(); setDropdownActive(ddActiveIdx + 1); return; }
+          if (key === 'ArrowUp') { e.preventDefault(); setDropdownActive(ddActiveIdx <= 0 ? ddItems.length - 1 : ddActiveIdx - 1); return; }
+          if (key === 'Enter') {
+            e.preventDefault();
+            var pick = ddItems[ddActiveIdx >= 0 ? ddActiveIdx : 0];
+            ddActiveIdx = -1;
+            if (pick) {
+              pick.click();
+              if (pick.classList.contains('dd-item')) {
+                setTimeout(function () {
+                  var cartInps = document.querySelectorAll('#cartBody input[type="number"]');
+                  if (cartInps.length) focusField(cartInps[0]);
+                }, 60);
+              }
+            }
+            return;
+          }
+        }
+      }
+
+      if (!active) return;
+      var tag = active.tagName;
+      var isField = (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA');
+
+      if (key === 'Enter' && isField && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        moveLinear(active, e.shiftKey ? -1 : 1);
+        return;
+      }
+
+      if (isField) {
+        if (key === 'ArrowDown') {
+          if (tag === 'SELECT') return;
+          if (moveTableVertical(active, 1)) { e.preventDefault(); return; }
+          if (tag !== 'TEXTAREA') { e.preventDefault(); moveLinear(active, 1); return; }
+        }
+        if (key === 'ArrowUp') {
+          if (tag === 'SELECT') return;
+          if (moveTableVertical(active, -1)) { e.preventDefault(); return; }
+          if (tag !== 'TEXTAREA') { e.preventDefault(); moveLinear(active, -1); return; }
+        }
+        if (key === 'ArrowRight' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+          if (atCaretEdge(active, 1)) { e.preventDefault(); moveLinear(active, 1); return; }
+        }
+        if (key === 'ArrowLeft' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+          if (atCaretEdge(active, -1)) { e.preventDefault(); moveLinear(active, -1); return; }
+        }
+      }
+    });
+  }
+
   function init() {
     injectStyles();
+    initKeyboardEngine();
     var p = (window.location.pathname || '').toLowerCase();
     if (p.indexOf('admin') !== -1 || document.getElementById('paneScan')) patchAdmin();
     else if (p.indexOf('pharmacy') !== -1) patchBillingDesk(false);
