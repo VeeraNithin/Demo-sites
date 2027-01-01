@@ -1,0 +1,18 @@
+{
+  "name": "MEDIYODHA™ Healthcare Suite",
+  "short_name": "MEDIYODHA",
+  "description": "3-Office Healthcare Software Suite — Pharmacy POS, Clinic OP Desk, Wholesale Agency & Master Admin",
+  "start_url": "./mediyodha-suite.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1320",
+  "theme_color": "#0b1320",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1320'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%230ea5e9' stroke-width='16'/%3E%3Cpath d='M220 120h72v100h100v72H292v100h-72V292H120v-72h100z' fill='%2310b981'/%3E%3Ctext x='256' y='452' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='%23ffffff'%3EMEDIYODHA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

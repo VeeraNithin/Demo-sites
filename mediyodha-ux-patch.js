@@ -118,6 +118,7 @@
         var el = e.target;
         if (!el || !el.getAttribute) return;
         var oc = el.getAttribute('onchange') || '';
+        if (!oc || el.getAttribute('oninput')) return;
         var m = oc.match(/updStaged\((\d+)\s*,\s*'([^']+)'/);
         if (m && typeof window.updStaged === 'function') {
           window.updStaged(Number(m[1]), m[2], el.value);
@@ -162,7 +163,9 @@
           }
           if (parsed.items && parsed.items.length && S) {
             parsed.items.forEach(function () {
-              if (typeof window.addBlankStagedRow === 'function') window.addBlankStagedRow();
+              if (typeof window.addBlankStagedRow === 'function') {
+                window.addBlankStagedRow();
+              }
             });
             var rows = document.querySelectorAll('#stagedWrap tbody tr');
             var startIdx = Math.max(0, rows.length - parsed.items.length);
@@ -213,7 +216,8 @@
     var officeName = isAgency ? 'Agency' : 'Pharmacy';
 
     var scanBtn = document.querySelector('.scan-btn');
-    if (scanBtn && !document.getElementById('myQaStockBtn')) {
+    var hasNativeStockBtn = !!document.querySelector('[onclick*="openQuickAddMed"]');
+    if (scanBtn && !hasNativeStockBtn && !document.getElementById('myQaStockBtn')) {
       var b = document.createElement('button');
       b.id = 'myQaStockBtn';
       b.type = 'button';
@@ -224,7 +228,8 @@
       scanBtn.insertAdjacentElement('afterend', b);
     }
 
-    if (isAgency && !document.getElementById('myQaPartyBtn')) {
+    var hasNativePartyBtn = !!document.querySelector('[onclick*="openQuickAddParty"]');
+    if (isAgency && !hasNativePartyBtn && !document.getElementById('myQaPartyBtn')) {
       var pSel = document.getElementById('partySelect');
       if (pSel && pSel.previousElementSibling) {
         var pb = document.createElement('button');
@@ -305,7 +310,7 @@
           setTimeout(function () {
             var sel = document.getElementById('partySelect');
             if (sel) { sel.value = p.id; if (typeof window.onPartyChange === 'function') window.onPartyChange(); }
-          }, 80);
+          }, 120);
         };
       }
     }
@@ -348,7 +353,7 @@
       if (addToBill) {
         setTimeout(function () {
           if (typeof window.addMed === 'function') window.addMed(newMed.id);
-        }, 80);
+        }, 120);
       }
     }
 
@@ -360,9 +365,10 @@
         items.forEach(function (el) {
           if (el.dataset.myPatched) return;
           el.dataset.myPatched = '1';
+          var oc = el.getAttribute('onclick') || '';
           var md = el.getAttribute('onmousedown') || '';
           var m = md.match(/addMed\('([^']+)'\)/);
-          if (m) {
+          if (m && oc.indexOf('addMed(') === -1) {
             el.setAttribute('onmousedown', 'event.preventDefault()');
             el.addEventListener('click', function () {
               if (typeof window.addMed === 'function') window.addMed(m[1]);
