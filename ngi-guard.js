@@ -165,7 +165,7 @@
       return;
     }
     var status = String(client.status || "active").toLowerCase();
-    var msg = client.message || "Software access is currently paused by NGI. Please contact NGI Support to resume.";
+    var msg = client.message || "System paused. Please pay due amount to resume access immediately.";
 
     if (status === "paid" || status === "active") {
       removeOverlay();
@@ -173,7 +173,7 @@
     }
 
     if (status === "suspended" || status === "paused") {
-      renderOverlay(client, "Software Access Paused", msg);
+      renderOverlay(client, "System Paused — Pay Due Amount to Resume", msg);
       return;
     }
 
@@ -185,11 +185,11 @@
     if (status === "provisional") {
       var exp = client.expiresOn || "";
       if (exp && todayIso() > exp) {
-        renderOverlay(client, "Payment Settlement Due", msg);
+        renderOverlay(client, "Pay Due Amount to Resume", msg);
         return;
       }
       var graceDays = Number(client.allowOfflineDays || 3);
-      if (lastSyncedAt && (Date.now() - lastSyncedAt) > graceDays * 86400000) {
+      if (navigator.onLine && lastSyncedAt && (Date.now() - lastSyncedAt) > graceDays * 86400000) {
         renderOverlay(client, "Online License Verification Required", "Offline grace period (" + graceDays + " days) reached. Connect to the internet to verify license.");
         return;
       }
