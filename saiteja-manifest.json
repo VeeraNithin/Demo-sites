@@ -1,0 +1,10 @@
+{
+  "name": "Sai Teja Bakery — Direct Delivery",
+  "short_name": "Sai Teja Bakery",
+  "description": "Order fresh cakes, pastries, puffs & snacks directly from Sai Teja Bakery, Nagaram with 0% platform fee.",
+  "start_url": "./saiteja-app.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ea580c",
+  "orientation": "portrait"
+}

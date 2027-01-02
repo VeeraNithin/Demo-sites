@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Teja Bakery — Owner Web Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #ea580c;
+      --dark: #0f172a;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a, #431407); padding: 20px; }
+    .login-card { width: 100%; max-width: 390px; background: #fff; border-radius: 20px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .login-card h1 { font-size: 20px; font-weight: 800; margin-top: 8px; }
+    .login-card p { font-size: 13px; color: var(--muted); margin: 4px 0 18px; }
+    .bla-pill { display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .admin-app { display: none; min-height: 100vh; }
+    .topbar { background: var(--dark); color: #fff; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 25; }
+    .brand-h { display: flex; align-items: center; gap: 10px; }
+    .brand-h h1 { font-size: 16px; font-weight: 800; }
+    .brand-h small { display: block; font-size: 11px; color: #94a3b8; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; border: 1px solid #334155; }
+    .btn-light { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: var(--red); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .tabs-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; gap: 6px; overflow-x: auto; }
+    .tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 13px 14px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--green); font-weight: 700; margin-top: 4px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .panel-head h2 { font-size: 16px; font-weight: 800; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; background: #f8fafc; }
+    .thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #ffedd5; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .b-green { background: #dcfce7; color: #15803d; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-amber { background: #fef3c7; color: #b45309; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; z-index: 90; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <span class="bla-pill">🛡️ BLA 3.0 Hardened Owner Gate</span>
+      <h1>Sai Teja Bakery — Web Admin</h1>
+      <p>Manage products, offers, coupons, home delivery orders & store settings in real time.</p>
+      <div class="field">
+        <label>Owner Passcode</label>
+        <input id="passInput" type="password" placeholder="Enter Owner Passcode" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div id="loginErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-bottom:10px;min-height:16px;"></div>
+      <button class="btn btn-brand" style="width:100%;justify-content:center;padding:12px;font-size:14px;" onclick="doLogin()">Unlock Owner Panel →</button>
+      <div style="margin-top:14px;font-size:11.5px;color:#64748b;text-align:center;">
+        Demo Passcode: <b>SAITEJA2027</b> • <a href="saiteja-app.html" style="color:#ea580c;font-weight:700;">Open Customer App ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-app" id="adminView">
+    <header class="topbar">
+      <div class="brand-h">
+        <span style="font-size:24px;">🎂</span>
+        <div>
+          <h1>Sai Teja Bakery — Owner Web Admin</h1>
+          <small>Instant Live Sync to Customer App • ₹0 Platform Commission</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-brand" href="saiteja-app.html" target="_blank">📱 Open Customer App ↗</a>
+        <button class="btn btn-dark" onclick="doLogout()">🔒 Lock</button>
+      </div>
+    </header>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="showTab('orders', this)">🛵 Live Orders</button>
+      <button class="tab-btn" onclick="showTab('products', this)">🍰 Products (Add / Edit / Delete)</button>
+      <button class="tab-btn" onclick="showTab('offers', this)">🏷️ Offers & Coupons</button>
+      <button class="tab-btn" onclick="showTab('settings', this)">⚙️ Store Settings & Sync</button>
+    </div>
+
+    <div class="container">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <section id="tab-orders" class="panel">
+        <div class="panel-head">
+          <h2>Home Delivery Orders (Live)</h2>
+          <span style="font-size:12px;color:var(--muted);">Status updates reflect immediately on Customer App</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer & Nagaram Address</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ordersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-products" style="display:none;">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="prodFormTitle">➕ Add New Product</h2>
+            <button class="btn btn-light" onclick="resetProdForm()">Clear Form</button>
+          </div>
+          <input type="hidden" id="pfId" />
+          <div class="grid-2">
+            <div class="field"><label>Product Name *</label><input id="pfName" placeholder="e.g. Pineapple Cake (1 Kg)" /></div>
+            <div class="field"><label>Category *</label><select id="pfCat"><option>Cakes</option><option>Pastries</option><option>Puffs & Snacks</option><option>Breads & Cookies</option><option>Beverages</option></select></div>
+            <div class="field"><label>Selling Price (₹) *</label><input id="pfPrice" type="number" placeholder="399" /></div>
+            <div class="field"><label>MRP (₹)</label><input id="pfMrp" type="number" placeholder="480" /></div>
+            <div class="field"><label>Photo URL (Optional)</label><input id="pfImg" placeholder="https://..." /></div>
+            <div class="field">
+              <label>Diet & Tag</label>
+              <div style="display:flex;gap:14px;padding-top:8px;font-size:13px;font-weight:600;">
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="pfVeg" checked style="width:auto;" /> Veg / Eggless</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="pfBest" style="width:auto;" /> Bestseller</label>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Short Description</label><input id="pfDesc" placeholder="Freshly baked with whipped cream..." /></div>
+          <button class="btn btn-brand" onclick="saveProduct()">💾 Save Product to App</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>All Bakery Products</h2><span id="prodCountLbl" style="font-size:12px;color:var(--muted);"></span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Price / MRP</th><th>Stock</th><th>Actions</th></tr></thead>
+              <tbody id="prodsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-offers" style="display:none;">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="offerFormTitle">🏷️ Create New Offer / Coupon</h2>
+            <button class="btn btn-light" onclick="resetOfferForm()">Clear Form</button>
+          </div>
+          <input type="hidden" id="ofId" />
+          <div class="grid-2">
+            <div class="field"><label>Coupon Code *</label><input id="ofCode" placeholder="e.g. SUNDAY25" style="text-transform:uppercase;" /></div>
+            <div class="field"><label>Banner Title *</label><input id="ofTitle" placeholder="Flat 25% OFF on Sunday Cakes" /></div>
+            <div class="field"><label>Subtitle</label><input id="ofSub" placeholder="Valid on orders above ₹400" /></div>
+            <div class="field"><label>Discount Type</label><select id="ofType"><option value="percent">Percentage (%)</option><option value="flat">Flat Amount (₹)</option><option value="delivery">Free Home Delivery</option></select></div>
+            <div class="field"><label>Value (% or ₹) *</label><input id="ofVal" type="number" placeholder="25" /></div>
+            <div class="field"><label>Minimum Order (₹)</label><input id="ofMin" type="number" placeholder="299" /></div>
+            <div class="field"><label>Max Discount Cap (₹)</label><input id="ofMax" type="number" placeholder="150" /></div>
+            <div class="field"><label>Banner Color</label><input id="ofColor" type="color" value="#ea580c" style="height:38px;padding:3px;" /></div>
+          </div>
+          <button class="btn btn-brand" onclick="saveOffer()">🚀 Publish Offer Live</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Active & Paused Offers</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Offer Details</th><th>Rules</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="offersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-settings" style="display:none;">
+        <div class="panel">
+          <div class="panel-head"><h2>Store Profile, Delivery & ₹0 Cloud Sync</h2></div>
+          <div class="grid-2">
+            <div class="field"><label>Bakery Name</label><input id="stName" /></div>
+            <div class="field"><label>WhatsApp Order Number (with 91)</label><input id="stWa" /></div>
+            <div class="field"><label>Address</label><input id="stAddr" /></div>
+            <div class="field"><label>UPI ID</label><input id="stUpi" /></div>
+            <div class="field"><label>Delivery Fee (₹)</label><input id="stFee" type="number" /></div>
+            <div class="field"><label>Free Delivery Above (₹)</label><input id="stFree" type="number" /></div>
+            <div class="field"><label>Delivery Time</label><input id="stTime" /></div>
+            <div class="field"><label>Store Open Status</label><select id="stOpen"><option value="true">OPEN (Accepting Orders)</option><option value="false">CLOSED (Paused)</option></select></div>
+          </div>
+          <div class="field"><label>Nagaram Delivery Areas (comma-separated)</label><input id="stAreas" /></div>
+          <div class="field"><label>Top Announcement Banner</label><input id="stAnn" /></div>
+          <div class="field"><label>Optional Google Sheets Apps Script Sync URL (₹0/mo cloud backend)</label><input id="stSync" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-brand" onclick="saveSettings()">💾 Save Store Settings</button>
+            <button class="btn btn-light" onclick="if(confirm('Reset demo catalog & sample orders?')){state=SaiTejaCore.resetDemoData();renderAdmin();toast('Demo data restored');}">↺ Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="saiteja-core.js"></script>
+  <script>
+    let state = SaiTejaCore.loadState();
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2400); }
+    function doLogin() {
+      const res = SaiTejaCore.unlockOwnerSession(document.getElementById('passInput').value);
+      if (res.ok) { document.getElementById('loginErr').textContent = ''; enterAdmin(); }
+      else { document.getElementById('loginErr').textContent = 'Invalid owner passcode. Try again.'; }
+    }
+    function doLogout() { SaiTejaCore.lockOwnerSession(); document.getElementById('adminView').style.display = 'none'; document.getElementById('loginView').style.display = 'flex'; document.getElementById('passInput').value = ''; }
+    function enterAdmin() { document.getElementById('loginView').style.display = 'none'; document.getElementById('adminView').style.display = 'block'; state = SaiTejaCore.loadState(); renderAdmin(); }
+    function showTab(name, btn) {
+      ['orders', 'products', 'offers', 'settings'].forEach(t => document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function renderAdmin() {
+      const totalRev = state.orders.reduce((s, o) => s + (o.total || 0), 0);
+      const savedComm = Math.round(totalRev * 0.28);
+      const liveOffers = state.offers.filter(o => o.active).length;
+      const inStockCount = state.products.filter(p => p.inStock).length;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Total Direct Orders</div><div class="kpi-val">${state.orders.length}</div><div class="kpi-sub">Live Nagaram Delivery</div></div>
+        <div class="kpi-card"><div class="kpi-label">Direct Revenue</div><div class="kpi-val">₹${totalRev}</div><div class="kpi-sub">Saved ~₹${savedComm} in Swiggy/Zomato fees</div></div>
+        <div class="kpi-card"><div class="kpi-label">Active Menu Items</div><div class="kpi-val">${inStockCount} / ${state.products.length}</div><div class="kpi-sub">Instant Stock Control</div></div>
+        <div class="kpi-card"><div class="kpi-label">Live Offers & Coupons</div><div class="kpi-val">${liveOffers}</div><div class="kpi-sub">Shown on Customer App</div></div>
+      `;
+      document.getElementById('ordersTbody').innerHTML = state.orders.length ? state.orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br><small style="color:#64748b">${new Date(o.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></td>
+          <td><b>${o.customerName}</b> (${o.phone})<br><small style="color:#64748b">${o.address}, ${o.area}</small>${o.note ? `<br><small style="color:#ea580c">📝 ${o.note}</small>` : ''}</td>
+          <td>${o.items.map(i => `${i.qty}× ${i.name}`).join('<br>')}</td>
+          <td><strong>₹${o.total}</strong><br><small style="color:#64748b">${o.paymentMode}</small></td>
+          <td>
+            <select onchange="changeOrderStatus('${o.id}', this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;font-size:12px;">
+              ${['Placed','Baking','Out for Delivery','Delivered'].map(st => `<option ${o.status===st?'selected':''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a class="btn btn-green" style="padding:5px 9px;font-size:11.5px;" target="_blank" href="https://wa.me/91${String(o.phone).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Hi ${o.customerName}, your Sai Teja Bakery order ${o.id} is now: ${o.status}!`)}">WhatsApp</a>
+              <button class="btn btn-danger" style="padding:5px 9px;font-size:11.5px;" onclick="delOrder('${o.id}')">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">No orders yet.</td></tr>';
+
+      document.getElementById('prodCountLbl').textContent = state.products.length + ' total products';
+      document.getElementById('prodsTbody').innerHTML = state.products.map(p => `
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px;"><img class="thumb" src="${p.image || ''}" onerror="this.style.display='none'" /><div><strong>${p.name}</strong><br><small style="color:#64748b">${p.veg ? '🟢 Veg/Eggless' : '🔴 Egg'} ${p.bestseller ? '• ★ Bestseller' : ''}</small></div></div></td>
+          <td>${p.category}</td>
+          <td><strong>₹${p.price}</strong> <small style="color:#94a3b8;text-decoration:line-through">₹${p.mrp || p.price}</small></td>
+          <td><button class="badge ${p.inStock ? 'b-green' : 'b-red'}" style="border:none;cursor:pointer;" onclick="toggleStock('${p.id}')">${p.inStock ? 'In Stock' : 'Sold Out'}</button></td>
+          <td><div style="display:flex;gap:6px;"><button class="btn btn-light" style="padding:5px 10px;font-size:11.5px;" onclick="editProd('${p.id}')">Edit</button><button class="btn btn-danger" style="padding:5px 10px;font-size:11.5px;" onclick="delProd('${p.id}')">Delete</button></div></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('offersTbody').innerHTML = state.offers.map(o => `
+        <tr>
+          <td><span class="badge b-amber">${o.code}</span></td>
+          <td><strong>${o.title}</strong><br><small style="color:#64748b">${o.subtitle || ''}</small></td>
+          <td>${o.type === 'percent' ? o.value + '% OFF' : o.type === 'flat' ? '₹' + o.value + ' OFF' : 'Free Delivery'}<br><small style="color:#64748b">Min ₹${o.minOrder || 0}</small></td>
+          <td><button class="badge ${o.active ? 'b-green' : 'b-red'}" style="border:none;cursor:pointer;" onclick="toggleOffer('${o.id}')">${o.active ? 'LIVE' : 'PAUSED'}</button></td>
+          <td><div style="display:flex;gap:6px;"><button class="btn btn-light" style="padding:5px 10px;font-size:11.5px;" onclick="editOffer('${o.id}')">Edit</button><button class="btn btn-danger" style="padding:5px 10px;font-size:11.5px;" onclick="delOffer('${o.id}')">Delete</button></div></td>
+        </tr>
+      `).join('');
+
+      const s = state.settings;
+      document.getElementById('stName').value = s.storeName || '';
+      document.getElementById('stWa').value = s.whatsapp || '';
+      document.getElementById('stAddr').value = s.address || '';
+      document.getElementById('stUpi').value = s.upiId || '';
+      document.getElementById('stFee').value = s.deliveryFee ?? 20;
+      document.getElementById('stFree').value = s.freeDeliveryAbove ?? 199;
+      document.getElementById('stTime').value = s.deliveryTime || '';
+      document.getElementById('stOpen').value = String(Boolean(s.isOpen));
+      document.getElementById('stAreas').value = s.deliveryAreas || '';
+      document.getElementById('stAnn').value = s.announcement || '';
+      document.getElementById('stSync').value = s.sheetSyncUrl || '';
+    }
+    function changeOrderStatus(id, st) { state = SaiTejaCore.updateOrderStatus(id, st); renderAdmin(); toast(`Order ${id} → ${st}`); }
+    function delOrder(id) { if (!confirm('Delete order ' + id + '?')) return; state = SaiTejaCore.deleteOrder(id); renderAdmin(); toast('Order deleted'); }
+    function resetProdForm() { ['pfId','pfName','pfPrice','pfMrp','pfImg','pfDesc'].forEach(i => document.getElementById(i).value = ''); document.getElementById('pfVeg').checked = true; document.getElementById('pfBest').checked = false; document.getElementById('prodFormTitle').textContent = '➕ Add New Product'; }
+    function editProd(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      document.getElementById('pfId').value = p.id; document.getElementById('pfName').value = p.name; document.getElementById('pfCat').value = p.category;
+      document.getElementById('pfPrice').value = p.price; document.getElementById('pfMrp').value = p.mrp || p.price;
+      document.getElementById('pfImg').value = p.image || ''; document.getElementById('pfDesc').value = p.desc || '';
+      document.getElementById('pfVeg').checked = Boolean(p.veg); document.getElementById('pfBest').checked = Boolean(p.bestseller);
+      document.getElementById('prodFormTitle').textContent = '✏️ Edit Product: ' + p.name; window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function saveProduct() {
+      const name = document.getElementById('pfName').value.trim(); const price = Number(document.getElementById('pfPrice').value);
+      if (!name || !price) { toast('Enter product name and price'); return; }
+      state = SaiTejaCore.upsertProduct({
+        id: document.getElementById('pfId').value || undefined, name, category: document.getElementById('pfCat').value,
+        price, mrp: Number(document.getElementById('pfMrp').value) || price, image: document.getElementById('pfImg').value.trim(),
+        desc: document.getElementById('pfDesc').value.trim(), veg: document.getElementById('pfVeg').checked,
+        eggless: document.getElementById('pfVeg').checked, bestseller: document.getElementById('pfBest').checked, inStock: true, rating: 4.8
+      });
+      resetProdForm(); renderAdmin(); toast('Product saved & synced to Customer App!');
+    }
+    function toggleStock(id) { state = SaiTejaCore.toggleProductStock(id); renderAdmin(); toast('Stock updated'); }
+    function delProd(id) { if (!confirm('Delete this product?')) return; state = SaiTejaCore.deleteProduct(id); renderAdmin(); toast('Product deleted'); }
+    function resetOfferForm() { ['ofId','ofCode','ofTitle','ofSub','ofVal','ofMin','ofMax'].forEach(i => document.getElementById(i).value = ''); document.getElementById('ofColor').value = '#ea580c'; document.getElementById('offerFormTitle').textContent = '🏷️ Create New Offer / Coupon'; }
+    function editOffer(id) {
+      const o = state.offers.find(x => x.id === id); if (!o) return;
+      document.getElementById('ofId').value = o.id; document.getElementById('ofCode').value = o.code; document.getElementById('ofTitle').value = o.title;
+      document.getElementById('ofSub').value = o.subtitle || ''; document.getElementById('ofType').value = o.type; document.getElementById('ofVal').value = o.value;
+      document.getElementById('ofMin').value = o.minOrder || 0; document.getElementById('ofMax').value = o.maxDiscount || 0; document.getElementById('ofColor').value = o.color || '#ea580c';
+      document.getElementById('offerFormTitle').textContent = '✏️ Edit Offer: ' + o.code; window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function saveOffer() {
+      const code = document.getElementById('ofCode').value.trim().toUpperCase(); const title = document.getElementById('ofTitle').value.trim();
+      if (!code || !title) { toast('Enter Coupon Code & Title'); return; }
+      state = SaiTejaCore.upsertOffer({
+        id: document.getElementById('ofId').value || undefined, code, title, subtitle: document.getElementById('ofSub').value.trim(),
+        type: document.getElementById('ofType').value, value: Number(document.getElementById('ofVal').value) || 0,
+        minOrder: Number(document.getElementById('ofMin').value) || 0, maxDiscount: Number(document.getElementById('ofMax').value) || 0,
+        color: document.getElementById('ofColor').value, active: true
+      });
+      resetOfferForm(); renderAdmin(); toast('Offer published live on Customer App!');
+    }
+    function toggleOffer(id) { state = SaiTejaCore.toggleOfferActive(id); renderAdmin(); toast('Offer status updated'); }
+    function delOffer(id) { if (!confirm('Delete this offer?')) return; state = SaiTejaCore.deleteOffer(id); renderAdmin(); toast('Offer deleted'); }
+    function saveSettings() {
+      state = SaiTejaCore.updateSettings({
+        storeName: document.getElementById('stName').value.trim(), whatsapp: document.getElementById('stWa').value.trim(),
+        address: document.getElementById('stAddr').value.trim(), upiId: document.getElementById('stUpi').value.trim(),
+        deliveryFee: Number(document.getElementById('stFee').value) || 0, freeDeliveryAbove: Number(document.getElementById('stFree').value) || 0,
+        deliveryTime: document.getElementById('stTime').value.trim(), isOpen: document.getElementById('stOpen').value === 'true',
+        deliveryAreas: document.getElementById('stAreas').value.trim(), announcement: document.getElementById('stAnn').value.trim(),
+        sheetSyncUrl: document.getElementById('stSync').value.trim()
+      });
+      renderAdmin(); toast('Store settings saved & synced!');
+    }
+    SaiTejaCore.subscribeState((next) => { state = next; if (SaiTejaCore.hasOwnerCapability()) renderAdmin(); });
+    if (SaiTejaCore.hasOwnerCapability()) enterAdmin();
+  </script>
+</body>
+</html>
