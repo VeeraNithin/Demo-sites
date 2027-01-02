@@ -390,13 +390,16 @@
     ddIndex = 0; paintDropdown();
   }
   function paintDropdown() {
-    dropdown.innerHTML = ddMatches.map((m, i) =>
-      '<div class="dd-item' + (i === ddIndex ? ' selected' : '') + '" onmousedown="addMed(\'' + m.id + '\')">' +
-      '<div><div class="dd-name">' + S.escapeHtml(m.name) + ' <span style="font-weight:500;color:var(--muted);font-size:11px">(' + S.escapeHtml(m.pack) + ')</span></div>' +
+    dropdown.innerHTML = ddMatches.map((m, i) => {
+      const spb = Math.max(1, Number(m.stripsPerBox) || 10);
+      const boxes = Math.floor((Number(m.stock) || 0) / spb);
+      const stkLabel = m.stock + ' Str' + (boxes > 0 ? ' (' + boxes + ' Box)' : '');
+      return '<div class="dd-item' + (i === ddIndex ? ' selected' : '') + '" onmousedown="addMed(\'' + m.id + '\')">' +
+      '<div><div class="dd-name">' + S.escapeHtml(m.name) + ' <span style="font-weight:500;color:var(--muted);font-size:11px">(' + S.escapeHtml(m.pack || '10 Tabs') + ' · ' + spb + '/Box)</span></div>' +
       '<div class="dd-meta">' + S.escapeHtml(m.barcode) + ' · ' + S.escapeHtml(m.salt) + ' · Rack ' + S.escapeHtml(m.rack) + '</div></div>' +
-      '<span class="dd-stock' + (m.stock <= state.rules.lowStockThreshold ? ' low' : '') + '">Stk: ' + m.stock + '</span>' +
-      '<div class="dd-price">₹' + m.mrp.toFixed(2) + '</div></div>'
-    ).join('');
+      '<span class="dd-stock' + (m.stock <= state.rules.lowStockThreshold ? ' low' : '') + '">Stk: ' + stkLabel + '</span>' +
+      '<div class="dd-price">₹' + Number(m.mrp).toFixed(2) + '<span style="font-size:10px;font-weight:600;color:var(--muted)">/str</span></div></div>';
+    }).join('');
     dropdown.classList.add('open');
   }
   searchInput.addEventListener('input', function () { renderDropdown(this.value); });
@@ -416,11 +419,12 @@
   window.addMed = function (medId) {
     const m = state.medicines.find(x => x.id === medId); if (!m) return;
     if (m.stock <= 0) { S.playBeep(false); toast(m.name + ' is OUT OF STOCK'); return; }
-    const ex = cart.find(c => c.medId === medId);
+    const ex = cart.find(c => c.medId === medId && (c.unit || 'strip') === 'strip');
     if (ex) ex.qty += 1;
     else {
       const disc = activeOffer ? Math.min(state.rules.maxCashierDiscount, activeOffer.discPct) : state.rules.defaultRetailDiscount;
-      cart.push({ medId: m.id, name: m.name, hsn: m.hsn, batch: m.batch, expiry: m.expiry, qty: 1, freeQty: 0, rate: m.mrp, discPct: disc, gst: m.gst });
+      const spb = Math.max(1, Number(m.stripsPerBox) || 10);
+      cart.push({ medId: m.id, name: m.name, hsn: m.hsn, batch: m.batch, expiry: m.expiry, unit: 'strip', stripsPerBox: spb, stripMrp: Number(m.mrp), qty: 1, freeQty: 0, rate: Number(m.mrp), discPct: disc, gst: m.gst });
     }
     searchInput.value = ''; dropdown.classList.remove('open'); switchView('pos'); renderCart();
   };
@@ -428,9 +432,25 @@
   window.removeItem = function (i) { cart.splice(i, 1); renderCart(); };
   window.updateItem = function (i, f, v) {
     const it = cart[i]; if (!it) return;
+    if (f === 'unit') {
+      const nextU = v === 'box' ? 'box' : 'strip';
+      const spb = Math.max(1, Number(it.stripsPerBox) || 10);
+      const baseStripMrp = Number(it.stripMrp) || (it.unit === 'box' ? S.round2(it.rate / spb) : Number(it.rate));
+      it.stripMrp = baseStripMrp;
+      it.unit = nextU;
+      it.rate = nextU === 'box' ? S.round2(baseStripMrp * spb) : baseStripMrp;
+      renderCart(); return;
+    }
+    if (f === 'freeQty') {
+      const s = String(v || '').trim();
+      const m = s.match(/^(\d+)\s*\+\s*(\d+)$/);
+      if (m) { it.qty = Math.max(1, Number(m[1])); it.freeQty = Math.max(0, Number(m[2])); renderCart(); return; }
+      it.freeQty = Math.max(0, Math.round(Number(s) || 0));
+      renderCart(); return;
+    }
     let n = Number(v); if (isNaN(n) || n < 0) n = 0;
     if (f === 'qty') it.qty = Math.max(1, Math.round(n));
-    else if (f === 'rate') { if (!state.rules.allowRateEdit) { toast('Rate locked by Admin'); renderCart(); return; } it.rate = n; }
+    else if (f === 'rate') { if (!state.rules.allowRateEdit) { toast('Rate locked by Admin'); renderCart(); return; } it.rate = n; if ((it.unit || 'strip') === 'strip') it.stripMrp = n; }
     else if (f === 'discPct') { if (n > state.rules.maxCashierDiscount) { toast('Max discount cap is ' + state.rules.maxCashierDiscount + '%'); n = state.rules.maxCashierDiscount; } it.discPct = n; }
     renderCart();
   };
@@ -439,21 +459,26 @@
     const body = document.getElementById('cartBody');
     document.getElementById('cartHeaderTitle').textContent = 'Bill Items (' + cart.length + ')';
     if (!cart.length) {
-      body.innerHTML = '<div class="empty-cart"><div style="font-size:15px;font-weight:800;color:var(--ink)">Ready for Pharmacy Billing</div><div style="font-size:12.5px">Scan a medicine barcode or type above to bill.</div></div>';
+      body.innerHTML = '<div class="empty-cart"><div style="font-size:15px;font-weight:800;color:var(--ink)">Ready for Pharmacy Billing</div><div style="font-size:12.5px">Scan a medicine barcode or type above to bill in <strong>Strips / Box</strong> with <strong>10+2 Scheme</strong> &amp; <strong>Discount %</strong>.</div></div>';
       renderTotals(); return;
     }
     const calc = S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
     const rd = state.rules.allowRateEdit ? '' : ' disabled';
-    body.innerHTML = '<table class="pos-table"><thead><tr><th>Medicine / Batch</th><th style="width:110px">Qty</th><th style="width:82px;text-align:right">MRP ₹</th><th style="width:66px;text-align:right">Disc %</th><th style="width:52px;text-align:right">GST</th><th style="width:90px;text-align:right">Amount</th><th style="width:34px"></th></tr></thead><tbody>' +
-      calc.items.map((it, idx) =>
-        '<tr><td><div class="item-name">' + S.escapeHtml(it.name) + '</div><div class="item-sub">B:' + S.escapeHtml(it.batch) + ' · Exp:' + S.escapeHtml(it.expiry) + '</div></td>' +
+    body.innerHTML = '<table class="pos-table"><thead><tr><th>Medicine / Batch</th><th style="width:68px">Unit</th><th style="width:104px">Qty</th><th style="width:66px;text-align:center" title="Free / Scheme (e.g. 2 or 10+2)">Free</th><th style="width:76px;text-align:right">Rate ₹</th><th style="width:58px;text-align:right">Disc %</th><th style="width:46px;text-align:right">GST</th><th style="width:84px;text-align:right">Amount</th><th style="width:30px"></th></tr></thead><tbody>' +
+      calc.items.map((it, idx) => {
+        const u = it.unit === 'box' ? 'box' : 'strip';
+        const spb = Math.max(1, Number(it.stripsPerBox) || 10);
+        const totalStr = (Number(it.qty || 0) + Number(it.freeQty || 0)) * (u === 'box' ? spb : 1);
+        return '<tr><td><div class="item-name">' + S.escapeHtml(it.name) + '</div><div class="item-sub">B:' + S.escapeHtml(it.batch) + ' · Exp:' + S.escapeHtml(it.expiry) + (u === 'box' ? ' · ' + totalStr + ' Strips' : '') + (it.freeQty ? ' · <strong style="color:#059669">' + it.qty + '+' + it.freeQty + ' Free</strong>' : '') + '</div></td>' +
+        '<td><select class="cell-input" style="width:64px;padding:3px 4px;font-weight:700;text-align:left" onchange="updateItem(' + idx + ',\'unit\',this.value)"><option value="strip"' + (u === 'strip' ? ' selected' : '') + '>Strip</option><option value="box"' + (u === 'box' ? ' selected' : '') + '>Box</option></select></td>' +
         '<td><div class="qty-ctrl"><button class="qty-btn" onclick="stepQty(' + idx + ',-1)">−</button><input class="inline-num" type="number" min="1" value="' + it.qty + '" onchange="updateItem(' + idx + ',\'qty\',this.value)"><button class="qty-btn" onclick="stepQty(' + idx + ',1)">+</button></div></td>' +
-        '<td style="text-align:right"><input class="cell-input" type="number" step="0.05" value="' + it.rate.toFixed(2) + '"' + rd + ' onchange="updateItem(' + idx + ',\'rate\',this.value)"></td>' +
-        '<td style="text-align:right"><input class="cell-input sm" type="number" step="0.5" value="' + it.discPct + '" onchange="updateItem(' + idx + ',\'discPct\',this.value)"></td>' +
+        '<td style="text-align:center"><input class="cell-input sm" style="width:58px;text-align:center" type="text" value="' + (it.freeQty || 0) + '" placeholder="0 / 10+2" title="Enter free qty (2) or scheme (10+2)" onchange="updateItem(' + idx + ',\'freeQty\',this.value)"></td>' +
+        '<td style="text-align:right"><input class="cell-input" style="width:70px" type="number" step="0.05" value="' + it.rate.toFixed(2) + '"' + rd + ' onchange="updateItem(' + idx + ',\'rate\',this.value)"></td>' +
+        '<td style="text-align:right"><input class="cell-input sm" style="width:52px" type="number" step="0.5" value="' + it.discPct + '" onchange="updateItem(' + idx + ',\'discPct\',this.value)"></td>' +
         '<td style="text-align:right" class="num">' + it.gst + '%</td>' +
         '<td class="line-amt">₹' + it.lineTotal.toFixed(2) + '</td>' +
-        '<td><button class="del-btn" onclick="removeItem(' + idx + ')">×</button></td></tr>'
-      ).join('') + '</tbody></table>';
+        '<td><button class="del-btn" onclick="removeItem(' + idx + ')">×</button></td></tr>';
+      }).join('') + '</tbody></table>';
     renderTotals(calc);
   }
   function renderTotals(pre) {
@@ -529,7 +554,7 @@
       S.addAudit(state, 'Pharmacy', bill.cashier, 'Edited invoice ' + bill.id);
     } else {
       state.bills.unshift(bill);
-      bill.items.forEach(it => { const med = state.medicines.find(m => m.id === it.medId); if (med) med.stock = Math.max(0, med.stock - it.qty); });
+      bill.items.forEach(it => { const med = state.medicines.find(m => m.id === it.medId); if (med) { const spb = Math.max(1, Number(it.stripsPerBox || med.stripsPerBox || 10)); const mult = it.unit === 'box' ? spb : 1; const stripsOut = Math.round((Number(it.qty || 0) + Number(it.freeQty || 0)) * mult); med.stock = Math.max(0, Number(med.stock || 0) - stripsOut); } });
       S.addAudit(state, 'Pharmacy', bill.cashier, 'Billed ' + bill.id + ' (' + S.fmtINR(bill.grandTotal) + ')');
     }
     S.saveState(state, 'pharmacy');
@@ -543,7 +568,7 @@
     if (!cart.length) { toast('Add items first'); return; }
     const calc = S.computeBillTotals(cart, 'retail', 'intra', state.rules.autoRoundOff);
     const digits = document.getElementById('custPhone').value.replace(/\D/g, '');
-    const text = ['*' + state.store.brandName + ' Pharmacy*', ...calc.items.map((i, n) => (n+1) + '. ' + i.name + ' x' + i.qty + ' = ₹' + i.lineTotal.toFixed(2)), 'Total: *' + S.fmtINR(calc.grandTotal) + '*', 'Thank you!'].join('\n');
+    const text = ['*' + state.store.brandName + ' Pharmacy*', ...calc.items.map((i, n) => (n+1) + '. ' + i.name + ' x' + i.qty + (i.freeQty ? '+' + i.freeQty + 'F' : '') + (i.unit === 'box' ? ' (Box)' : ' (Strip)') + ' = ₹' + i.lineTotal.toFixed(2)), 'Total: *' + S.fmtINR(calc.grandTotal) + '*', 'Thank you!'].join('\n');
     window.open(digits ? ('https://wa.me/91' + digits.slice(-10) + '?text=' + encodeURIComponent(text)) : ('https://wa.me/?text=' + encodeURIComponent(text)), '_blank', 'noopener');
   };
 
