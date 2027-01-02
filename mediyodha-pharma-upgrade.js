@@ -1,10 +1,15 @@
-/* MEDIYODHA™ Real Indian Pharmacy Upgrade (Strips/Box + 10+2 Scheme + Trade Disc %)
+/* MEDIYODHA™ Real Indian Pharmacy Upgrade v4.6.0 (PTR/PTS ₹ + Strips/Box + 10+2 Scheme + Trade Disc % + Net Cost/Strip)
  * Surgical add-on for Admin Panel Purchase Entry & Inventory — zero impact on other modules.
  */
 (function () {
   'use strict';
   const S = window.MediyodhaSuite;
   if (!S) return;
+
+  // Ensure defaultPrintFormat defaults to 'a4' even if Admin Panel loads without mediyodha-a4-invoice.js
+  if (S.DEFAULT_STATE && S.DEFAULT_STATE.rules && !S._v46A4Patched) {
+    S.DEFAULT_STATE.rules.defaultPrintFormat = 'a4';
+  }
 
   let pharmaStaged = [];
   let lastAddedIds = [];
@@ -47,7 +52,7 @@
     });
     return '<span>Stock Adding: <strong style="color:var(--brand)">' + totStrips + ' Strips</strong>' +
       (totFree > 0 ? ' <span style="color:#059669">(incl. ' + totFree + ' Free Scheme)</span>' : '') + '</span>' +
-      '<span>Gross: <strong>' + S.fmtINR(gross) + '</strong> · Trade Disc: <strong style="color:#059669">-' + S.fmtINR(disc) + '</strong> · Net Purchase: <strong style="color:var(--brand)">' + S.fmtINR(net) + '</strong></span>';
+      '<span>Gross PTR/PTS: <strong>' + S.fmtINR(gross) + '</strong> · Trade Disc: <strong style="color:#059669">-' + S.fmtINR(disc) + '</strong> · Net Purchase: <strong style="color:var(--brand)">' + S.fmtINR(net) + '</strong></span>';
   }
 
   function renderPharmaStaged() {
@@ -56,13 +61,13 @@
     _rendering = true;
     try {
       if (!pharmaStaged.length) {
-        wrap.innerHTML = '<div data-pharma-upgraded="1" style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px">Upload a wholesale purchase bill photo above or click <strong>+ Add Manual Row</strong>. Supports <strong>Strips / Box</strong>, <strong>10+2 Scheme</strong> &amp; <strong>Trade Discount %</strong>.</div>';
+        wrap.innerHTML = '<div data-pharma-upgraded="1" style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px">Upload a wholesale purchase bill photo above or click <strong>+ Add Manual Row</strong>. Supports <strong>Strips / Box</strong>, <strong>10+2 Free Scheme</strong>, <strong>PTR/PTS ₹</strong> &amp; <strong>Trade Disc %</strong>.</div>';
         return;
       }
       wrap.innerHTML = '<table class="tbl" data-pharma-upgraded="1"><thead><tr>' +
         '<th>Medicine Name</th><th>Batch</th><th>Expiry</th><th>Unit</th><th title="Strips per Box">Str/Box</th>' +
-        '<th>Qty</th><th title="Free qty (2) or scheme (10+2)">Free / 10+2</th><th title="Purchase rate per chosen unit">Pur ₹</th>' +
-        '<th>Disc %</th><th>MRP/Str ₹</th><th>B2B/Str ₹</th><th>GST%</th><th>Stock Add</th><th></th>' +
+        '<th>Qty</th><th title="Free qty (2) or scheme (10+2)">Free / 10+2</th><th title="PTR / PTS Purchase rate per chosen unit">PTR/PTS ₹</th>' +
+        '<th title="Trade Discount %">Trade Disc %</th><th>MRP/Str ₹</th><th>B2B/Str ₹</th><th>GST%</th><th>Net Cost/Strip</th><th></th>' +
         '</tr></thead><tbody>' +
         pharmaStaged.map((it, i) => {
           if (!it.unit) it.unit = 'strip';
@@ -78,12 +83,12 @@
             '<td><input class="cell-inp sm" style="width:48px" type="number" min="1" value="' + it.stripsPerBox + '" oninput="updStaged(' + i + ',\'stripsPerBox\',this.value)"></td>' +
             '<td><input class="cell-inp sm" style="width:52px" type="number" min="1" value="' + it.qty + '" oninput="updStaged(' + i + ',\'qty\',this.value)"></td>' +
             '<td><input class="cell-inp sm" style="width:66px" type="text" value="' + it.freeQty + '" placeholder="2 or 10+2" title="Enter free qty (2) or scheme (10+2)" onchange="updStaged(' + i + ',\'schemeText\',this.value)"></td>' +
-            '<td><input class="cell-inp sm" style="width:62px" type="number" step="0.05" value="' + it.purchaseRate + '" oninput="updStaged(' + i + ',\'purchaseRate\',this.value)"></td>' +
-            '<td><input class="cell-inp sm" style="width:50px" type="number" step="0.5" min="0" max="100" value="' + it.discPct + '" oninput="updStaged(' + i + ',\'discPct\',this.value)"></td>' +
+            '<td><input class="cell-inp sm" style="width:64px" type="number" step="0.05" value="' + it.purchaseRate + '" oninput="updStaged(' + i + ',\'purchaseRate\',this.value)"></td>' +
+            '<td><input class="cell-inp sm" style="width:52px" type="number" step="0.5" min="0" max="100" value="' + it.discPct + '" oninput="updStaged(' + i + ',\'discPct\',this.value)"></td>' +
             '<td><input class="cell-inp sm" style="width:62px" type="number" step="0.05" value="' + it.mrp + '" oninput="updStaged(' + i + ',\'mrp\',this.value)"></td>' +
             '<td><input class="cell-inp sm" style="width:62px" type="number" step="0.05" value="' + it.b2bRate + '" oninput="updStaged(' + i + ',\'b2bRate\',this.value)"></td>' +
             '<td><input class="cell-inp sm" style="width:46px" type="number" value="' + it.gst + '" oninput="updStaged(' + i + ',\'gst\',this.value)"></td>' +
-            '<td id="stgTot_' + i + '" style="white-space:nowrap;font-size:11.5px"><strong style="color:var(--brand)">' + c.totalStrips + ' Str</strong><div style="font-size:10px;color:var(--muted)">Net ₹' + c.effCostPerStrip.toFixed(2) + '/str</div></td>' +
+            '<td id="stgTot_' + i + '" style="white-space:nowrap;font-size:11.5px"><strong style="color:var(--brand)">₹' + c.effCostPerStrip.toFixed(2) + '/str</strong><div style="font-size:10px;color:var(--muted)">+' + c.totalStrips + ' Strips</div></td>' +
             '<td><button class="btn danger" style="padding:3px 7px" onclick="remStaged(' + i + ')">×</button></td></tr>';
         }).join('') + '</tbody></table>' +
         '<div id="stagedSummaryBar" data-pharma-upgraded="1" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;background:#f0fdfa;border-top:1px solid var(--border);font-size:12px">' + summaryHtml() + '</div>';
@@ -98,7 +103,7 @@
     const c = calcRow(it);
     const cell = document.getElementById('stgTot_' + i);
     if (cell) {
-      cell.innerHTML = '<strong style="color:var(--brand)">' + c.totalStrips + ' Str</strong><div style="font-size:10px;color:var(--muted)">Net ₹' + c.effCostPerStrip.toFixed(2) + '/str</div>';
+      cell.innerHTML = '<strong style="color:var(--brand)">₹' + c.effCostPerStrip.toFixed(2) + '/str</strong><div style="font-size:10px;color:var(--muted)">+' + c.totalStrips + ' Strips</div>';
     }
     const bar = document.getElementById('stagedSummaryBar');
     if (bar) bar.innerHTML = summaryHtml();
@@ -328,7 +333,7 @@
         const spb = Math.max(1, Math.round(Number(m.stripsPerBox) || 10));
         const stk = Math.max(0, Number(m.stock) || 0);
         const boxes = Math.floor(stk / spb);
-        const rem = stk % spb;
+        const rem = Math.round((stk - boxes * spb) * 100) / 100;
         const boxNote = boxes > 0 ? (boxes + ' Box' + (rem ? ' + ' + rem + ' Str' : '')) : (stk + ' Str');
         return '<tr><td><input type="checkbox" class="bc-chk" data-id="' + m.id + '"></td>' +
           '<td class="num" style="font-weight:700;color:var(--brand)">' + S.escapeHtml(m.barcode) + '</td>' +
@@ -336,13 +341,15 @@
           '<td><input class="cell-inp sm" type="number" step="0.05" value="' + m.mrp + '" onchange="updMedField(\'' + m.id + '\',\'mrp\',this.value)"></td>' +
           '<td><input class="cell-inp sm" type="number" step="0.05" value="' + m.b2bRate + '" onchange="updMedField(\'' + m.id + '\',\'b2bRate\',this.value)"></td>' +
           '<td><input class="cell-inp sm" style="width:52px" type="number" min="1" value="' + spb + '" onchange="updMedField(\'' + m.id + '\',\'stripsPerBox\',this.value)"></td>' +
-          '<td><input class="cell-inp sm" style="width:68px" type="number" value="' + stk + '" onchange="updMedField(\'' + m.id + '\',\'stock\',this.value)"><div style="font-size:10px;color:var(--muted);margin-top:2px">' + boxNote + '</div></td>' +
-          '<td><input class="cell-inp sm bc-cpy" data-id="' + m.id + '" type="number" min="1" max="500" value="' + Math.max(1, Math.min(500, stk || 1)) + '"></td>' +
+          '<td><input class="cell-inp sm" style="width:68px" type="number" step="0.01" value="' + stk + '" onchange="updMedField(\'' + m.id + '\',\'stock\',this.value)"><div style="font-size:10px;color:var(--muted);margin-top:2px">' + boxNote + '</div></td>' +
+          '<td><input class="cell-inp sm bc-cpy" data-id="' + m.id + '" type="number" min="1" max="500" value="' + Math.max(1, Math.min(500, Math.ceil(stk) || 1)) + '"></td>' +
           '<td style="white-space:nowrap"><button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="printSingleBarcode(\'' + m.id + '\')">🏷️ Print</button> <button class="btn danger" style="padding:4px 8px;font-size:11.5px" title="Delete Medicine to Trash" onclick="adminSoftDelete(\'medicines\',\'' + m.id + '\')">🗑️</button></td></tr>';
       }).join('') +
       (!list.length ? '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">No medicines in stock yet. Fill the <strong>Add Medicine</strong> form above or open <strong>Purchase Bill &amp; Stock</strong> to upload a PDF/Photo bill.</td></tr>' : '') + '</tbody></table>' +
       S.renderInlineTrashHtml(st, 'medicines', null, 'adminRestoreTrash', 'adminPermDeleteTrash');
   };
+
+  window._pharmaCalcRow = calcRow;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => { attachStagedObserver(); window.renderInventory(); });
